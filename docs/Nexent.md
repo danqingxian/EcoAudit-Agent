@@ -1,0 +1,101 @@
+# 在 Nexent 2.8.5 中运行环评智核
+
+编制人员在 Nexent 提问，智能体按任务选择 Skill 和 MCP 工具。原件与资产索引由 EcoAudit 服务管理，工作台用于查看原文和提交人工决定。建议先用合成材料检查工具调用，再使用获准处理的项目文件。
+
+[导入模板](../nexent_config/agent.json) 按 Nexent 2.8.5 的导入格式编写，未绑定账号、租户或模型密钥。已离线核对导入数据结构、服务注册名和四份技能清单。实际导入、选用模型和对话结果取决于目标环境。参赛方若需要从具体账号导出的文件，请在该环境验证并使用平台导出功能。
+
+## 1. 准备样例与服务
+
+使用 Python 3.11，在仓库根目录执行。若已安装依赖可跳过第一行。第二行生成两份合成 PDF 和离线核查结果，无需模型密钥。
+
+```sh
+python -m pip install -r requirements.txt
+python -m examples.demo
+```
+
+下面两种部署方式选择一种。先打包，再启动服务。保持服务终端开启。
+
+**同机运行。** Nexent 后端与本服务共享同一网络环境时，使用回环地址。
+
+```sh
+python scripts/build_skills.py
+python mcp_servers/ecoaudit_mcp.py --service all --port 8900
+```
+
+**Nexent 在 Docker Desktop 容器内，EcoAudit 在宿主机。** 容器里的回环地址指向容器本身。仅在受控网络中显式开放监听，限制访问来源，切勿将 8900 端口暴露到公网。若已有可供容器访问的专属网卡地址，优先绑定该地址，并同步调整模板中的服务地址。
+
+```sh
+python scripts/build_skills.py --mcp-url http://host.docker.internal:8900/sse
+python mcp_servers/ecoaudit_mcp.py --service all --host 0.0.0.0 --port 8900
+```
+
+打包脚本只用 Python 标准库。加 `--check` 可在内存检查模板和 ZIP，`--out` 可更改输出目录。只会打包配置与四份 SKILL.md，不包含模型、报告或已有审批记录。服务 URL 不能包含密码、令牌或查询串。
+
+## 2. 导入和绑定
+
+1. 先在宿主机浏览器打开[核查工作台](http://127.0.0.1:8900/)。在 Nexent 的 MCP 管理界面添加或复用名为 `ecoaudit` 的 SSE 服务。同机地址为 `http://127.0.0.1:8900/sse`，容器地址使用打包时指定的值。刷新工具列表，确认能看到 `list_reports`、`audit_report` 和 `reconcile_carbon_documents`。
+2. 在 Nexent 的智能体导入入口选择 `dist/EcoAudit-Agent.zip`。选择该环境中可用的对话模型。若提示同名技能冲突，先确认已有内容是否与本仓库版本一致。无法确认时保留原技能并使用平台建议的新名称，再检查当前智能体的技能绑定。
+3. 核对 `ecoaudit_agent` 已绑定 21 个业务工具和 4 个技能。模板不绑定可选的表单测试工具，也没有批准或回滚工具。检查草稿中的绑定后再发布所需版本。导入阶段产生的初始版本可能早于技能绑定完成。
+4. 在调试对话中输入“请调用 list_reports，列出这次可核查的示例文件”。查看工具执行记录，应包含 `涂装_演示报告.pdf`、`涂装_设备清单.pdf`。聊天回答里只复述工具名称，不能证明已调用。
+
+**手动导入。** 可直接导入 `nexent_config/agent.json`，随后在技能管理中逐个导入 `dist/skills/` 下的 ZIP，并手动选中四个技能。JSON 只记录技能名称。若使用界面手工配置，将[角色和任务提示](../nexent_config/agent_prompt.md)粘贴到智能体指令栏，按模板的 `tools` 列表选择同名工具。Nexent 2.8.5 将角色和任务要求一起保存在 `prompt` 字段。
+
+| Skill | 判断时机 | 重点工具 |
+| --- | --- | --- |
+| [建档与检索](../skills/multimodal-asset-indexer/SKILL.md) | 查证据、读工艺图、核实材料归属 | `parse_report`、`search_assets`、`get_table`、`extract_asset_graph` |
+| [工程核算](../skills/engineering-balance-auditor/SKILL.md) | 单份报告筛查、比对附件、按不同候选值复算 | `audit_report`、`reconcile_carbon_documents`、`review_carbon_balance` |
+| [溯源复核](../skills/multihop-traceable-reporter/SKILL.md) | 查看原页、核实引用、列出需补充的资料 | `verify_finding`、`crop_evidence` |
+| [通报学习](../skills/case-driven-rule-evolver/SKILL.md) | 提出候选、查询审批、复查存量报告 | `propose_rules_from_notice`、`get_approval_status`、`backscan` |
+
+## 3. 用三轮对话验收
+
+以下问题可直接复制。检查每轮的实际工具返回，保留文档编码、原文位置和计算结果。工具调用由 Nexent 运行，命令行生成的离线结果可用于对照。
+
+**先看主报告。**
+
+> 核查涂装_演示报告.pdf，文档编码 DEMO。给出覆盖范围，并检查 PDF 第 1 页图 3-1，废气经哪套设备到达哪个排口？
+
+应看到 `audit_report` 和 `extract_asset_graph` 的调用。答复必须展示 `meta.coverage.message`，图区分已识别的矢量连线与待确认的关联。合成图从喷漆工序经活性炭吸附装置连到 DA001 排气筒。当前图形提取要求原生 PDF 的可读文字和可配对连线，扫描页、位图或复杂折线需人工确认。
+
+**然后比较附件。**
+
+> 请把涂装_设备清单.pdf 另存为 SPEC 档案，与 DEMO 核对海棠涂装示范线 DA001 的装填量和更换次数。哪些字段仍然缺证据？
+
+主报告已建档时只需再为附件调用 `parse_report`，然后调用 `reconcile_carbon_documents(report_codes=["DEMO", "SPEC"], facility_id="DA001")`。主报告第 1 页为 1080 kg，第 2 页为 300 kg，清单第 1 页的 1.08 t 对应 1080 kg。两份材料均给出每年 4 次。设备清单缺少年吸附量和年废炭量，不能把缺项当成 0。
+
+**最后依据原文复算。**
+
+> 只用 DEMO 中 DA001 的原文，分别按两个装填量复算年废炭量。列出每次取值的证据 ID、与填报值的差额和应向设计人员核实的问题。
+
+检索 `search_assets(project_code="DEMO", keyword="DA001")`，将同一设施的装填量、年更换次数、年吸附量、年废炭量对应的四条原文 ID 传给 `review_carbon_balance`。两次仅替换装填量证据。结果应与 `out/DEMO_comparison.json` 对照。
+
+| 装填量 | 年更换次数 | 年吸附量 | 复算年废炭量 | 填报值减复算值 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1080 kg | 4 | 527.4 kg | 4847.4 kg | 0 kg |
+| 300 kg | 4 | 527.4 kg | 1727.4 kg | 3120 kg |
+
+两种试算都假定每次整套更换、全年报废批次与换炭次数一致且无再生。请向设计人员核实装填量对应单箱、单级还是整套，以及两份材料的有效版本。算术相符不能单独证明设备实际用量。
+
+## 4. 演示新规则如何影响存量报告
+
+优先用 `python -m ecoaudit.evolve.demo` 在临时目录运行模拟审核、回扫和回滚。该命令与实际审批台的记录相互独立。
+
+如需在 Nexent 内演示，请使用独立的演示环境。执行 `python -m ecoaudit.evolve.demo --samples reports` 写入合成材料，随后发送下面的请求。
+
+> 先把示例_银杏对照.txt 编码为 OK，示例_木棉回扫.txt 编码为 RECHECK，分别建档。学习示例_通报.txt 第 1 条，以示例_青竹正例.txt 为正例，编码 FLAG。只用 OK 作对照，保留 RECHECK 用于审批后的回扫。告诉我哪些证据支持提交审核。
+
+检查两次 `parse_report` 和一次 `propose_rules_from_notice`，最后一个工具参数 `negative_codes` 应为 `["OK"]`。若返回 `needs_evidence`，按卡片补充缺失证据。若返回 `pending`，由复核人在[审批台](http://127.0.0.1:8900/approve)查看通报、验证记录和适用范围，再决定批准、退回或驳回。审批口令仅在审批台输入。
+
+询问“请用刚才的提案编号查询处理结果”。智能体应调用 `get_approval_status` 并报告实际处理记录。仅在人工批准且回扫成功后，核查 RECHECK 是否出现缺少更换周期的提示。用户在聊天中说“批准”不会改变状态。若需撤销，由复核人在审批台处理。
+
+## 常见问题
+
+| 现象 | 核对顺序 |
+| --- | --- |
+| 网页能打开，Nexent 找不到服务 | 从后端所在网络检查 SSE 地址、监听范围和端口。容器无法解析宿主机名称时，使用已确认可达的内网地址重新打包，并更新服务配置 |
+| 导入提示找不到某个工具 | 确认启动的是当前仓库的 `--service all`，服务名与地址匹配。刷新 MCP 工具后再导入，排查租户内同名工具 |
+| 报告未找到或编码已占用 | 将原件放入服务的 `reports/` 或通过工作台上传，再查 `list_reports`。只传文件名。一个文件版本用一个编码 |
+| 核查结果为空 | 查看覆盖范围、扫描页、工序适用性和被拦截的证据。没有可判定的字段时，应要求补证 |
+| 需要处理非公开材料 | 先确认模型供应方、Nexent 日志和工具输出的可见范围。关闭核查服务中的模型抽取不会阻止 Nexent 将对话和工具结果交给其配置的模型 |
+
+导入结构可查阅 Nexent 2.8.5 的[导入与导出实现](https://github.com/ModelEngine-Group/nexent/blob/v2.8.5/backend/management/services/agent/transfer.py)及[数据模型](https://github.com/ModelEngine-Group/nexent/blob/v2.8.5/backend/consts/model.py)。

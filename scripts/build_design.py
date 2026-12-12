@@ -1,0 +1,298 @@
+"""Build the Chinese competition brief. Optional dependency: python -m pip install 'python-docx>=1.1,<2'.
+
+Run python scripts/build_design.py. No project files, original reports, browser login or model API are needed.
+The published counts below are a fixed, anonymized acceptance run. They are not calculated from a user's uploads.
+"""
+from pathlib import Path
+import json
+import unicodedata
+from zipfile import ZipFile
+
+from docx import Document
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
+from docx.shared import Cm, Pt, RGBColor
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "dist" / "EcoAudit-Design.docx"
+INK, ACCENT, SUB, PALE = "172F3D", "006A61", "455D6B", "EEF5F4"
+TITLE = "环评智核开发设计文档"
+FONT = "微软雅黑"
+WIDTH = 17.0
+TOOLS = [
+    ("建档与图表", ["list_reports", "parse_report", "search_assets", "get_table", "extract_asset_graph"]),
+    ("整份与跨文档核查", ["audit_report", "reconcile_carbon_documents", "review_carbon_balance"]),
+    ("工程核算与诊断", ["audit_activated_carbon", "check_replacement_cycle", "check_mass_balance", "diagnose_root_cause"]),
+    ("物料与行业知识", ["compute_component_mass", "query_standard", "screen_tvoc", "match_hazwaste_code"]),
+    ("证据复核", ["verify_finding", "crop_evidence"]),
+    ("规则维护", ["propose_rules_from_notice", "get_approval_status", "backscan"]),
+]
+# No live service call. Verify the inventory against the shipped template when available.
+template = ROOT / "nexent_config" / "agent.json"
+if template.exists():
+    tools = json.loads(template.read_text(encoding="utf-8"))["agent_info"]["1"]["tools"]
+    assert {x["name"] for x in tools} == {k for _, group in TOOLS for k in group}
+
+doc = Document()
+sec = doc.sections[0]
+sec.page_width, sec.page_height = Cm(21), Cm(29.7)
+sec.left_margin, sec.right_margin = Cm(2), Cm(2)
+sec.top_margin, sec.bottom_margin = Cm(2.05), Cm(1.95)
+sec.header_distance, sec.footer_distance = Cm(0.9), Cm(0.85)
+for style in ("Normal", "Title", "Heading 1", "Heading 2"):
+    s = doc.styles[style]
+    s.font.name = "Arial"
+    s.font.size = Pt(11)
+    s.element.get_or_add_rPr().rFonts.set(qn("w:eastAsia"), FONT)
+    ppr = s.element.get_or_add_pPr()
+    for border in ppr.findall(qn("w:pBdr")):
+        ppr.remove(border)
+doc.core_properties.title = TITLE
+doc.core_properties.subject = "华为 ICT 大赛创新赛赛题三  工业涂装环评送审前复核"
+doc.core_properties.author = "EcoAudit"
+doc.core_properties.last_modified_by = "EcoAudit"
+
+
+def tag(name, **attrs):
+    el = OxmlElement("w:" + name)
+    for k, v in attrs.items():
+        el.set(qn("w:" + k), str(v))
+    return el
+
+
+def fmt(p, height, before=0, after=0):
+    pf = p.paragraph_format
+    pf.space_before, pf.space_after, pf.line_spacing = Pt(before), Pt(after), Pt(height)
+    pf.widow_control = False
+    p._p.get_or_add_pPr().append(tag("snapToGrid", val=0))
+    return p
+
+
+def run(p, text, size=11, color=INK, bold=False, mono=False):
+    r = p.add_run(text)
+    r.font.name = "Consolas" if mono else "Arial"
+    r.font.size, r.font.bold = Pt(size), bold
+    r.font.color.rgb = RGBColor.from_string(color)
+    r._r.get_or_add_rPr().rFonts.set(qn("w:eastAsia"), FONT)
+    return r
+
+
+def link(p, label, url):
+    rel = p.part.relate_to(url, RT.HYPERLINK, is_external=True)
+    h = OxmlElement("w:hyperlink")
+    h.set(qn("r:id"), rel)
+    r = run(p, label, 10, ACCENT)
+    r.font.underline = True
+    h.append(r._r)
+    p._p.append(h)
+
+
+header = fmt(sec.header.paragraphs[0], 15)
+run(header, "ECOAUDIT   /   环评智核", 9, ACCENT, True)
+run(header, "       华为 ICT 大赛创新赛     赛题三", 9, SUB)
+footer = fmt(sec.footer.paragraphs[0], 15)
+footer.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+run(footer, "工业涂装项目环评送审前复核      /      ", 9, SUB)
+footer._p.append(tag("fldSimple", instr="PAGE"))
+run(footer, "   /   6", 9, SUB)
+
+# Conservative vertical budget for environments without a Word renderer.
+heights = []
+
+
+def lines(s, width, size):
+    limit = width * 28.346 / size
+    n, w = 1, 0
+    for c in s:
+        u = (1 if unicodedata.east_asian_width(c) in "WFA" else 0.56)
+        if c == "\n" or w + u > limit:
+            n, w = n + 1, 0
+        if c != "\n":
+            w += u
+    return n
+
+
+def page(text):
+    n = len(heights) + 1
+    heights.append(0)
+    if n > 1:
+        p = fmt(doc.add_paragraph(style="Heading 1"), 35, after=10)
+        p.paragraph_format.page_break_before = True
+        run(p, f"{n:02d}    ", 15, ACCENT, True)
+        run(p, text, 21, INK, True)
+        heights[-1] += 45
+    else:
+        p = fmt(doc.add_paragraph(style="Title"), 42, after=6)
+        run(p, text, 25, "000000", True)
+        heights[-1] += 48
+
+
+def h(text):
+    p = fmt(doc.add_paragraph(style="Heading 2"), 24, 8, 3)
+    run(p, text, 14, ACCENT, True)
+    heights[-1] += 35
+
+
+def para(text, lead=False):
+    size, ht = (12, 21) if lead else (11, 19)
+    p = fmt(doc.add_paragraph(), ht, after=7)
+    run(p, text, size, INK, lead)
+    heights[-1] += lines(text, WIDTH, size) * ht + 7
+
+
+def grid(rows, widths, code_col=-1):
+    assert abs(sum(widths)-WIDTH) < .001
+    t = doc.add_table(rows=0, cols=len(widths))
+    t.autofit = False
+    for c, width in zip(t.columns, widths):
+        c.width = Cm(width)
+    pad = tag("tblCellMar")
+    for k, v in (("top", 84), ("bottom", 84), ("left", 100), ("right", 100)):
+        pad.append(tag(k, w=v, type="dxa"))
+    t._tbl.tblPr.append(pad)
+    for i, data in enumerate(rows):
+        row = t.add_row()
+        row._tr.get_or_add_trPr().append(tag("cantSplit"))
+        if i == 0:
+            row._tr.get_or_add_trPr().append(tag("tblHeader"))
+        max_lines = 1
+        for j, (cell, text, width) in enumerate(zip(row.cells, data, widths, strict=True)):
+            cell.width = Cm(width)
+            cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+            cell._tc.get_or_add_tcPr().append(tag("shd", fill=(INK if i == 0 else PALE if i % 2 else "F7F9FA")))
+            p = fmt(cell.paragraphs[0], 15)
+            mono = i > 0 and j == code_col
+            size = 9.4 if mono else 10
+            run(p, text, size, "FFFFFF" if not i else ACCENT if not j else INK, not i or not j, mono)
+            max_lines = max(max_lines, lines(text, width-0.40, size))
+        heights[-1] += 8.4 + 15 * max_lines
+    after = fmt(doc.add_paragraph(), 3)
+    run(after, "", 1)
+    heights[-1] += 3
+
+
+page(TITLE)
+para("基于华为 ModelEngine Nexent 的工业涂装环评复核智能体", True)
+para("项目服务于环评编制单位的工程师。送审前，工程师需要确认报告正文、工艺流程图、设备清单和固废表描述的是同一套治理设施，并据此复算污染物去向。环评智核把这些分散的记录放在一起，让复核人直接查明差异出现在哪一页、影响哪项计算。")
+h("一份报告中的两个装填量")
+para("一份 85 页的公开报告在 PDF 第 48 页用 1080 kg 计算活性炭更换周期，第 49 页表 4-10 的一次装填量却写为 300 kg。第 34 页总量表列出的非甲烷总烃年削减量为 527.4 kg。工程师需要判断两种装填口径能否支持这一削减量。")
+grid([("复核项目","按公式取值","按参数表取值"),
+      ("每批整套装填量","1080 kg","300 kg"),
+      ("年换炭批数及吸附比例","4 批，15%","4 批，15%"),
+      ("理论年吸附上限","648 kg","180 kg"),
+      ("与 527.4 kg 的关系","高出 120.6 kg","低于目标 347.4 kg")], [6.4, 5.3, 5.3])
+para("以上试算假设每批均更换整套活性炭。两种口径会得出相反的判断。复核人应向设计人员核实 300 kg 指单箱、单级还是整套装置，再查设备清单和更换计划。程序保留两个原始值，不自动改写报告。")
+h("工程师收到的复核结果")
+para("每条疑点附上原文片段、来源页和复算依据。工程师可以追问原文来自哪里、改用另一组参数会怎样，以及还缺哪一份材料。资料不足时，工作台会说明未覆盖的范围。复核人负责确认实际工况、修订报告并决定是否送审。")
+para("首版聚焦活性炭治理及关联固废，同时检查可识别的物料平衡、危废代码和部分评价因子。系统不签发环评审批意见。")
+
+
+page("Nexent 如何组织核查")
+para("Nexent 根据问题选择技能。本地 MCP 服务管理原件、索引、计算与规则记录。工作台供工程师查看证据和提交审核决定。", True)
+h("四个技能及交接条件")
+grid([("技能","何时调用","交给下一步的内容"),
+      ("建档与检索","收到报告、清单或工艺图","分开建档，返回文件编码、页码、表行和设施标识"),
+      ("工程核算","需要比对参数或计算差值","列出候选值、单位、公式和假设，资料不足时保留缺项"),
+      ("溯源复核","需要解释某条疑点","核对证据编号与引文，提供原页截图和待核实事项"),
+      ("通报学习","新增复核通报或需查看规则状态","生成候选和验证记录，由人工审核后再复查旧报告")], [3.1, 5.2, 8.7])
+h("智能体模板绑定的 21 个业务工具")
+grid([("功能","MCP 工具名")]+[(name, "   ".join(group)) for name, group in TOOLS], [4.2, 12.8], 1)
+h("一次请求的执行路径")
+para("整份核查由 audit_report 统一完成建档和初筛。追问装置归属时，智能体再检索工艺图和参数表。用户补充设备清单后，系统给清单分配独立编码，比较同一项目中具有明确标识的设施。模型负责调度和解释，质量与单位换算由程序完成。")
+para("默认离线核算不调用外部模型。连接 Nexent 对话模型前，需要确认允许哪些材料离开本地环境。审批口令仅在审批台使用，智能体没有批准和回滚工具。")
+
+
+page("从图表到可复算的证据")
+para("先确定数字属于哪份文件和哪套设施，再比较数值。每次复算保留选证过程，便于另一位工程师按原口径复核。", True)
+h("将正文和跨页表还原为同一组事实")
+para("PDF 解析同时保留物理页、坐标、版面行和单元格。页首续表只有在前表接近页底、列数相同且左右边界接近时才接续。程序再把同一框线行内的换行内容合并为逻辑行，避免把代码、数值和相邻行错配。Word 依据文档分页信息标注来源，无法定位时说明估算方式。")
+para("对可读矢量工艺图，系统在直线两端寻找箭头与文字。南京样本第 49 页图 4-1 识别到 7 条有向连线，手工和自动喷漆废气经不同预处理后汇入组合治理设施。图表间可能对应的关系单独标记，需由人确认。")
+h("跨文档比对与守恒核算")
+grid([("步骤","判断条件和处理方法"),
+      ("确认可比性","同批比较 2 至 8 份材料。项目名必须唯一且一致，记录须包含目标设备或排口编号。一个排口可能对应多台设备。"),
+      ("统一计量口径","保留原文数字与单位，质量统一为千克。单套用量乘以套数，整组总量只计一次。缺失量不得当成零。"),
+      ("核对吸附能力","每批整组装填量 × 年使用批数 × 吸附比例，得到理论年吸附上限。再与同一统计范围内的年削减量比较。"),
+      ("核对废炭量","年废炭量 = 每批整组装填量 × 年整批报废次数 + 年吸附量。若有再生回用或跨年库存变化，先核实去向。")], [3.8, 13.2])
+h("冲突定位与证据核验")
+para("当多条等式同时出现差异，程序从冲突涉及的填报项中寻找能解释全部冲突的最小组合，按假设权重给出复核顺序。这个顺序用于安排查证工作。每条疑点还需核验至少两个证据编号、引文及相关依据。引文可查不代表假设必然成立。")
+
+
+page("通报如何改变下一次复核")
+para("复核通报说明某个项目曾经出过什么问题。要用于其他报告，还需要把触发条件、所需证据和例外情况逐一写清。", True)
+h("在少量样本下维护领域知识")
+para("本地知识文件保存活性炭参考参数、标准条目、危废代码和别名。规则对象记录适用工序、物料、应核查字段和通报出处。系统只执行已有证据条件的模板。模型提出的自由文本或关键词可供工程师检查，不能直接生效。")
+grid([("候选类型","需要的证据","证据不足时的处理"),
+      ("活性炭核算依据","确认单套设施、废活性炭量、装填量和更换周期","遇到多套装置、再生运行或难以归属的参数，请求补充设备资料"),
+      ("废水特征因子","确认原料成分、使用工序及该工序的废水评价行","仅有公示摘要、全文关键词或其他项目的记录时，暂缓判断")], [3.9, 6.1, 7.0])
+h("规则提交与人工审核")
+para("候选必须保留完整出处，在已知正例上复现疑点，并有两处可查证的原文。另需至少一份独立、适用且可以判定的对照报告。当前对照触发率上限为 20%，属于项目筛查设置。材料不全和不适用的样本不计入分母。可比较候选发生冲突时，退回核实。")
+para("通过上述检查后，复核人在工作台审阅原文、适用范围和验证记录。批准才会生成新版本，并对适用的存量报告重新核查。回滚保留审查记录。少量对照可用于发现明显错误，仍需扩大样本检验误报率。")
+h("两种验证情形")
+para("重庆市 2025 年第二批抽查通报指出，某项目未结合含三聚磷酸钠的表调剂分析废水总磷。现有公示摘要没有原报告第 91 页的评价表，不能据此验证遗漏。程序应返回材料不足，等待补充全本。")
+para("另用合成通报、正例和适用对照检验版本管理。模拟批准后，事先留出的报告新增更换周期缺失提示。回滚后该提示撤回。演示使用临时目录，记录与正式审核分开。")
+
+
+page("七份公开报告的核查结果")
+para("两份开发样本验证已知问题，三份外部报告用于补充核对，另两份新报告检验自动核查的边界。下表按单份 PDF 统计。", True)
+grid([("编号","页数","范围","疑点","自洽通过","复核观察"),
+      ("NJ","85","部分覆盖","8","4","公式和参数表分别出现 1080 kg 与 300 kg"),
+      ("HN","266","部分覆盖","6","1","第 135 页废润滑油年量为 1 吨，第 137 页为 2 吨"),
+      ("TX","59","部分覆盖","2","0","同一报告有 600 kg 和 1200 kg，需确认计量对象"),
+      ("TZ","82","部分覆盖","0","2","活性炭吸附能力和废炭量两项复算均相符"),
+      ("WH","80","部分覆盖","1","0","每季度与每年 3 次两种表述相差一批"),
+      ("A","116","证据不足","0","0","自动证据不足，需区分理论值和建议方案"),
+      ("B","78","证据不足","0","0","自动证据不足，需核实单室、单套和整组参数")],
+     [1.3, 1.4, 2.3, 1.5, 2.3, 8.2])
+para("本轮关闭模型和截图。另在本地提供完整样本后，137 项程序测试全部通过。测试覆盖程序行为，疑点仍需人工复核。自洽通过只统计明确执行且相符的检查项。TZ 的两项相符与 A、B 的证据不足具有不同含义。")
+h("自动提取不足时如何补证")
+para("样本 A 的 PDF 第 57 页同时出现理论估算和建议方案。按建议方案人工选证，每批 1 吨、每年 4 批，另计 389 kg 吸附物，复算得到 4389 kg。样本 B 第 63 页的单室为 0.5 吨，按每套 1 吨、共 13 套、每年 5 批，加上 4949 kg 吸附物，复算为 69,949 kg。")
+para("两次人工选证复算都与报告填报值相符，前提是整批报废且无再生、跨年库存等变化。两份报告已用于改进补证功能，应另取新样本评估自动化效果。")
+h("结果的解释范围")
+para("程序能复现具体的跨表差异，并在部分资料不全的情形中停止判断。七份报告没有逐项、独立的专家标注，无法据此估计行业准确率、漏检率或节省工时。")
+
+
+page("本地复现与查证")
+para("建议先以合成材料检验工具调用、原文引用和补证流程，再在授权环境中处理真实项目。以下命令从仓库根目录执行。", True)
+h("准备 Python 3.11 环境并验证服务")
+grid([("操作","命令"),
+      ("安装依赖","python -m pip install -r requirements.txt"),
+      ("生成合成报告与清单","python -m examples.demo"),
+      ("检验规则与回滚","python -m ecoaudit.evolve.demo"),
+      ("测试本机 SSE 调用","python scripts/smoke_mcp.py"),
+      ("生成导入包","python scripts/build_skills.py"),
+      ("启动本机服务","python mcp_servers/ecoaudit_mcp.py --port 8900")],
+     [5.3, 11.7], 1)
+para("在 Nexent 2.8.5 中注册名为 ecoaudit 的服务，同机地址为 http://127.0.0.1:8900/sse。导入 dist/EcoAudit-Agent.zip，选择对话模型，检查 21 个工具和 4 个技能的绑定。若后端位于容器中，请按部署指南配置可访问的宿主机地址。")
+h("验收对话与当前边界")
+para("将合成主报告和设备清单分别建档为 DEMO 和 SPEC，要求智能体核对 DA001。清单中的 1.08 t 应与正文的 1080 kg 匹配，同时保留表内 300 kg。按两个候选装填量分别复算，合成报告的年废炭量差额应为 0 kg 和 3120 kg。检查工具执行记录及引用页。")
+para("已核对 2.8.5 导入模板结构，并用真实本机 SSE 连接验证建档、流程图和跨文档比对。尚未在在线租户中完成导入及对话验收。扫描图、复杂折线或缺失设备编号仍需人工核对。")
+h("参考资料与复现入口")
+for name, target, note in [
+    ("项目源码与操作说明", "https://github.com/danqingxian/EcoAudit-Agent", "含示例、测试和人工选证参数"),
+    ("Nexent 2.8.5 导入与导出实现", "https://github.com/ModelEngine-Group/nexent/blob/v2.8.5/backend/management/services/agent/transfer.py", "用于核对平台模板"),
+    ("生态环境部环评编制监督管理办法", "https://www.mee.gov.cn/gzk/gz/202112/t20211211_963804.shtml", "第十三条涉及编制质量控制"),
+    ("重庆市 2025 年第二批环评文件质量抽查通报", "https://sthjj.cq.gov.cn/zwgk_249/zfxxgkml/zcwj/qtwj/202509/t20250917_15017524_wap.html", "附件第一项涉及总磷"),
+    ("辽宁省 2024 年第一批环评文件复核意见", "https://sthj.ln.gov.cn/sthj/hjgl/jsxmgl/jsxmhjjg/2024072211163358544/index.shtml", "关注装填量与更换周期"),
+]:
+    p = fmt(doc.add_paragraph(), 17, after=2)
+    link(p, name, target)
+    run(p, "     " + note, 9.5, SUB)
+    heights[-1] += 19
+
+OUT.parent.mkdir(parents=True, exist_ok=True)
+doc.save(OUT)
+with ZipFile(OUT) as archive:
+    assert archive.testzip() is None
+    xml = archive.read("word/document.xml")
+    assert xml.count(b"<w:pageBreakBefore") == 5
+    assert xml.count(b"<w:hyperlink ") == 5
+    assert xml.count(b"<w:tbl>") == 7
+assert max(heights) < (sec.page_height-sec.top_margin-sec.bottom_margin) / 12700
+review = Document(OUT)
+assert len(review.sections) == 1 and len(review.tables) == 7
+assert all(len(row.cells) == len(t.columns) for t in review.tables for row in t.rows)
+print(OUT.name, "Estimated points per page:", [round(h) for h in heights],
+      "Available:", round((sec.page_height-sec.top_margin-sec.bottom_margin) / 12700))

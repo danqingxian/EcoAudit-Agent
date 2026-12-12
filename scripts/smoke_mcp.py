@@ -1,0 +1,84 @@
+"""Exercise a real loopback SSE connection in an isolated process with synthetic PDFs."""
+import asyncio
+import os
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.request import build_opener, ProxyHandler
+
+from fastmcp import Client
+from fastmcp.client.transports import SSETransport
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from examples.demo import generate
+
+
+async def exercise(url):
+    async with Client(SSETransport(url + "/sse"), timeout=40) as client:
+        tools = {x.name for x in await client.list_tools()}
+        assert "rollback_kg" not in tools
+        print(f"SSE OK: {len(tools)} tools")
+        files = await client.call_tool("list_reports", {})
+        assert len(files.data) == 2
+        for name, code, op in [("涂装_演示报告.pdf", "SMOKE", "audit_report"),
+                               ("涂装_设备清单.pdf", "SPEC", "parse_report")]:
+            r = await client.call_tool(op, {"report": name, "project_code": code})
+            if op == "audit_report":
+                assert r.data["findings"] and r.data["coverage_note"]
+        graph = await client.call_tool("extract_asset_graph", {"report": "涂装_演示报告.pdf",
+                                                                 "project_code": "SMOKE", "pages": [1, 2]})
+        assert graph.data["summary"]["flow_edges"] == 2
+        result = await client.call_tool("reconcile_carbon_documents", {"report_codes": ["SMOKE", "SPEC"],
+                                                                       "facility_id": "DA001"})
+        assert result.data["status"] == "review"
+        print("PDF, flow diagram and cross-document comparison OK")
+
+
+def main():
+    for key in ("NO_PROXY", "no_proxy"):
+        os.environ[key] = "localhost,127.0.0.1"
+    opener = build_opener(ProxyHandler({}))
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td)
+        generate(base / "reports" / "涂装_演示报告.pdf")
+        generate(base / "reports" / "涂装_设备清单.pdf", True)
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
+        url = f"http://127.0.0.1:{port}"
+        env = dict(os.environ, ECOAUDIT_REPORTS=str(base / "reports"), ECOAUDIT_OUT=str(base / "out"),
+                   ECOAUDIT_STATE=str(base / "state"), ECOAUDIT_USE_LLM="0", PYTHONUTF8="1")
+        p = subprocess.Popen([sys.executable, "mcp_servers/ecoaudit_mcp.py", "--port", str(port)],
+                             env=env, cwd=ROOT, stdout=subprocess.DEVNULL)
+        try:
+            for _ in range(100):
+                if p.poll() is not None:
+                    raise RuntimeError("MCP server exited during startup")
+                try:
+                    with opener.open(url + "/", timeout=2) as response:
+                        assert response.status == 200
+                    break
+                except OSError:
+                    time.sleep(0.25)
+            else:
+                raise TimeoutError("Review studio unavailable")
+            asyncio.run(exercise(url))
+            for path in ("/report/SMOKE", "/upload", "/approve", "/evolve", "/api/report/SMOKE"):
+                with opener.open(url + path, timeout=5) as response:
+                    assert response.status == 200
+            print("Studio routes OK")
+        finally:
+            p.terminate()
+            try:
+                p.wait(timeout=8)
+            except subprocess.TimeoutExpired:
+                p.kill()
+                p.wait()
+
+
+if __name__ == "__main__":
+    main()

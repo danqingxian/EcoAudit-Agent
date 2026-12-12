@@ -1,0 +1,16 @@
+services:
+  ecoaudit:
+    build: .
+    ports:
+      - "127.0.0.1:8900:8900"
+    volumes:
+      - reports:/app/reports
+      - results:/app/out
+      - rules:/app/state
+    environment:
+      ECOAUDIT_USE_LLM: "0"
+    restart: "no"
+volumes:
+  reports: {}
+  results: {}
+  rules: {}
