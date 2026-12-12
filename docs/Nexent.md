@@ -4,6 +4,30 @@
 
 [导入模板](../nexent_config/agent.json) 按 Nexent 2.8.5 的导入格式编写，未绑定账号、租户或模型密钥。已离线核对导入数据结构、服务注册名和四份技能清单。实际导入、选用模型和对话结果取决于目标环境。参赛方若需要从具体账号导出的文件，请在该环境验证并使用平台导出功能。
 
+## 已安装 Docker Desktop 的 Windows 用户
+
+完成依赖安装并运行 `python -m examples.demo` 后，可使用两个本地入口。操作前先确认该账号有权配置本机 Nexent。
+
+- [Check-Nexent.bat](../Check-Nexent.bat) 检查本机现有 Nexent 容器，只启动已停止的已知服务。不会重装、重启运行中的容器或删除卷。输出 `out/nexent-health.json`。`config=200` 和 `api=401` 表示后端已响应，工具接口需要登录。
+- [Connect-Nexent.bat](../Connect-Nexent.bat) 启动或复用本机工作台，先用 Docker 主机名检查本机 SSE，再分别从配置、运行和 MCP 容器读取 SSE 握手事件。探测未成功时保留工作台，跳过账号操作。结果在 `out/connection.json`。使用期间保持窗口开启。
+
+如果 `host_sse` 显示 `http_421`，通常是旧版进程仍在占用 8900。关闭旧版工作台窗口后，重新启动更新后的连接脚本。无需重启 Nexent 或清理容器。若 `host_sse` 为 `ok`，仍需检查每个容器的 `probes` 结果。`docker_access_denied` 表示当前终端无法使用 Docker 引擎，`ConnectionRefusedError` 表示容器连接受阻。只有容器实际读到握手事件才计为成功。
+
+**首次接入。** 三条通路均成功后，输入 Y 可以用已有账号创建私有草稿。邮箱和密码只在本地终端隐藏输入，登录请求发送到 `http://127.0.0.1:3000/api/user/signin`，禁用跳转和环境代理。会话仅保存在进程内。脚本将新增服务、技能和草稿，回读 21 个工具及四个技能的绑定。只有 `out/nexent-import.json` 显示 `verified` 才说明绑定核验完成。没有选择模型或自动发布。跳过本地登录时也可用下面的平台界面操作。
+
+**已有同名配置。** 脚本会停止，保留已存在的内容。先核实现有服务和地址，刷新工具，核对四个同名技能的内容和版本，再给现有草稿绑定。若写入中途停止，先查状态文件中已完成的步骤。不会自动回滚用户环境。请勿把登录信息或审批口令发给智能体。
+
+## 客户端兼容性验证
+
+服务端和 Nexent 客户端使用不同的 FastMCP 主版本。在单独的 Python 3.11 环境中安装下方客户端依赖，再指定服务端的解释器。Windows 上将最后的路径换成 `.venv/Scripts/python.exe`。
+
+```sh
+python -m pip install "fastmcp==2.14.7" "mcp==1.29.1" "smolagents[mcp]==1.23.0" "mcpadapt==0.1.19"
+python scripts/check_nexent_client.py --server-python .venv/bin/python
+```
+
+该测试使用真实 SSE 和 SmolAgentsAdapter，从建档、比对、复算、引文核验一直运行到待审批规则隔离。测试调用由脚本指定。验证模型自主调度还需要平台对话记录。
+
 ## 1. 准备样例与服务
 
 使用 Python 3.11，在仓库根目录执行。若已安装依赖可跳过第一行。第二行生成两份合成 PDF 和离线核查结果，无需模型密钥。
@@ -22,12 +46,14 @@ python scripts/build_skills.py
 python mcp_servers/ecoaudit_mcp.py --service all --port 8900
 ```
 
-**Nexent 在 Docker Desktop 容器内，EcoAudit 在宿主机。** 容器里的回环地址指向容器本身。仅在受控网络中显式开放监听，限制访问来源，切勿将 8900 端口暴露到公网。若已有可供容器访问的专属网卡地址，优先绑定该地址，并同步调整模板中的服务地址。
+**Nexent 在 Docker Desktop 容器内，EcoAudit 在宿主机。** 容器里的回环地址指向容器本身。宿主机默认只监听回环地址，FastMCP 额外允许 `host.docker.internal`。可直接下载 [Docker Desktop 导入包](../deliverables/EcoAudit-DockerDesktop.zip)，也可运行下列两条命令。使用连接脚本时无需再手动启动一次服务。
 
 ```sh
 python scripts/build_skills.py --mcp-url http://host.docker.internal:8900/sse
-python mcp_servers/ecoaudit_mcp.py --service all --host 0.0.0.0 --port 8900
+python mcp_servers/ecoaudit_mcp.py --service all --host 127.0.0.1 --port 8900
 ```
+
+Docker Desktop 的网络设置会影响容器访问宿主机的方式。用 `python scripts/smoke_mcp.py` 可验证本机接受 Docker 主机名并拒绝未列出的主机名，容器实际路由以连接脚本结果为准。请勿把服务端口直接开放到公网。
 
 打包脚本只用 Python 标准库。加 `--check` 可在内存检查模板和 ZIP，`--out` 可更改输出目录。只会打包配置与四份 SKILL.md，不包含模型、报告或已有审批记录。服务 URL 不能包含密码、令牌或查询串。
 

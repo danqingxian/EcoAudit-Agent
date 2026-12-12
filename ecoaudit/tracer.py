@@ -20,6 +20,11 @@ STD_KEYS = ("standard_reference", "standard_references", "standards", "basis", "
 CALC_KEYS = ("calculation_trace", "calculation", "calc", "计算过程")
 QUOTE_KEYS = ("quote", "原文", "text", "excerpt")
 _PUNCT = set("，。；：、,.;:!?！？“”‘’\"'()（）[]【】<>《》—-－·…~～ ")
+# 将数字作为一个整体保留，先识别数值再忽略普通的空白、标点。
+_TOKEN = re.compile(
+    r"(?P<number>(?:[+−-]\s*)?(?:(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?|\.\d+)"
+    r"(?:[Ee][+−-]?\d+)?(?:\s*[%‰])?)|\S"
+)
 
 EXAMPLE = {
     "project_code": "HN2024",
@@ -31,10 +36,16 @@ EXAMPLE = {
 
 
 def _canon(s: str) -> str:
-    s = unicodedata.normalize("NFKC", norm_text(str(s)))
-    s = re.sub(r"(?<=\d)\.(?=\d)", "∯", s)
-    s = re.sub(r"[-−](?=\d)", "−", s)
-    return "".join(ch for ch in s if ch not in _PUNCT and not ch.isspace())
+    s = unicodedata.normalize("NFKC", norm_text(str(s))).replace("\0", "")
+    out = []
+    for m in _TOKEN.finditer(s):
+        if m.lastgroup == "number":
+            number = re.sub(r"[\s,]", "", m[0]).replace("−", "-")
+            # 原文与引文使用相同的内部边界，防止将 0.389 中的 389 引为独立值。
+            out.append("\0" + number + "\0")
+        elif m[0] not in _PUNCT:
+            out.append(m[0])
+    return "".join(out)
 
 
 def _find_ids(text: str, idx: AssetIndex) -> list[str]:
@@ -94,28 +105,41 @@ def normalize_finding(f: dict, idx: AssetIndex) -> dict:
             "parameter_sources": f.get("parameter_sources")}
 
 
-def _window_text(idx: AssetIndex, aid: str, span: int = 2) -> str:
+def _window_text(idx: AssetIndex, aid: str, span: int = 2) -> tuple[str, int, int]:
+    """返回同页上下文和被引用资产在规范化文本中的半开区间。"""
     a = idx.get(aid)
     same = idx.page_assets(a.page)
     i = next(k for k, x in enumerate(same) if x.asset_id == aid)
-    return "".join(x.text for x in same[max(0, i - span): i + span + 1])
+    # 逐行规范化，避免上一行末尾和下一行开头的数字合成新的数值。
+    left = "".join(_canon(x.text) for x in same[max(0, i - span):i])
+    right = "".join(_canon(x.text) for x in same[i + 1:i + span + 1])
+    anchor = _canon(a.text)
+    return left + anchor + right, len(left), len(left) + len(anchor)
 
 
 def _quote_ok(quote: str, idx: AssetIndex, aid: str) -> bool:
-    if _canon(quote) == _canon(idx.get(aid).text):
-        return True
-    hay = _canon(_window_text(idx, aid))
-    parts = [p for p in re.split(r"……|\.\.\.|…|⋯", str(quote)) if _canon(p)]
-    if not parts or not any(_canon(p) in _canon(idx.get(aid).text) or _canon(idx.get(aid).text) in _canon(p)
-                            for p in parts):
+    anchor = _canon(idx.get(aid).text)
+    if not anchor:
         return False
-    for part in parts:
-        needle = _canon(part)
-        start = hay.find(needle)
+    if _canon(quote) == anchor:
+        return True
+    parts = [p for p in map(_canon, re.split(r"……|\.\.\.|…|⋯", str(quote))) if p]
+    hay, left, right = _window_text(idx, aid)
+    # 省略号两侧按顺序匹配。记录最早的可行终点，以及已命中目标行的最早终点。
+    # 仅在相邻行找到整段引文时不能将它算作目标行的证据。
+    cursor, linked = 0, -1
+    for needle in parts:
+        start = hay.find(needle, cursor)
         if start < 0:
             return False
-        hay = hay[start + len(needle):]
-    return True
+        overlap = hay.find(needle, max(cursor, left - len(needle) + 1))
+        if 0 <= overlap < right:
+            linked = overlap + len(needle)
+        elif linked >= 0:
+            following = hay.find(needle, linked)
+            linked = following + len(needle) if following >= 0 else -1
+        cursor = start + len(needle)
+    return linked >= 0
 
 
 def check_finding(f: dict, idx: AssetIndex) -> dict:

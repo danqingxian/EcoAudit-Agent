@@ -203,5 +203,60 @@
     "n_findings": 0,
     "findings": [],
     "source": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3249/site/attach/0/6d240c3f980f419eabfa494b11314366.pdf"
+  },
+  {
+    "code": "V1",
+    "sha256": "a1d54c215867800a592bf51fde0b0c4b4bcbf39cc12e1e853ed17e5d61180d78",
+    "pages": 239,
+    "status": "insufficient",
+    "n_passed": 0,
+    "n_findings": 0,
+    "findings": [],
+    "source": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web1827/site/attach/0/fd0895757df84067a1ca0476a90c217f.pdf",
+    "manual_waste_kg": 67500,
+    "manual_pages": [
+      119,
+      121
+    ]
+  },
+  {
+    "code": "V2",
+    "sha256": "198831457085b52667206eacbda465d329c605c4913545efe3aa427419a1b6f3",
+    "pages": 96,
+    "status": "partial",
+    "n_passed": 0,
+    "n_findings": 1,
+    "findings": [
+      {
+        "category": "活性炭参数口径待确认",
+        "pages": [
+          35,
+          36,
+          76,
+          77,
+          90
+        ]
+      }
+    ],
+    "source": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web1827/site/attach/0/daaef70bf58a483e8eb7e0e5fafc2235.pdf",
+    "manual_waste_kg": 18270,
+    "manual_pages": [
+      75,
+      76
+    ]
+  },
+  {
+    "code": "SCAN",
+    "sha256": "da732c62e7246dbe319949745e2e8b874319a5cea1c95971b58037395958db50",
+    "pages": 153,
+    "status": "no_text",
+    "n_passed": 0,
+    "n_findings": 0,
+    "findings": [],
+    "source": "https://www.shcm.gov.cn/shcm/040f2489-8055-4dfe-b6ab-87262b22318b/114edda2-65ac-4412-a4de-148c52eda291/2%E3%80%81%E8%88%B9%E8%88%B6%E7%89%B9%E7%A7%8D%E6%9D%90%E6%96%99%E5%BA%94%E7%94%A8%E4%B8%8E%E6%95%B0%E5%AD%97%E5%8C%96%E6%A3%80%E6%B5%8B%E5%9F%BA%E5%9C%B0%E4%B8%80%E6%9C%9F%E5%B7%A5%E7%A8%8B%E5%BB%BA%E8%AE%BE%E9%A1%B9%E7%9B%AE%28%E6%8A%A5%E6%89%B9%E7%A8%BF%E5%85%AC%E7%A4%BA%E7%A8%BF%29.pdf",
+    "manual_waste_kg": 34201,
+    "manual_pages": [
+      104
+    ]
   }
 ]

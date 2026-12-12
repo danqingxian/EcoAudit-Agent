@@ -34,6 +34,10 @@ def page(title: str, page_id: str, data, links: dict, active: str = "", kg_versi
          search: str = "") -> str:
     payload = json.dumps({"page": page_id, "data": data, "links": links, "static": static}, ensure_ascii=False, default=str)
     payload = payload.replace("<", "\\u003c")
+    extra = ""
+    if page_id == "report" and not static and links.get("manualApi"):
+        extra = ("<style>" + (STATIC / "manual.css").read_text(encoding="utf-8") + "</style>"
+                 "<script>" + (STATIC / "manual.js").read_text(encoding="utf-8") + "</script>")
     desc = search or "工业涂装环评送审前复核。对照报告原文和计算过程，核实疑点，导出复核记录。"
     return ("<!DOCTYPE html><html lang='zh-CN'><head><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width,initial-scale=1'>"
@@ -43,4 +47,4 @@ def page(title: str, page_id: str, data, links: dict, active: str = "", kg_versi
             f"<main id='app'><div class='wrap empty'>正在加载…</div></main>"
             "<footer class='foot'><div class='wrap'><span>环评智核 EcoAudit-Agent · 基于华为 ModelEngine Nexent</span>"
             "<span>核查结果仅供辅助复核，送审前请由专业人员确认。</span></div></footer>"
-            f"<script>window.EA={payload};</script><script>{js()}</script></body></html>")
+            f"<script>window.EA={payload};</script>{extra}<script>{js()}</script></body></html>")

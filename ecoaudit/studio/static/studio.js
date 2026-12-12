@@ -93,12 +93,16 @@ function reviewNotes(R) {
         const docs=Object.entries(c.values).map(([k,v])=>clean(k)+"　"+(v.join(" / ")||"—"));
         lines.push("- "+clean(fieldNames[c.field])+"　"+docs.join("　")+"　"+clean(comparisonStatus[c.status]));
       }
-      for(const e of x.evidence || [])lines.push("- "+clean(e.asset_id)+"　第 "+clean(e.page)+" 页　"+clean(e.quote));
+      for(const e of x.evidence || []){
+        lines.push("- "+clean(e.document)+"　"+clean(fieldNames[e.field]||e.field));
+        for(const part of e.source_parts || [e])lines.push("  - "+clean(part.asset_id)+"　第 "+clean(part.page)+" 页　"+clean(part.quote));
+      }
       const basis=R.comparison.scenarios?.[0]?.basis_note;
       if(basis)lines.push("",clean(basis),"");
       for(const s of R.comparison.scenarios || [])lines.push("- 按 "+clean(s.evidence?.[0]?.value)+" kg 装填量和填报吸附量试算，年废炭量为 "+clean(s.expected_kg)+" kg，填报 "+clean(s.reported_kg)+" kg。");
       lines.push("");
     }
+    EA.manual?.exportNotes(lines,clean);
     lines.push("供编制单位内部复核。零疑点不代表整份报告通过审查。");
     const url=URL.createObjectURL(new Blob(["\ufeff",lines.join("\n")],{type:"text/markdown;charset=utf-8"}));
     const a=document.createElement("a");
@@ -140,8 +144,8 @@ function renderComparison(body,R) {
     <section class="sec"><h3>关联原文</h3><div class="ev">${columns.map(k=>`<div class="page">
       <div class="pl"><b>${documentLabel(k)}</b></div>
       ${documents[k]?`<div class="refname">${esc(documents[k])}</div>`:""}
-      <div class="q">${x.evidence.filter(e=>e.document===k).map(e=>`<div><strong>第 ${esc(e.page)} 页 · ${esc(fieldNames[e.field]||e.field)}</strong>
-      <p>${esc(e.quote)}</p><code>${esc(e.asset_id)}</code></div>`).join("")||"暂无带设施编号的证据"}</div></div>`).join("")}</div></section></div>`;
+      <div class="q">${x.evidence.filter(e=>e.document===k).map(e=>`<div><strong>${esc(fieldNames[e.field]||e.field)}</strong>
+      ${(e.source_parts || [e]).map(part=>`<p>第 ${esc(part.page)} 页 · ${esc(part.quote)}</p><code>${esc(part.asset_id)}</code>`).join("")}</div>`).join("")||"暂无带设施编号的证据"}</div></div>`).join("")}</div></section></div>`;
 }
 
 function renderReport(R) {
@@ -153,6 +157,10 @@ function renderReport(R) {
   const rc = R.rootcause && R.rootcause.diagnosis;
   const tabs = [["findings", "疑点清单", F.length]];
   if (R.comparison) tabs.push(["comparison", "跨文件核对", comparisonStatus[R.comparison.cross.status] || "待复核"]);
+  if (!EA.static && L.manualApi && EA.createManual) {
+    EA.manual = EA.createManual({esc,links:L,sourceHash:m.sha256});
+    tabs.push(["supplement", "人工选证复算", ""]);
+  }
   if (rc?.n_constraints > 0 && R.rootcause.graph) tabs.push(["rootcause", "核算关系图", rc.n_constraints]);
   tabs.push(["passed", "核对明细", R.passed.length]);
   if (R.routing?.pages_total) tabs.push(["routing", "章节范围", R.routing.pages_parsed + "/" + R.routing.pages_total + " 页"]);
@@ -178,6 +186,7 @@ function renderReport(R) {
     if (name === "findings") findingsView();
     else if (name === "rootcause") rootView();
     else if (name === "comparison") renderComparison(body,R);
+    else if (name === "supplement") EA.manual.show(body);
     else if (name === "passed") passedView();
     else routingView();
     if (!keepHash) history.replaceState(null, "", name === "findings" ? (cur ? "#" + cur : "#") : "#" + name);
@@ -286,7 +295,7 @@ function renderReport(R) {
 
   const h = location.hash.slice(1);
   if (h && F.some(f => f.id === h)) { cur = h; showTab("findings", true); }
-  else if (["rootcause", "passed", "routing", "comparison"].includes(h) && root.querySelector(`[data-tab="${h}"]`)) showTab(h, true);
+  else if (tabs.some(([name])=>name===h)) showTab(h, true);
   else showTab("findings", true);
 }
 

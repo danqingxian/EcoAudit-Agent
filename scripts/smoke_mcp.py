@@ -7,7 +7,8 @@ import subprocess
 import sys
 import tempfile
 import time
-from urllib.request import build_opener, ProxyHandler
+from urllib.error import HTTPError
+from urllib.request import build_opener, ProxyHandler, Request
 
 from fastmcp import Client
 from fastmcp.client.transports import SSETransport
@@ -15,10 +16,13 @@ from fastmcp.client.transports import SSETransport
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from examples.demo import generate
+from scripts.connect_local import host_sse
 
 
 async def exercise(url):
-    async with Client(SSETransport(url + "/sse"), timeout=40) as client:
+    # Real SSE handshake and tool POSTs on loopback with the Host used by Docker Desktop.
+    host = "host.docker.internal:" + url.rsplit(":", 1)[1]
+    async with Client(SSETransport(url + "/sse", headers={"Host": host}), timeout=40) as client:
         tools = {x.name for x in await client.list_tools()}
         assert "rollback_kg" not in tools
         print(f"SSE OK: {len(tools)} tools")
@@ -66,7 +70,15 @@ def main():
                     time.sleep(0.25)
             else:
                 raise TimeoutError("Review studio unavailable")
+            try:
+                with opener.open(Request(url + "/", headers={"Host": "untrusted.invalid"}), timeout=3):
+                    raise AssertionError("Unlisted host was accepted")
+            except HTTPError as exc:
+                assert exc.code == 421, exc.code
+                exc.close()
+            assert host_sse(url) == "ok"
             asyncio.run(exercise(url))
+            print("Docker Desktop Host header OK, unlisted hostname rejected")
             for path in ("/report/SMOKE", "/upload", "/approve", "/evolve", "/api/report/SMOKE"):
                 with opener.open(url + path, timeout=5) as response:
                     assert response.status == 200 and response.read()

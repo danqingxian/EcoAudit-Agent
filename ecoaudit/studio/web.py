@@ -23,7 +23,7 @@ from pathlib import Path
 from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse
 
-from ecoaudit.studio import data as D
+from ecoaudit.studio import data as D, manual
 from ecoaudit.studio.pages import page
 
 TOKEN = secrets.token_urlsafe(16)
@@ -142,6 +142,7 @@ def register(mcp, out_dir: Path, reports_dir: Path, sse_url: str = "", n_tools: 
     out_dir, reports_dir = Path(out_dir), Path(reports_dir)
     ev_dir = out_dir / "evidence"
     img_url = lambda name: f"/evidence/{name}"  # noqa: E731
+    manual.register(mcp, out_dir, TOKEN, reports_dir)
 
     @mcp.custom_route("/", methods=["GET"])
     async def home(request: Request):
@@ -152,7 +153,11 @@ def register(mcp, out_dir: Path, reports_dir: Path, sse_url: str = "", n_tools: 
         b = D.report_bundle(out_dir, request.path_params["code"], img_url)
         if not b:
             return HTMLResponse(page("找不到报告", "home", home_data(out_dir, sse_url, n_tools), LINKS, "home", _kg_version()), status_code=404)
-        return HTMLResponse(page(f"{b['title']} · 环评智核", "report", b, LINKS, "home", _kg_version()))
+        links = LINKS
+        if manual.index_path(out_dir, b["code"]):
+            links = dict(LINKS, manualApi=f"/api/report/{b['code']}", manualToken=TOKEN)
+        return HTMLResponse(page(f"{b['title']} · 环评智核", "report", b, links, "home", _kg_version()),
+                            headers={"Cache-Control": "no-store"})
 
     @mcp.custom_route("/api/report/{code}", methods=["GET"])
     async def report_json(request: Request):

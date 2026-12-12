@@ -35,9 +35,10 @@ def build(mcp_url: str | None = None) -> dict[str, bytes]:
     server, = template["mcp_info"]
     if mcp_url is not None:
         server["mcp_url"] = mcp_url
+    server["mcp_url"] = server["mcp_url"].rstrip("/")
     url = urlsplit(server["mcp_url"])
     if (url.scheme not in ("http", "https") or not url.hostname or url.username is not None
-            or url.query or url.fragment or url.path.rstrip("/").split("/")[-1] != "sse"):
+            or url.query or url.fragment or not url.path.endswith("/sse")):
         raise ValueError("Use an HTTP(S) /sse URL without credentials, query or fragment")
     tools = agent["tools"]
     names = {tool["name"] for tool in tools}

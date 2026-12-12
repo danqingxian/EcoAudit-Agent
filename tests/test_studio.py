@@ -1,6 +1,7 @@
 """Self-contained studio regression tests; no private reports or live server needed."""
 import asyncio
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -73,14 +74,18 @@ def test_embedding_untrusted_titles():
     assert payload not in html and "\\u003c/script>" in html
 
 
-def _request(app, path, body=None):
+def _request(app, path, body=None, *, token=None):
     """Exercise the registered ASGI routes without opening a port."""
     state = {"status": None, "body": b"", "sent": False}
     headers = [] if body is None else [
         (b"content-type", b"multipart/form-data; boundary=BOUNDARY"),
         (b"content-length", str(len(body)).encode())]
+    if token is not None:
+        headers[0] = (b"content-type", b"application/json")
+        headers.append((b"x-ecoaudit-token", token.encode()))
+    path, _, query = path.partition("?")
     scope = {"type": "http", "method": "POST" if body is not None else "GET", "path": path,
-             "raw_path": path.encode(), "query_string": b"", "headers": headers,
+             "raw_path": path.encode(), "query_string": query.encode(), "headers": headers,
              "scheme": "http", "server": ("127.0.0.1", 8900), "client": ("127.0.0.1", 1),
              "root_path": "", "http_version": "1.1"}
 
@@ -198,3 +203,99 @@ def test_two_file_upload_and_cross_check(results, app, tmp_path, monkeypatch):
     inaccessible = D.report_bundle(results, "C", str)["comparison"]
     assert inaccessible["cross"]["status"] == "insufficient"
     assert not inaccessible["scenarios"]
+
+
+def _selection(rows, values, facility, basis, sets):
+    """Specify the exact evidence values expected for this fixture, with no default picks."""
+    selection = {"facility": facility, "basis": basis, "sets": sets, "confirmed": True,
+                 "confirmation": "测试假设同一年、相同装置、整批报废，吸附物全部进入废炭，无再生回用或库存变化。"}
+    for field, value in values.items():
+        row = next(r for r in rows if r["field"] == field and r["selectable"] and r["value"] == value)
+        selection[field] = {k: row[k] for k in ("asset_ids", "quote", "value", "unit")}
+    return selection
+
+
+def _calculate(app, code, revision, selection, token=web.TOKEN):
+    payload = json.dumps({"revision": revision, "selection": selection}).encode()
+    return _request(app, f"/api/report/{code}/supplement", payload, token=token)
+
+
+def test_manual_evidence_workflow(app, results, tmp_path):
+    from examples.demo import run
+
+    run(tmp_path / "reports", results)
+    assert _request(app, "/api/report/B/candidates")["status"] == 404
+    assert "manualToken" not in _request(app, "/report/B")["body"].decode()
+    page = _request(app, "/report/DEMO")["body"].decode()
+    assert '"manualApi": "/api/report/DEMO"' in page and web.TOKEN in page
+    assert 'id="manual-check" type="checkbox" required>' in page
+    assert 'id="manual-go" class="btn pri" disabled' in page
+    export(results, tmp_path / "site")
+    offline = (tmp_path / "site" / "report-DEMO.html").read_text(encoding="utf-8")
+    assert "manualToken" not in offline and "manual-check" not in offline and web.TOKEN not in offline
+    for p in ("0", "-1", "1.5", "99"):
+        assert _request(app, f"/api/report/DEMO/candidates?page={p}")["status"] == 400
+    bundle = json.loads(_request(app, "/api/report/DEMO/candidates")["body"])
+    rows, revision = bundle["candidates"], bundle["revision"]
+    assert bundle["pages"] == 2
+    values = {"fill": "1080", "cycles": "4", "removed": "0.5274", "waste": "4.8474"}
+    chosen = _selection(rows, values, "DA001", "total", 1)
+    assert _calculate(app, "DEMO", revision, chosen, "bad")["status"] == 403
+    for update in ({"confirmed": False}, {"sets": 3}, {"confirmation": ""},
+                   {"waste": {**chosen["waste"], "quote": "随意填写的原文"}}):
+        bad = _calculate(app, "DEMO", revision, {**chosen, **update})
+        assert bad["status"] == 422 and json.loads(bad["body"])["error"]
+    resp = _calculate(app, "DEMO", revision, chosen)
+    assert resp["status"] == 200
+    ok = json.loads(resp["body"])
+    assert ok["status"] == "consistent" and ok["expected_kg"] == 4847.4
+    assert ok["source_sha256"] == bundle["source_sha256"] and len(ok["source_sha256"]) == 64
+    assert {e["page"] for e in ok["evidence"]} == {1}
+    other = _selection(rows, {**values, "fill": "300"}, "DA001", "total", 1)
+    check = json.loads(_calculate(app, "DEMO", revision, other)["body"])
+    assert check["status"] == "review" and check["expected_kg"] == 1727.4
+    assert {e["page"] for e in check["evidence"]} == {1, 2}
+    source = tmp_path / "reports" / "涂装_演示报告.pdf"
+    content = source.read_bytes()
+    source.write_bytes(content + b"\n")
+    assert _calculate(app, "DEMO", revision, chosen)["status"] == 409
+    assert _request(app, "/api/report/DEMO/candidates")["status"] == 409
+    source.write_bytes(content)
+    # Another import using this code must invalidate any unsent choices.
+    with (results / "DEMO_assets.json").open("ab") as f:
+        f.write(b"\n")
+    assert _calculate(app, "DEMO", revision, chosen)["status"] == 409
+
+
+@pytest.mark.parametrize(("code", "page", "values", "basis", "sets", "expected"), [
+    ("A", 57, {"fill": "1", "cycles": "4", "removed": "0.389", "waste": "4.389"}, "total", 1, 4389),
+    ("B", 63, {"fill": "1", "cycles": "5", "removed": "4.949", "waste": "69.949",
+               "set_evidence": "13"}, "per_set", 13, 69949),
+])
+def test_manual_external_reports(app, results, code, page, values, basis, sets, expected):
+    from ecoaudit.parser.assets import build_index
+
+    path = os.environ.get(f"ECOAUDIT_HOLDOUT_{code}")
+    if not path:
+        pytest.skip(f"通过 ECOAUDIT_HOLDOUT_{code} 指定外部留出样本。")
+    from ecoaudit.parser.loader import fingerprint
+    from shutil import copyfile
+    idx = build_index(path, code, [page])
+    folder = results.parent / "reports"
+    folder.mkdir(exist_ok=True)
+    source = folder / idx.source_pdf
+    copyfile(path, source)
+    idx.source_sha256 = fingerprint(source)
+    idx.to_json(results / f"{code}_assets.json")
+    result = _request(app, f"/api/report/{code}/candidates?page={page}")
+    assert result["status"] == 200
+    bundle = json.loads(result["body"])
+    rows, revision = bundle["candidates"], bundle["revision"]
+    assert {r["page"] for r in rows} == {page}
+    selection = _selection(rows, values, "涂装工序活性炭设施组", basis, sets)
+    if basis == "per_set":
+        assert _calculate(app, code, revision, {**selection, "sets": 2})["status"] == 422
+    checked = json.loads(_calculate(app, code, revision, selection)["body"])
+    assert checked["status"] == "consistent"
+    assert checked["expected_kg"] == checked["reported_kg"] == expected
+    assert {e["page"] for e in checked["evidence"]} == {page}

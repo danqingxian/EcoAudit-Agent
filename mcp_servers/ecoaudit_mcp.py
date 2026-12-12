@@ -5,8 +5,7 @@
     python mcp_servers/ecoaudit_mcp.py --service env-calc --port 8901     # 或按策划书拆成 5 个服务分别启动
 在 Nexent 中添加（Nexent 跑在 Docker 里时，127.0.0.1 要换成容器能到达宿主机的地址）：
     http://host.docker.internal:8900/sse          # Docker Desktop
-    http://<vEthernet (WSL) 的 IPv4>:8900/sse      # Docker 装在 WSL2 里、上面的名字解析不了时（ipconfig 查，重启可能变）
-    http://172.17.0.1:8900/sse                    # MCP 服务和 Nexent 都跑在同一台 Linux/WSL 上时
+    仅增加 Docker Desktop 的宿主机名，默认仍监听回环地址。
 
 报告文件放在环境变量 ECOAUDIT_REPORTS 指定的目录（默认 ./reports），工具里只传文件名；
 仅接受该目录中已存在的单个文件名。输出写到 ECOAUDIT_OUT（默认 ./out）。
@@ -77,17 +76,24 @@ def _document(code: str, file: str) -> Path:
 
 
 def _index(code: str) -> AssetIndex:
+    from ecoaudit.parser.loader import fingerprint
     p = OUT / f"{_code(code)}_assets.json"
     if not p.exists():
         raise FileNotFoundError(f"项目 {code} 尚未建档，请先调用 parse_report 或 audit_report")
-    return AssetIndex.from_json(p)
+    idx = AssetIndex.from_json(p)
+    if idx.project_code != code:
+        raise ValueError("文件编码与索引不匹配，请重新建档。")
+    if idx.source_sha256 and fingerprint(_resolve(idx.source_pdf)) != idx.source_sha256:
+        raise ValueError("原件内容已变更，旧索引已停用。请为新版本使用独立编码重新建档。")
+    return idx
 
 
 # ============ 工具实现（与 MCP 无关，便于单测） ============
 
 def t_list_reports() -> list[str]:
     REPORTS.mkdir(parents=True, exist_ok=True)
-    return sorted(x.name for x in REPORTS.iterdir() if x.is_file())
+    return sorted(x.name for x in REPORTS.iterdir() if x.is_file() and not x.is_symlink()
+                  and x.suffix.lower() in {".pdf", ".doc", ".docx", ".txt", ".rtf", ".htm", ".html"})
 
 
 def t_audit_report(report: str, project_code: str, crop_evidence: bool = True, use_llm: bool = False) -> dict:
@@ -150,16 +156,25 @@ def t_parse_report(report: str, project_code: str) -> dict:
     OUT.mkdir(parents=True, exist_ok=True)
     idx.to_json(OUT / f"{project_code}_assets.json")
     tables = sorted({a.table for a in idx.assets if a.table and not a.table.startswith("p")})
-    return {"project_code": project_code, "pages": idx.n_pages, "assets": len(idx.assets),
+    return {"project_code": project_code, "pages": idx.n_pages, "assets": len(idx.assets), "sha256": idx.source_sha256,
             "tables": tables[:200], "routing": routing}
 
 
-def t_search_assets(project_code: str, keyword: str, limit: int = 20) -> list[dict]:
+def t_search_assets(project_code: str, keyword: str, limit: int = 20, page: int | None = None,
+                    carbon_candidates: bool = False) -> list[dict]:
     idx = _index(project_code)
+    if page is not None and not 1 <= page <= idx.n_pages:
+        raise ValueError("请使用原件范围内的物理页码。")
     rx = re.compile(re.escape(keyword), re.IGNORECASE)
     limit = min(max(1, limit), 100)
-    hits = [a for a in idx.assets if rx.search(a.text.replace(" ", "")) or rx.search(a.text)]
-    return [{"asset_id": a.asset_id, "page": a.page, "table": a.table, "text": a.text} for a in hits[:limit]]
+    if carbon_candidates:
+        from ecoaudit.candidates import candidates
+        options = [r for r in candidates(idx, page=page) if rx.search(r["text"].replace(" ", "")) or rx.search(r["label"])]
+        return [{**r, "sha256": idx.source_sha256, "requires_confirmation": True} for r in options[:limit]]
+    hits = [a for a in idx.assets if (page is None or a.page == page)
+            and (rx.search(a.text.replace(" ", "")) or rx.search(a.text))]
+    return [{"asset_id": a.asset_id, "page": a.page, "table": a.table, "text": a.text,
+             "sha256": idx.source_sha256} for a in hits[:limit]]
 
 
 def t_get_table(project_code: str, table: str) -> list[dict]:
@@ -376,7 +391,12 @@ def t_graph(report: str, project_code: str, pages: list[int] | None = None) -> d
 
 def t_reconcile(report_codes: list[str], facility_id: str) -> dict:
     from ecoaudit.reconcile import reconcile
-    return reconcile([_index(c) for c in report_codes], facility_id)
+    indices = [_index(c) for c in report_codes]
+    result = reconcile(indices, facility_id)
+    result["source_sha256"] = {idx.project_code: idx.source_sha256 for idx in indices}
+    if result["status"] == "insufficient":
+        result["next_step"] = "请按原文核对项目名、设备范围和计量单位。按页检索补证候选并由复核人确认，不得自动合并。"
+    return result
 
 
 def t_review(project_code: str, fill_id: str = "", cycles_id: str = "", removal_id: str = "",
@@ -392,9 +412,15 @@ def t_review(project_code: str, fill_id: str = "", cycles_id: str = "", removal_
 
 def t_backscan() -> dict:
     from ecoaudit.evolve import rules as R
-    idxs = [AssetIndex.from_json(p) for p in OUT.glob("*_assets.json")]
+    idxs, skipped = [], []
+    for path in OUT.glob("*_assets.json"):
+        code = path.name.removesuffix("_assets.json")
+        try:
+            idxs.append(_index(code))
+        except (ValueError, KeyError, OSError, TypeError):
+            skipped.append(code)
     return {"kg_version": R.current_version(), "active_rules": [r["rule_id"] for r in R.active_rules()],
-            "hits": R.backscan(idxs)}
+            "hits": R.backscan(idxs), "skipped_documents": sorted(skipped)}
 
 
 # ============ 按策划书 3.3 组织成 5 个服务 ============
@@ -404,7 +430,7 @@ SERVICES = {
                    ("review_carbon_balance", t_review, "用同一文档的装填量、年更换次数、年吸附量、废炭量四条证据编号重新核算。无编号时可提供 selection 原文补证，仅可由复核人明确确认后使用。"),
                    ("list_reports", t_list_reports, "列出可核查的报告文件名（支持 PDF、Word .doc/.docx、RTF、文本）"),
                    ("parse_report", t_parse_report, "把环评报告（PDF、Word .doc/.docx 或文本版，Word 用纯 Python 直读）资产化：签发行级/单元格级 Asset_ID，长文档先按目录锁定核心章节"),
-                   ("search_assets", t_search_assets, "在已建档报告中按字面关键词检索原文行，返回 Asset_ID、页码、原文"),
+                   ("search_assets", t_search_assets, "按关键词、可选页码 page 检索证据。carbon_candidates=true 时列出废炭复核候选，keyword 为空时列全字段。不可自动确认。"),
                    ("get_table", t_get_table, "按表号取出整张表的全部行/单元格（含 Asset_ID）")],
     "env-calc": [("audit_activated_carbon", t_audit_carbon, "活性炭“削减量—用炭量—废炭量”确定性对账：年吸附上限、能否支撑削减量、最低装填量、更换周期。质量一律用 kg，比例用小数"),
                  ("check_replacement_cycle", t_cycle, "按 T=m·s/(c·10⁻⁶·Q·t) 计算活性炭更换周期（m 用 kg，c 为削减浓度 mg/m³，Q 为 m³/h，t 为 h/d），"
@@ -476,4 +502,4 @@ if __name__ == "__main__":
     if a.transport == "stdio":
         srv.run()
     else:
-        srv.run(transport=a.transport, host=a.host, port=a.port)
+        srv.run(transport=a.transport, host=a.host, port=a.port, allowed_hosts=["host.docker.internal"])

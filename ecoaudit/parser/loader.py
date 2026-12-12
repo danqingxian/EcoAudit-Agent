@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+import hashlib
 from dataclasses import replace
 from pathlib import Path
 
@@ -72,11 +73,17 @@ def chapter_view(idx: AssetIndex) -> AssetIndex:
         elif not (a.kind == "TBL" and (a.page, a.table) in represented and not a.asset_id.endswith("_CAP")):
             selected.append(a)
     selected.sort(key=lambda a: (a.page, a.bbox[1] if a.bbox else 0))
-    return AssetIndex(idx.project_code, idx.source_pdf, idx.n_pages, selected)
+    return AssetIndex(idx.project_code, idx.source_pdf, idx.n_pages, selected, idx.source_sha256)
+
+
+def fingerprint(path: Path) -> str:
+    with path.open("rb") as fh:
+        return hashlib.file_digest(fh, "sha256").hexdigest()
 
 
 def read_report(path: str | Path, code: str, core_only: bool = False):
     path = Path(path)
+    before = fingerprint(path)
     with path.open("rb") as stream:
         is_pdf = stream.read(5) == b"%PDF-"
     if is_pdf:
@@ -87,6 +94,9 @@ def read_report(path: str | Path, code: str, core_only: bool = False):
     else:
         idx, routing = build_index_from_text(path, code, core_only=core_only)
         tables = _word_tables(idx)
+    if fingerprint(path) != before:
+        raise ValueError("建档期间原件发生变化，请确认版本后重新建档。")
+    idx.source_sha256 = before
     return idx, tables, routing
 
 

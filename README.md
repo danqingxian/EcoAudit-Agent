@@ -6,7 +6,7 @@
 
 环评智核把散落在正文、表格、工艺流程图和附件里的证据放到一起。工程师可以查看原页和单元格，按不同假设复算，记录需要向设计人员确认的问题，导出一份带出处的复核记录。
 
-[**下载离线交互演示**](https://github.com/danqingxian/EcoAudit-Agent/raw/refs/heads/main/deliverables/EcoAudit-Demo.html) · [**开发设计文档（Word）**](deliverables/EcoAudit-Design.docx) · [**Nexent 导入包**](deliverables/EcoAudit-Agent.zip) · [**七份公开报告实测**](docs/validation.md)
+[**下载离线交互演示**](https://github.com/danqingxian/EcoAudit-Agent/raw/refs/heads/main/deliverables/EcoAudit-Demo.html) · [**开发设计文档（Word）**](deliverables/EcoAudit-Design.docx) · [**Nexent 同机导入包**](deliverables/EcoAudit-Agent.zip) · [**Docker Desktop 导入包**](deliverables/EcoAudit-DockerDesktop.zip) · [**十份公开报告实测**](docs/validation.md) · [**选题复审与开源项目对照**](docs/review.md)
 
 ## 先看一个复核过程
 
@@ -49,6 +49,12 @@ python -m ecoaudit.cli "reports/涂装_演示报告.pdf" --code CHECK01 --out ou
 
 输出包括 `out/CHECK01_疑点清单.md`、证据截图、原文索引及可供程序读取的 JSON。需部署容器时，仓库提供 `docker compose up --build` 配置，报告、结果和规则存放在独立卷中。本次验收使用本机 Python 环境。
 
+### 自动核查缺少证据时
+
+本地工作台的[人工选证复算](http://127.0.0.1:8900/report/DEMO#supplement)会列出候选原文、页码、单位及不可选的原因。先把同一设施的装填量、年报废批数、年吸附量和年废炭量选齐，再确认设备范围和计量口径。系统保留原件指纹，原件被替换后要求重新建档。结果可连同证据导出。离线 HTML 只演示既有核查结果。
+
+Windows 上已有 Nexent 的用户可查看[Docker 连接与私有草稿配置](docs/Nexent.md)。前端有响应时，仍需分别确认后端、容器到 MCP 的连接、登录后的工具绑定以及模型实际调用。
+
 ## 赛题要求如何落到业务上
 
 | 能力 | 本项目的实现 | 可检查的证据 |
@@ -58,7 +64,7 @@ python -m ecoaudit.cli "reports/涂装_演示报告.pdf" --code CHECK01 --out ou
 | Nexent 编排 | 4 个技能分工建档、核算、溯源、规则更新。一个 MCP 服务提供 21 个模板绑定的业务工具 | [接入与验收对话](docs/Nexent.md) · [智能体模板](nexent_config/agent.json) |
 | 跨文档推理与追溯 | 对照同一项目中明确标识的设施或排口，保留各文件原值、换算和复核条件。项目名不唯一时停止合并 | [跨文件比对](ecoaudit/reconcile.py) · [按原文选证复算](docs/supplement.md) |
 
-在 Nexent 中可试问「请核对演示报告和设备清单中的 DA001。哪一个装填量得到附件支持？请保留另一种口径，列出原页、计算过程和需要补充的材料。」通过工具执行记录核实调用。模板已按 2.8.5 进行离线结构检查，本机已实测 SSE。目标租户内的导入、模型绑定和完整对话仍需在对应环境验收。
+在 Nexent 中可试问「请核对演示报告和设备清单中的 DA001。哪一个装填量得到附件支持？请保留另一种口径，列出原页、计算过程和需要补充的材料。」通过工具执行记录核实调用。按 Nexent 2.8.5 的客户端依赖实测 SSE，校验 21 个业务工具的参数结构，实际调用其中 11 种。目标账号内的导入、模型绑定与完整对话应分别验收。
 
 ## 验证与复现
 
@@ -69,7 +75,7 @@ python -m ecoaudit.evolve.demo
 python scripts/build_skills.py --check
 ```
 
-公开仓库自带合成测试。需要外部原件的测试会显示跳过。另用七份公开 PDF 验证了实际处理范围，其中淮南报告第 135、137 页分别列出 1 和 2 吨/年的废润滑油。另两份报告未能自动取齐参数，经人工选证才能核算。[实测记录](docs/validation.md)列出各份报告的原件链接、散列值、页码和结果。程序测试通过数不代表行业检出率。
+公开仓库自带合成测试。需要外部原件的测试会显示跳过。另用十份公开 PDF 验证了实际处理范围，其中淮南报告第 135、137 页分别列出 1 和 2 吨/年的废润滑油。新增的两份迁建报告暴露了跨期误报。在区分原有与迁建工程后，保留了对计量口径的追问。纯扫描件返回未读取到有效文字。[实测记录](docs/validation.md)列出各份报告的原件链接、散列值、页码和结果。程序测试通过数不代表行业检出率。**真实报告核算与合成附件比对分别验证**，尚无成对真实设备清单可评估自动关联的准确率。
 
 `python scripts/build_preview.py` 生成离线演示，`python scripts/build_skills.py` 生成导入包。安装 `python -m pip install "python-docx>=1.1,<2"` 后可运行 `python scripts/build_design.py` 生成设计文档。新文件都写入 `dist/`，仓库中的 [deliverables](deliverables/) 保留发布时的副本。
 

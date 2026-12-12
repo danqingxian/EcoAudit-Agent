@@ -6,14 +6,14 @@ import re
 import unicodedata
 
 from ecoaudit.parser.assets import AssetIndex
-from ecoaudit.reconcile import UNIT
+from ecoaudit.reconcile import UNIT, conflicting_periods, period_sources
 
 _REQUIRED = {"facility", "basis", "sets", "confirmed", "confirmation",
              "fill", "cycles", "removed", "waste"}
 _FIELDS = {
     "fill": ("装填量", r"(?:填充|填装|装填|安装)量|装填活性炭"),
     "cycles": ("年报废批次", r"(?:年|全年|每年|一年)[^。；，,;]{0,12}(?:更换|报废)|(?:更换|报废)[^。；，,;]{0,10}(?:次|批)/年"),
-    "removed": ("年吸附量", r"吸附量|吸附(?:有机)?废气的?量|削减量|去除量|吸附有机物量"),
+    "removed": ("年吸附量", r"吸附量|吸附(?:有机)?废气的?量|年吸附有机废气|削减量|去除量|吸附有机物量"),
     "waste": ("年废炭量", r"废(?:活性)?炭(?:年|的)?产生量|废(?:活性)?炭量"),
     "set_evidence": ("设备套数", r"套[^。；，,;]{0,15}活性炭|活性炭[^。；，,;]{0,15}套"),
 }
@@ -38,6 +38,35 @@ def _nonempty_text(obj: object, field: str, limit: int) -> str:
     return obj.strip()
 
 
+def next_waste_line(idx, pos):
+    """Allow one label split at a physical page break with only a page number and report heading in between."""
+    first = idx.assets[pos]
+    if (first.kind != "TXT" or not first.bbox or first.bbox[1] < 550
+            or not re.search(r"废活性炭(?:年)?产生量(?:为|约为)?$", _clean(first.text))):
+        return None
+    # PDF extraction stores all table records after the page's text, even when the
+    # table is printed above the final sentence. Skip only that earlier geometry.
+    rows = []
+    for j in range(pos + 1, len(idx.assets)):
+        row = idx.assets[j]
+        if (row.kind in {"TBL", "ROW", "CELL"} and row.page == first.page
+                and row.bbox and len(row.bbox) == 4 and row.bbox[3] <= first.bbox[1]):
+            continue
+        rows.append(row)
+        if len(rows) == 3:
+            break
+    if len(rows) != 3 or any(r.kind != "TXT" or not r.bbox for r in rows):
+        return None
+    foot, head, value = rows
+    if (foot.page != first.page or head.page != value.page or value.page != first.page + 1
+            or foot.bbox[1] <= first.bbox[1] or not 0 <= head.bbox[1] < value.bbox[1] <= 130
+            or not re.fullmatch(r"[-—]?\d{1,4}[-—]?", _clean(foot.text))
+            or not re.fullmatch(r".{1,120}环境影响报告[表书]", _clean(head.text))
+            or not re.match(r"^(?:约为|约|为)?\d+(?:\.\d+)?(?:kg|t|吨|千克)/(?:a|年)[。,;]", _clean(value.text))):
+        return None
+    return value
+
+
 def _verify(idx, name, entry, positions):
     label, role = _FIELDS[name]
     if not isinstance(entry, dict) or set(entry) != {"asset_ids", "quote", "value", "unit"}:
@@ -48,7 +77,9 @@ def _verify(idx, name, entry, positions):
                        and aid in positions for aid in ids)):
         raise ValueError(f"{label} 证据须为当前报告的 1 至 3 个原文编号。")
     assets = [idx.get(aid) for aid in ids]
-    if len(ids) > 1 and (any(a.kind != "TXT" or a.page != assets[0].page for a in assets)
+    continuation = (name == "waste" and len(ids) == 2
+                    and next_waste_line(idx, positions[ids[0]]) is assets[1])
+    if len(ids) > 1 and not continuation and (any(a.kind != "TXT" or a.page != assets[0].page for a in assets)
                           or any(positions[aid] != positions[ids[0]] + j for j, aid in enumerate(ids))):
         raise ValueError(f"{label} 跨行时只允许同页、顺序连续的正文。")
     lines = [_clean(a.text) for a in assets]
@@ -73,8 +104,11 @@ def _verify(idx, name, entry, positions):
             f"(?:{role})[的为约合计共按取值预计达年是:=]*$", relation):
         raise ValueError(f"{label} 数字前需包含直接对应的原文字段。")
     raw, unit = match.groups()
+    factors = _FACTORS[name]
+    if name == "removed" and re.search(r"年吸附(?:有机废气|有机物量|量)[约为共计达]*$", relation):
+        factors = {**factors, **_MASS}
     if (not isinstance(entry["value"], str) or entry["value"] != raw or
-            entry["unit"] != unit or unit not in _FACTORS[name] or len(raw) > 18):
+            entry["unit"] != unit or unit not in factors or len(raw) > 18):
         raise ValueError(f"{label} 数字或单位不匹配，请原样填写，勿预先换算。")
     value = Decimal(raw)
     if value < 0 or (name in ("cycles", "fill", "set_evidence") and value == 0):
@@ -88,9 +122,12 @@ def _verify(idx, name, entry, positions):
         raise ValueError(f"{label} 必须是所选范围内的年度合计。")
     if name == "removed" and not re.search(r"VOCs?|有机|非甲烷总烃|活性炭|吸附", quote, re.I):
         raise ValueError("去除量需要明确有机废气或活性炭吸附语境。")
-    factor = _FACTORS[name][unit]
+    if re.match(r"(?:至|到|以上|以下|每|[~±×—–-]|、\d)", text[match.end():]):
+        raise ValueError(f"{label} 数值可能属于范围或分项，请先核对计量口径。")
+    factor = factors[unit]
     normalized = value * factor
     return normalized, clause, {"field": name, "asset_id": ids[0], "asset_ids": list(ids), "page": assets[0].page,
+                        "pages": sorted({a.page for a in assets}),
                         "quote": excerpt, "value": raw, "unit": unit, "normalized": float(normalized),
                         "normalized_unit": {"fill": "kg", "cycles": "批/年", "removed": "kg/a",
                                             "waste": "kg/a", "set_evidence": "套"}[name]}
@@ -126,8 +163,13 @@ def supplement(idx: AssetIndex, selection: dict) -> dict:
         values[field], clause, record = _verify(idx, field, selection[field], positions)
         if field == "fill":
             fill_clause = clause
+        # A verified excerpt can omit a year or project stage from the same line.
+        # Re-read the source assets; never take scope metadata from the caller.
+        record["source_parts"] = period_sources(idx, record["asset_ids"], positions)
         evidence.append(record)
         refs.update(record["asset_ids"])
+    if conflicting_periods(evidence):
+        raise ValueError("证据涉及不同年份或建设分期，已停止核算。请按同一统计期重新选证。")
     if basis == "per_set" and values["set_evidence"] != sets:
         raise ValueError("填写的套数与设备套数证据不一致。")
     if basis == "per_set" and re.search(r"合计|总装填量|总填充量|全部设备", fill_clause):

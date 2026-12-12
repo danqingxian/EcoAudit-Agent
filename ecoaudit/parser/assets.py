@@ -49,6 +49,7 @@ class AssetIndex:
     source_pdf: str
     n_pages: int
     assets: list[Asset] = field(default_factory=list)
+    source_sha256: str | None = None
 
     def __post_init__(self):
         self._by_id = {a.asset_id: a for a in self.assets}
@@ -77,14 +78,14 @@ class AssetIndex:
     def to_json(self, path: str | Path):
         Path(path).write_text(json.dumps(
             {"project_code": self.project_code, "source_pdf": self.source_pdf,
-             "n_pages": self.n_pages, "assets": [asdict(a) for a in self.assets]},
+             "source_sha256": self.source_sha256, "n_pages": self.n_pages, "assets": [asdict(a) for a in self.assets]},
             ensure_ascii=False, indent=1), encoding="utf-8")
 
     @classmethod
     def from_json(cls, path: str | Path) -> "AssetIndex":
         d = json.loads(Path(path).read_text(encoding="utf-8"))
         return cls(d["project_code"], d["source_pdf"], d["n_pages"],
-                   [Asset(**a) for a in d["assets"]])
+                   [Asset(**a) for a in d["assets"]], d.get("source_sha256"))
 
 
 def _is_table_row(line: dict, page_width: float, min_gaps: int = 1) -> bool:

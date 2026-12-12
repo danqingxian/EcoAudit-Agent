@@ -205,10 +205,12 @@ def audit_file(path: str, code: str, out: str | Path = "out", crop: bool = True,
         for f in findings:
             f["evidence_images"] = crop_pdf_evidence(path, idx, [e["asset_id"] for e in f["traceable_evidence"]],
                                                      out / "evidence", prefix=f["audit_id"])
-    idx.to_json(out / f"{code}_assets.json")
     from ecoaudit.evolve.rules import current_version
     with Path(path).open("rb") as source:
         fingerprint = hashlib.file_digest(source, "sha256").hexdigest()
+    if idx.source_sha256 and idx.source_sha256 != fingerprint:
+        raise ValueError("核查期间原件发生变化，请确认版本后重新核查。")
+    idx.to_json(out / f"{code}_assets.json")
     meta = {"sha256": fingerprint, "knowledge_version": current_version(), "coverage": cov, "code": code, "pdf": Path(path).name, "pages": idx.n_pages, "seconds": round(secs, 2),
             "llm": {"model": llm.model, "calls": llm.calls} if llm else None,
             "dual_extraction": (carbon or {}).get("dual_extraction"),

@@ -39,4 +39,6 @@ tags:
 
 ## 人工选证
 
+缺设备编号或跨表口径不明确时，先用 `search_assets(project_code="DEMO", keyword="", page=2, carbon_candidates=True)` 按实际编码和页码检索。返回的每项包含来源和版本指纹。仅可从 selectable 为真的候选中提议选项，原文出现多种口径时把各自的依据列全。提示用户在已完成核查的报告工作台选择“人工选证复算”。证据的 selectable 不能代替复核人同意。引文必须包括完整数值、符号和单位。
+
 若无法绑定设施编号，先调用 search_assets 找到同一报告的原文并向用户展示。仅在复核人确认设施范围、年度、批次、无再生回用及每项原文后，将 selection 传给 review_carbon_balance。不得代填 confirmed 或编造 confirmation。提供 facility、basis（total 或 per_set）、sets 及 fill、cycles、removed、waste 四组证据。每组须有 asset_ids、quote、value 和 unit。单套方案另需 set_evidence。若未确认，列出仍缺的条件。

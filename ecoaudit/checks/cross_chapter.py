@@ -304,8 +304,6 @@ def check_hazwaste_cross(idx: AssetIndex, code: str, routing: dict) -> list[dict
                            evid, ["《国家危险废物名录（2025年版）》", "《危险废物贮存污染控制标准》（GB 18597-2023）"]))
     # 某些表是贮存能力或库存，不能用于比对年产生量。优先使用明确列出年产生量单位的表。
     sec = _section_pages(routing, "工程分析")
-    txt, spans = joined_text([x for x in idx.assets if x.kind == "TXT" and
-                               (not sec or sec[0] <= x.page <= sec[1])])
     mism, evidence, seen = [], [], set()
     for table, rows in by_t.items():
         head = table_text(idx, table)[0][:130]
@@ -313,6 +311,11 @@ def check_hazwaste_cross(idx: AssetIndex, code: str, routing: dict) -> list[dict
         if not units or (sa and sa != ch(table)):
             continue
         table_scale = _tonne_factor(units.group(1))
+        # 产生量表与正文按同一项目阶段、同一物料配对。跳过历史表及多口径对照表。
+        scope = _near_table_quantity(idx, table, sec, head)
+        if not scope:
+            continue
+        txt, spans = scope
         for row in rows:
             name = row["name"]
             if not row["qty"] or name in seen:
@@ -338,15 +341,47 @@ def _tonne_factor(unit):
     return 0.001 if unit.lower().startswith(("kg", "千克", "公斤")) else 1.0
 
 
+_OLD_SCOPE = re.compile(r"现有(?:项目|工程|厂区|企业)|原(?:有)?(?:项目|工程|厂区|厂址|环评)|"
+                        r"(?:迁建|搬迁|改建|扩建|技改|改扩建|实施)前|原审批|现状工程|已建工程")
+_NEW_SCOPE = re.compile(r"本项目|本工程|拟建(?:项目|工程)|(?:迁建|搬迁|改建|扩建|技改|改扩建|实施|建成)后")
+
+
+def _near_table_quantity(idx, table, section, head):
+    """在表题附近找产生量正文。没有章节路由时也不回退到全书首次命中。"""
+    refs = [a for a in idx.assets if a.table == table]
+    first = min(a.page for a in refs)
+    caption = next((a.table_title for a in refs if a.table_title), "")
+    if _OLD_SCOPE.search(caption + head) or re.search(r"三本账|以新带老|增减量|前后对比|贮存能力", caption + head):
+        return None
+    # 合并表可能在几页后才出现目标废物行，以首个表头而非续表页为基点。
+    nearby = [a for a in idx.assets if a.kind == "TXT" and first - 5 <= a.page <= first
+              and (not section or section[0] <= a.page <= (section[1] or idx.n_pages))]
+    if not nearby:
+        return None
+    return joined_text(nearby)
+
+
 def _body_quantity(name: str, text: str) -> tuple[float, int, int] | None:
-    """同名废物附近的年度产生量。没有明确年度口径时不与年表比较。"""
-    for anchor in re.finditer(re.escape(name), text):
-        section = text[anchor.end():anchor.end() + 120]
-        section = re.split(r"[。；]|\d+[）)]|[一-鿿、]{2,12}[：:]", section, maxsplit=1)[0]
-        m = re.search(r"((?:每年|全年|年)?(?:产生量?|产出量?|生成量?|约产生)|量约为)"
-                      r"(?:合计|约为|约|为|共计|共|大约|约有|约计|[:：]){0,2}" + NUM +
-                      r"(千克|公斤|kg|吨|t)(/a|/年|每年)?(?![/a-zA-Z])", section, re.I)
-        if m and (m.group(4) or "年" in m.group(1) or text[max(0, anchor.start()-2):anchor.start()].endswith("年")):
-            factor = _tonne_factor(m.group(3))
-            return float(m.group(2)) * factor, anchor.start(), anchor.end() + m.end()
-    return None
+    """只收集与废物名紧邻的年度产生量，不从并列废物或另一工序借用数字。"""
+    pattern = re.compile(
+        r"(?<![干湿])" + re.escape(name) + r"[，,：:]?(?:的)?"
+        r"((?:每年|全年|年)?(?:产生量?|产出量?|生成量?|约产生)|量约为)"
+        r"(?:合计|约为|约|为|共计|共|大约|约有|约计|[:：]){0,2}" + NUM +
+        r"(千克|公斤|kg|吨|t)(/a|/年|每年)?(?![/a-zA-Z])", re.I)
+    candidates = []
+    for m in pattern.finditer(text):
+        prefix = text[:m.start()]
+        if not (m.group(4) or "年" in m.group(1) or prefix.endswith("年")):
+            continue
+        # “原项目……。本项目……”可同页出现。最后一个明确阶段标记决定本句归属。
+        prior_old = max((a.start() for a in _OLD_SCOPE.finditer(prefix)), default=-1)
+        prior_new = max((a.start() for a in _NEW_SCOPE.finditer(prefix)), default=-1)
+        if prior_old > prior_new:
+            continue
+        if re.search(r"(?:干基|干重|不含水|折干|含水前)[，,:：）)]{0,2}$", prefix):
+            continue
+        candidates.append((float(m.group(2)) * _tonne_factor(m.group(3)), m.start(), m.end()))
+    # 多个年度值可能分别对应不同产线、干湿口径或项目阶段，不能任取第一个。
+    if len({round(c[0], 9) for c in candidates}) != 1:
+        return None
+    return candidates[-1]
