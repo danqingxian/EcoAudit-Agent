@@ -28,6 +28,9 @@ def test_two_files_two_scenarios_and_unrelated_project(pair):
     assert cross["status"] == "review" and cross["comparisons"][0]["values"] == {
         "DEMO": [300, 1080], "SPEC": [1080]}
     assert [c["expected_kg"] for c in checks] == [4847.4, 1727.4]
+    assert all("仅核对算术" in c["basis_note"] for c in checks)
+    assert "1380 kg" in result["findings"][0]["conclusion"]
+    assert "1727.4 kg" in result["findings"][0]["conclusion"]
     assert [c["status"] for c in checks] == ["consistent", "review"]
     a, b = M._index("DEMO"), M._index("SPEC")
     assert reconcile([a, b], "DA002")["status"] == "insufficient"

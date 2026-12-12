@@ -18,6 +18,7 @@ PATTERNS = {
 }
 UNIT = re.compile(r"(?<![A-Z0-9])(?:DA|TA|AC|FA)[-_]?\d{1,6}(?![A-Z0-9])", re.I)
 SCOPE_WARNING = "排口可能连接多套设备。请核实同一版本、整套装填、全年报废批次及无再生回用等前提。"
+BALANCE_BASIS = "本表按报告填写的年吸附量全额计入废炭，仅核对算术。若装置吸附能力不足，该结果只是假设值。疑点详情另按年吸附上限限制可计入的吸附量。"
 
 
 def _text(value: str) -> str:
@@ -101,4 +102,4 @@ def review_balance(idx: AssetIndex, fill_id: str, cycles_id: str, removal_id: st
             "formula": "年废炭量（kg）= 单次整套装填量（kg）× 年报废批次 + 年吸附量（kg）",
             "expected_kg": expected, "reported_kg": waste, "delta_kg": round(waste - expected, 6),
             "tolerance": "较大者取值，绝对 0.1 kg 或相对 1%，仅供筛查", "evidence": chosen,
-            "note": SCOPE_WARNING}
+            "basis_note": BALANCE_BASIS, "note": SCOPE_WARNING}

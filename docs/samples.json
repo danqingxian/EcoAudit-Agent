@@ -1,0 +1,207 @@
+[
+  {
+    "code": "NJ",
+    "sha256": "2e80bbc090e5c679c076eac5772f7e3d3d5bd3f2772466509dffb686900992fa",
+    "pages": 85,
+    "status": "partial",
+    "n_passed": 4,
+    "n_findings": 8,
+    "findings": [
+      {
+        "category": "活性炭装填量口径待核实",
+        "pages": [
+          14,
+          24,
+          34,
+          47,
+          48,
+          49,
+          51,
+          61,
+          70
+        ]
+      },
+      {
+        "category": "VOCs 平衡表不成立",
+        "pages": [
+          27,
+          28,
+          34,
+          35
+        ]
+      },
+      {
+        "category": "TVOC 评价因子筛选待核实",
+        "pages": [
+          13,
+          20,
+          33
+        ]
+      },
+      {
+        "category": "危废代码与产生源待核实",
+        "pages": [
+          64
+        ]
+      },
+      {
+        "category": "过滤材料的固废去向待核实",
+        "pages": [
+          37,
+          45,
+          47,
+          64
+        ]
+      },
+      {
+        "category": "涂料平衡与固废表漆渣量不一致",
+        "pages": [
+          29,
+          63
+        ]
+      },
+      {
+        "category": "水性漆漆渣归类需说明依据",
+        "pages": [
+          29,
+          64
+        ]
+      },
+      {
+        "category": "标准适用范围待确认",
+        "pages": [
+          2,
+          23
+        ]
+      }
+    ],
+    "source": "https://sthjj.nanjing.gov.cn/ztzl/xzxkhxzzfxxgs/pcjxxgk/jn/xmhpslqk_68860/202512/P020251215554070840787.pdf"
+  },
+  {
+    "code": "HN",
+    "sha256": "7e3323c5b08418573f8e02c70091df6a2b8b627c91c743f7f2f1452e283672c1",
+    "pages": 266,
+    "status": "partial",
+    "n_passed": 1,
+    "n_findings": 6,
+    "findings": [
+      {
+        "category": "漆雾去除量与废过滤棉含漆雾量不一致",
+        "pages": [
+          107,
+          135,
+          136
+        ]
+      },
+      {
+        "category": "喷塑线活性炭参数与运行周期待核实",
+        "pages": [
+          121,
+          136
+        ]
+      },
+      {
+        "category": "相同或近似名称的危废代码不一致",
+        "pages": [
+          137,
+          189,
+          240,
+          241
+        ]
+      },
+      {
+        "category": "危废清单范围差异待核实",
+        "pages": [
+          137,
+          189
+        ]
+      },
+      {
+        "category": "活性炭运行方式与再生副产物去向待核实",
+        "pages": [
+          136,
+          233
+        ]
+      },
+      {
+        "category": "固废产生量正文与表格不一致",
+        "pages": [
+          135,
+          137
+        ]
+      }
+    ],
+    "source": "https://sthjj.huainan.gov.cn/group4/M00/0E/EF/rB40qWdIGmSACP7tALTgfqhVLuY353.pdf"
+  },
+  {
+    "code": "TX",
+    "sha256": "5d19197faa11e65b7a691f1f30ec56ce5e86d8bde4b3a4d42609305659ce4b21",
+    "pages": 59,
+    "status": "partial",
+    "n_passed": 0,
+    "n_findings": 2,
+    "findings": [
+      {
+        "category": "活性炭装填量口径待核实",
+        "pages": [
+          37,
+          44
+        ]
+      },
+      {
+        "category": "危废代码与产生源待核实",
+        "pages": [
+          46
+        ]
+      }
+    ],
+    "source": "https://www.taixing.gov.cn/cms_files/filemanager/2093841808/attach/20248/70525a0b4a854bf795234e896aba3d0e.pdf"
+  },
+  {
+    "code": "TZ",
+    "sha256": "fe27be55f14bf48ace4d740bdb0823ef344488659a0f4390a033867bff384921",
+    "pages": 82,
+    "status": "partial",
+    "n_passed": 2,
+    "n_findings": 0,
+    "findings": [],
+    "source": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2760/site/attach/0/9ae553b261c9451faa4697710bbd63be.pdf"
+  },
+  {
+    "code": "WH",
+    "sha256": "13b5850e13e1d519bcea9d995aa83a09f5d05deac30b9f48a6a947c7b64e669d",
+    "pages": 80,
+    "status": "partial",
+    "n_passed": 0,
+    "n_findings": 1,
+    "findings": [
+      {
+        "category": "活性炭参数口径待确认",
+        "pages": [
+          45
+        ]
+      }
+    ],
+    "source": "https://www.wuhua.gov.cn/attachment/0/159/159642/2502635.pdf"
+  },
+  {
+    "code": "A",
+    "sha256": "de8ef1a2f8e27d742f5165fd66d4e9c682fe60003259ab76f4f8d2be001550b7",
+    "pages": 116,
+    "status": "insufficient",
+    "n_passed": 0,
+    "n_findings": 0,
+    "findings": [],
+    "source": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web1829/site/attach/0/81b30149bba940d4b0def1fa05718688.pdf"
+  },
+  {
+    "code": "B",
+    "sha256": "f0499e1d5ee1101c571709614dbb0b7fd3be72af46adddcc85d450ab73a37041",
+    "pages": 78,
+    "status": "insufficient",
+    "n_passed": 0,
+    "n_findings": 0,
+    "findings": [],
+    "source": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3249/site/attach/0/6d240c3f980f419eabfa494b11314366.pdf"
+  }
+]

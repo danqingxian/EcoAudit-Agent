@@ -64,8 +64,13 @@ def _calc_view(ct) -> dict | None:
         t = ct["two_stage_interpretation"]
         extra.append(f"{t.get('interpretation', '')}：更换周期约 {t.get('cycle_days')} 天")
     for c in ct.get("corroboration") or []:
-        extra.append(f"按装填量 {_fmt_val(c.get('m_fill_kg'))} kg：应有废炭 {_fmt_val(c.get('annual_waste_kg'))} kg/a，"
-                     f"与报告 {c.get('vs_reported_waste', '')}，与{c.get('vs_risk_table_max_storage', '')}")
+        note = (f"按每批装填 {_fmt_val(c.get('m_fill_kg'))} kg，考虑吸附上限后，"
+                f"估算年废炭量为 {_fmt_val(c.get('annual_waste_kg'))} kg")
+        if c.get("vs_reported_waste"):
+            note += f"，占填报量的 {c['vs_reported_waste']}"
+        if c.get("vs_risk_table_max_storage"):
+            note += f"。单次换炭产生量占最大存量的 {c['vs_risk_table_max_storage']}"
+        extra.append(note + "。")
     view["notes"] = extra
     return view
 

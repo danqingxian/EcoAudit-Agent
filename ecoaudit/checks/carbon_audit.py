@@ -267,6 +267,9 @@ def _build_card(code, severity, conflicts, results, fills, types, R_t, R_ev, n, 
                   f"年吸附上限 {r.max_adsorbed_kg:g} kg，{compare}报告削减量 {R_t*1000:g} kg。")
         if not r.supports_reduction:
             concl += f"在上述假设下，每次至少需装填 {r.m_fill_min_kg:g} kg。"
+            if waste_ev:
+                concl += (f"按现有装填量并计入吸附上限，年废炭量估算为 {r.waste_expected_kg:g} kg。"
+                          f"若直接计入报告削减量，算得 {amount*n + R_t*1000:g} kg，该假设超出本情景的吸附能力。")
         if r.cycle_days is not None:
             concl += f"按报告运行参数，理论吸附周期约 {r.cycle_days:g} 个运行日。"
             if r.cycle_meets_claimed is False:

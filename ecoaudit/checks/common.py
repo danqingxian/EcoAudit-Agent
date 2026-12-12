@@ -49,7 +49,7 @@ CALC_LABELS = {
     "eff": "去除效率", "hours": "年运行时间(h)", "t_h_d": "日运行 t(h/d)", "carbon_needed_kg": "所需炭量(kg/a)",
     "supports": "装填量能否支撑", "supports_reduction": "能否支撑削减量", "cycle_hours": "更换周期(h)", "cycle_days": "更换周期(d)",
     "annual_carbon_kg": "年用炭量(kg)", "max_adsorbed_kg": "年最大吸附量(kg)", "m_fill_min_kg": "最低装填量(kg)",
-    "waste_expected_kg": "应有废炭量(kg/a)", "passed": "通过", "pass": "通过", "diff_t": "差值(t/a)", "diff_kg": "差值(kg/a)",
+    "waste_expected_kg": "估算废炭量(kg/a)", "passed": "通过", "pass": "通过", "diff_t": "差值(t/a)", "diff_kg": "差值(kg/a)",
     "source": "出处", "label": "情景",
     "mist_removed_t": "漆料平衡漆雾去除量(t/a)", "mist_in_filter_t": "废过滤棉含漆雾(t/a)", "in": "入方(kg/a)",
     "out_items": "出方各项(kg/a)", "process_sum": "工艺过程合计(kg/a)", "residual": "差额(kg/a)", "out_sum": "出方合计(kg/a)",

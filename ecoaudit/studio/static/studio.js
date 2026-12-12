@@ -94,7 +94,9 @@ function reviewNotes(R) {
         lines.push("- "+clean(fieldNames[c.field])+"　"+docs.join("　")+"　"+clean(comparisonStatus[c.status]));
       }
       for(const e of x.evidence || [])lines.push("- "+clean(e.asset_id)+"　第 "+clean(e.page)+" 页　"+clean(e.quote));
-      for(const s of R.comparison.scenarios || [])lines.push("- 按 "+clean(s.evidence?.[0]?.value)+" kg 装填量，推算年废炭量 "+clean(s.expected_kg)+" kg，填报 "+clean(s.reported_kg)+" kg。");
+      const basis=R.comparison.scenarios?.[0]?.basis_note;
+      if(basis)lines.push("",clean(basis),"");
+      for(const s of R.comparison.scenarios || [])lines.push("- 按 "+clean(s.evidence?.[0]?.value)+" kg 装填量和填报吸附量试算，年废炭量为 "+clean(s.expected_kg)+" kg，填报 "+clean(s.reported_kg)+" kg。");
       lines.push("");
     }
     lines.push("供编制单位内部复核。零疑点不代表整份报告通过审查。");
@@ -133,7 +135,7 @@ function renderComparison(body,R) {
     <p class="hint">一行有多个值时请逐条核实。空白项以“—”表示，不能当作零。</p>
     ${compare}
     <section class="sec"><h3>年废活性炭量复算</h3>
-    ${checks.length?`<div class="calc"><div class="f">${esc(checks[0].formula)}</div>${balance}<div class="notes">使用主报告可定位的参数分别试算。${esc(checks[0].tolerance)}</div></div>`:
+    ${checks.length?`<div class="calc"><div class="f">${esc(checks[0].formula)}</div><p>${esc(checks[0].basis_note || "按主报告填写的年吸附量试算。")}</p>${balance}<div class="notes">${esc(checks[0].tolerance)}</div></div>`:
       `<p>缺少完整、可唯一定位的年度数据，未自动复算。请复核装填总量、年更换次数、年吸附量与年废炭量。</p>`}</section>
     <section class="sec"><h3>关联原文</h3><div class="ev">${columns.map(k=>`<div class="page">
       <div class="pl"><b>${documentLabel(k)}</b></div>

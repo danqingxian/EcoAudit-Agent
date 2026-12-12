@@ -60,7 +60,7 @@ def main():
                     raise RuntimeError("MCP server exited during startup")
                 try:
                     with opener.open(url + "/", timeout=2) as response:
-                        assert response.status == 200
+                        assert response.status == 200 and response.read()
                     break
                 except OSError:
                     time.sleep(0.25)
@@ -69,7 +69,7 @@ def main():
             asyncio.run(exercise(url))
             for path in ("/report/SMOKE", "/upload", "/approve", "/evolve", "/api/report/SMOKE"):
                 with opener.open(url + path, timeout=5) as response:
-                    assert response.status == 200
+                    assert response.status == 200 and response.read()
             print("Studio routes OK")
         finally:
             p.terminate()
