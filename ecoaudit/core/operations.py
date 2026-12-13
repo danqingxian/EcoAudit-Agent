@@ -54,6 +54,12 @@ def demo_documents(domain_id):
     return domain, plan, docs, indices
 
 
+def review_page(report, project, *, offset=0, limit=1):
+    """Read a bounded result page from a server-validated audit, without accepting paths."""
+    from domains.real_documents import review_page as page
+    return page(report,project,offset=offset,limit=limit)
+
+
 def run_demo(domain_id):
     from ecoaudit.evidence_gate import check_cross_document
     domain, plan, docs, indices = demo_documents(domain_id)

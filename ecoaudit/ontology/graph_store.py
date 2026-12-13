@@ -170,6 +170,9 @@ def build_graph(documents, *, flows=None):
         from ecoaudit.ontology.flow import add_flow
         code = raw["project_code"]
         g.graph["flows"][code] = add_flow(g, raw, [e for e in parsed["topology"] if e["document"]==code])
+    if {"eia","acceptance"} <= {stage for stage,_ in items}:
+        from ecoaudit.reason.major_change import pin_major_change
+        pin_major_change(g,items)
     return g
 
 

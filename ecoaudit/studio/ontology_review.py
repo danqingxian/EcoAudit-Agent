@@ -77,12 +77,12 @@ def _card(item, token, pin_field):
 
 def _preview(out_dir):
     from ecoaudit.ontology.governance import queue_preview
-    return queue_preview(out_dir, limit=50)
+    return queue_preview(out_dir, limit=150)
 
 
 def render_review(out_dir: Path, token: str, pin_field: str) -> str:
     intro = ('<section id="ontology" style="overflow-wrap:anywhere"><h2>本体关系审核</h2>'
-             '<p class="note">按优先级展示待审关系和已处理记录，最多 50 条。'
+             '<p class="note">按优先级展示待审关系和已处理记录，最多 150 条。'
              '批准后生成新的项目图谱快照，原始引文保持不变。此处不发布法规规则。</p>')
     try:
         items = _preview(out_dir)

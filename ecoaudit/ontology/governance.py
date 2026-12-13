@@ -50,7 +50,7 @@ def alignment_candidates(g, ranked):
 
 def stage_candidates(g, indexes, candidates, *, auto_threshold=.95, risks=None, costs=None):
     """Install high-support rule observations; queue ambiguity rather than deleting evidence."""
-    if not .5 <= auto_threshold <= 1:
+    if type(auto_threshold) not in (int,float) or not .95 <= auto_threshold <= 1:
         raise ValueError("自动入图阈值越界")
     risks, costs = {**RISK, **(risks or {})}, {**COST, **(costs or {})}
     counters = Counter()

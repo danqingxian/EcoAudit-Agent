@@ -1,0 +1,38 @@
+version: "1.0"
+# Engineering attention only. A threshold is a fraction of the positive baseline.
+screening:
+  capacity: {threshold: 0.20, missing: [环评批复, 生产台账, 产品方案与设计产能核定表]}
+  equipment_count: {threshold: 0.20, missing: [设备清单, 采购发票, 运行台账]}
+  ancillary_count: {threshold: 0.20, missing: [配套设备铭牌, 采购发票, 现场清点记录]}
+  treatment_count: {threshold: 0.20, missing: [治理设施竣工图, 采购发票, 运行台账, 监测报告]}
+  fill_kg: {threshold: 0.20, missing: [分箱装填记录, 采购发票, 运行台账, 监测报告]}
+  process: {missing: [产污工序流程图, 物料平衡表, 运行台账]}
+  treatment_process: {missing: [治理设施竣工图, 收集效率核算, 运行台账, 监测报告]}
+  outlets: {missing: [排污许可证, 排放口对照表, 竣工图]}
+  stack_height: {threshold: 0.10, missing: [主要排放口认定依据, 排气筒高度实测记录, 排污许可证]}
+# Supplements the versioned L3 references for clauses 6 and 8. Engineering
+# thresholds must never be used to decide these statutory tests.
+checklist:
+  id: 环办环评函〔2020〕688号
+  source: https://www.mee.gov.cn/xxgk2018/xxgk/xxgk06/202012/t20201216_813415.html
+  guide: https://www.mee.gov.cn/xxgk2018/xxgk/xxgk15/202012/t20201230_815443.html
+  reviewed: [2, 6, 8, 10]
+  # Positive screening hints only. A non-match cannot establish absence.
+  sector_catalog:
+    - id: 环办〔2015〕52号
+      source: https://www.mee.gov.cn/xxgk2018/xxgk/xzgfxwj/202301/t20230130_1014182.html
+      keywords: [水电, 水力发电, 火电, 火力发电]
+    - id: 环办辐射〔2016〕84号
+      source: https://www.mee.gov.cn/gkml/hbb/bgt/201608/t20160811_362211.htm
+      keywords: [输变电]
+    - id: 环办环评〔2018〕6号
+      source: https://www.mee.gov.cn/gkml/hbb/bgt/201802/t20180207_431031.htm
+      keywords: [制浆, 造纸, 制药, 医药制造, 农药, 氮肥, 印染, 制革, 制糖, 电镀, 钢铁, 炼焦, 平板玻璃, 水泥, 铜冶炼, 铅锌冶炼, 铝冶炼]
+    - id: 环办环评函〔2019〕934号
+      source: https://www.mee.gov.cn/xxgk2018/xxgk/xxgk06/201912/t20191230_753385.html
+      keywords: [淀粉, 水处理, 肥料制造, 镁冶炼, 钛冶炼, 镍冶炼, 钴冶炼, 锡冶炼, 锑冶炼, 汞冶炼]
+  outcomes:
+    - [新增排放污染物种类且不适用毒性、挥发性降低例外, 变动前后污染物清单及毒性、挥发性资料]
+    - [环境质量不达标区相应污染物排放量增加, 区域达标结论及对应因子排放量核算]
+    - [废水第一类污染物排放量增加, 废水第一类污染物排放量核算]
+    - [其他污染物排放量增加至少10%, 同期同范围其他污染物排放量对照表]

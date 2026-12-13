@@ -59,6 +59,11 @@ def _identity(idx: AssetIndex) -> dict[str, list[str]]:
         if m and a.page <= 8 and a.page not in field_pages:
             name = re.split(r"建设单位|项目代码|[|。;]", m[1])[0]
             name = _title(name)
+            # A complete, labelled production-line title need not end in 项目.
+            # Do not append the next paragraph to an already complete field.
+            if a.page == 1 and re.fullmatch(r"[^:。;|]{4,100}(?:生产线|示范线|示范工程)",name):
+                names[name].append(a.asset_id)
+                continue
             ids = [a.asset_id]
             for b in lines[i+1:i+4]:
                 if name.endswith("项目") or a.page != b.page or re.match(r"建设单位|编制|项目代码|法定|联系人|地址", norm(b.text)):

@@ -25,13 +25,13 @@ from pathlib import Path
 from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse
 
-from ecoaudit.studio import data as D, lifecycle, manual
+from ecoaudit.studio import data as D, lifecycle, manual, sandbox
 from ecoaudit.studio.pages import page
 
 TOKEN = secrets.token_urlsafe(16)
 MAX_BYTES = 60 * 1024 * 1024
 ALLOWED = {".pdf", ".doc", ".docx", ".txt", ".rtf", ".htm", ".html"}
-LINKS = {"home": "/", "lifecycle": "/lifecycle", "report": "/report/{code}", "evolve": "/evolve", "approve": "/approve", "upload": "/upload",
+LINKS = {"home": "/", "lifecycle": "/lifecycle", "sandbox": "/sandbox", "report": "/report/{code}", "evolve": "/evolve", "approve": "/approve", "upload": "/upload",
          "uploadApi": "/api/upload", "jobApi": "/api/job/{id}"}
 _log = logging.getLogger(__name__)
 
@@ -146,6 +146,7 @@ def register(mcp, out_dir: Path, reports_dir: Path, sse_url: str = "", n_tools: 
     img_url = lambda name: f"/evidence/{name}"  # noqa: E731
     manual.register(mcp, out_dir, TOKEN, reports_dir)
     lifecycle.register(mcp, out_dir, reports_dir)
+    sandbox.register(mcp, out_dir, reports_dir)
 
     @mcp.custom_route("/", methods=["GET"])
     async def home(request: Request):

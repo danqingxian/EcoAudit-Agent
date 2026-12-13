@@ -1,0 +1,5 @@
+# Optional offline image-PDF transcription. Tested on Windows CPython 3.11.
+rapidocr-onnxruntime==1.4.4
+onnxruntime==1.32.0
+numpy==2.2.6
+opencv-python==5.1.0.95

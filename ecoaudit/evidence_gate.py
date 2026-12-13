@@ -30,12 +30,22 @@ def _check_original(idx, path, code, row, hashes):
 def check_cross_document(finding: dict, indices: dict[str, AssetIndex], originals: dict[str, Path]) -> dict:
     """Five non-compensating checks, preserving source order for e0, e1, …."""
 
-    problems = {k: [] for k in ("version", "quote", "scope", "calculation", "standard")}
     try:
         domain = load_domain(finding.get("domain_id", "eco_eia"))
         adapter = domain.adapter()
     except ValueError as exc:
-        return {"passed": False, "checks": dict.fromkeys(problems, False), "errors": [str(exc)]}
+        return {"passed": False, "checks": dict.fromkeys(_CHECKS, False), "errors": [str(exc)]}
+    return _check_bound(finding, indices, originals, domain, adapter)
+
+
+_CHECKS = ("version", "quote", "scope", "calculation", "standard")
+
+
+def _check_bound(finding, indices, originals, domain, adapter, *, minimum_sources=2):
+    """Trusted adapters only. The public cross-document gate always requires two originals."""
+    if minimum_sources not in (1, 2):
+        raise ValueError("无效的原件数下限")
+    problems = {k: [] for k in _CHECKS}
     calculation = {}
     rows = finding.get("evidence")
     scope = finding.get("comparison_scope")
@@ -69,8 +79,8 @@ def check_cross_document(finding: dict, indices: dict[str, AssetIndex], original
             problems["quote"].append(f"e{i} Asset_ID、完整逐字引文、数值、单位或表头绑定未通过")
         else:
             records.append(item)
-    if len(set(hashes.values())) < 2:
-        problems["version"].append("至少需要两份不同版本的原件")
+    if len(set(hashes.values())) < minimum_sources:
+        problems["version"].append("至少需要两份不同版本的原件" if minimum_sources == 2 else "缺少原件")
     if finding.get("project_code") is not None and finding["project_code"] not in list(docs):
         problems["version"].append("主文档编号未出现在证据中")
     if not rows or len(records) != len(rows):
