@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from hashlib import sha256
+from itertools import combinations
 import json
 import re
 from typing import Mapping
@@ -12,7 +13,7 @@ from ecoaudit.equipment import _identity, _tables, paired_titles
 from ecoaudit.parser.assets import AssetIndex
 from ecoaudit.reason.ledger import Ledger
 from ecoaudit.reason.topology import extract_topology
-from ecoaudit.reconcile import _text, document_fields, UNIT
+from ecoaudit.reconcile import _text, document_fields, period_sources, project_numbers, statistical_basis, UNIT
 
 STAGES = {"eia": "环评", "procurement": "采购", "permit": "排污许可", "acceptance": "验收/运行"}
 NATURE = {"eia": "环评设计", "procurement": "采购要求", "permit": "许可记载",
@@ -49,13 +50,15 @@ def _identity_check(items):
         name = next(iter(titles)) if len(titles) == 1 else first.project_code
         return name, {first.project_code: titles.get(name, [])}
     names, anchors = set(), {}
-    for _, doc in items[1:]:
-        left, right = paired_titles(first, doc)
+    if len(project_numbers([doc for _, doc in items])) > 1:
+        raise ValueError("建设项目代码不同，不能合并账本")
+    for (_, source), (_, doc) in combinations(items, 2):
+        left, right = paired_titles(source, doc)
         if len(left) != 1 or left.keys() != right.keys():
             raise ValueError("项目名称缺失、多义或不一致，不能合并账本")
         name = next(iter(left))
         names.add(name)
-        anchors[first.project_code] = left[name]
+        anchors[source.project_code] = left[name]
         anchors[doc.project_code] = right[name]
     if len(names) != 1:
         raise ValueError("跨阶段项目名称不唯一")
@@ -187,8 +190,11 @@ def _clauses(ledger, rows):
             continue
         if r["nature"] not in ("环评设计", "采购要求", "许可记载"):
             continue
-        groups[(r["document"], r["outlet_or_facility"], addr["nature"])][r["field"]].add(r["var"])
-    for (_, unit, _), fields in groups.items():
+        basis = addr["period"]
+        if any(len(items) > 1 for items in basis):
+            continue
+        groups[(r["document"], r["outlet_or_facility"], addr["nature"], basis)][r["field"]].add(r["var"])
+    for (_, unit, _, _), fields in groups.items():
         names = ("fill_kg", "times_per_year", "ratio", "removed_kg_y")
         if all(len(fields[k]) == 1 for k in names):
             keys = [next(iter(fields[k])) for k in names]
@@ -203,6 +209,7 @@ def _clauses(ledger, rows):
             return {r["var"] for r in rows if r["document"] == box["document"] and
                     r["field"] == "fill_kg" and r["scope"] == scope and r["nature"] == box["nature"]
                     and r["outlet_or_facility"] == box["outlet_or_facility"]
+                    and r["address"]["period"] == box["address"]["period"]
                     and set(r["ids"]).intersection(box["ids"])}
         single, total = twins("单箱或单级"), twins("合计")
         if len(single) == len(total) == 1:
@@ -227,7 +234,7 @@ def _address(project, idx, stage, row, edges):
     address = dict(project=project, line=None, process=processes if direct else [],
                    facility=facility, outlet=outlet, subject=direct, stage=stage, nature=nature,
                    shared=bool(direct and (len(candidates) > 1 or len(facilities) > 1 or len(processes) > 1)),
-                   metric=row["field"], scope=row["scope"], unit=row["unit"], role=row["role"],
+                   metric=row["field"], scope=row["scope"], unit=row["unit"], role=row["role"], period=row["period"],
                    document=idx.project_code, sha256=idx.source_sha256, derived=bool(row.get("derived")))
     if not direct or address["shared"]:
         address["passage"] = row["ids"][-1]
@@ -282,9 +289,13 @@ def add_scoped_carbon(ledger: Ledger, documents):
             pending.append(doc)
         topology = extract_topology(idx)
         edges.extend(dict(e, document=idx.project_code, stage=stage) for e in topology)
+        positions = {a.asset_id: n for n, a in enumerate(idx.assets)}
         for row in _rows(idx, stage):
             if not row["ids"] or not all(idx.exists(aid) for aid in row["ids"]):
                 raise ValueError("账图原文锚点无效")
+            parts = period_sources(idx, row["ids"], positions)
+            row["period"] = statistical_basis(parts)
+            row["period_ids"] = [a["asset_id"] for a in parts if a["asset_id"] not in row["ids"]]
             address = _address(project, idx, stage, row, topology)
             key = row["var"]
             subject = row["outlet_or_facility"] or row["scope"]

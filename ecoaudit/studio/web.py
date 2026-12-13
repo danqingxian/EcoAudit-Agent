@@ -31,7 +31,7 @@ from ecoaudit.studio.pages import page
 TOKEN = secrets.token_urlsafe(16)
 MAX_BYTES = 60 * 1024 * 1024
 ALLOWED = {".pdf", ".doc", ".docx", ".txt", ".rtf", ".htm", ".html"}
-LINKS = {"home": "/", "report": "/report/{code}", "evolve": "/evolve", "approve": "/approve", "upload": "/upload",
+LINKS = {"home": "/", "lifecycle": "/lifecycle", "report": "/report/{code}", "evolve": "/evolve", "approve": "/approve", "upload": "/upload",
          "uploadApi": "/api/upload", "jobApi": "/api/job/{id}"}
 _log = logging.getLogger(__name__)
 

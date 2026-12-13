@@ -70,7 +70,23 @@ def _verified(prefix):
     return ledger
 
 
-def test_weqiang_design_reference_does_not_become_as_built():
+def test_same_title_cannot_override_conflicting_project_numbers():
+    a = document("A", ["项目代码：2303-331082-07-02-713053"])
+    b = document("B", ["项目代码：2303-331082-07-02-713054"])
+    with pytest.raises(ValueError, match="项目代码"):
+        build_lifecycle_ledger({"eia": a, "acceptance": b})
+
+
+def test_same_outlet_across_reporting_periods_keeps_distinct_values():
+    a = document("A", ["2023年度", "DA003 活性炭装填量为3500kg。",
+                        "2024年度", "DA003 活性炭装填量为3600kg。"])
+    ledger = build_lifecycle_ledger({"eia": a})
+    first, second = ledger.lifecycle["observations"]
+    assert first["var"] != second["var"]
+    assert first["period"][0] == ("2023",) and second["period"][0] == ("2024",)
+
+
+def test_weiqiang_design_reference_does_not_become_as_built():
     ledger = _verified("A")
     assert {e["outlet"] for e in ledger.lifecycle["links"]} == {"DA001", "DA002"}
     totals = {(r["stage"], r["nature"], r["value"]) for r in ledger.lifecycle["observations"]

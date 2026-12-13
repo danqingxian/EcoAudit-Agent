@@ -17,7 +17,8 @@ def js() -> str:
 
 
 def topbar(links: dict, active: str, kg_version: str = "", static: bool = False) -> str:
-    items = [("home", "报告", links.get("home")), ("evolve", "规则验证", links.get("evolve")), ("approve", "审批记录", links.get("approve"))]
+    items = [("home", "报告", links.get("home")), ("lifecycle", "四阶段账本", links.get("lifecycle")),
+             ("evolve", "规则验证", links.get("evolve")), ("approve", "审批记录", links.get("approve"))]
     nav = "".join(f'<a href="{html.escape(u)}" class="{"on" if k == active else ""}">{t}</a>' for k, t, u in items if u)
     right = []
     if kg_version:

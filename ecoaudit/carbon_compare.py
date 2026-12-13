@@ -57,6 +57,15 @@ def _nearby(asset_list):
     """Consecutive PDF lines only, retaining the exact IDs crossed by a match."""
     group = []
     for a in asset_list:
+        # A declared title or standalone period heading is not a preceding
+        # fragment of a numeric phrase. period_sources retains the heading.
+        if a.kind == "TXT" and re.fullmatch(
+                r"(?:(?:建设)?项目名称:.{4,120}项目|(?:19|20)\d{2}年度?|第?[一二三四五六七八九十\d]+期(?:工程|项目))[:。]?",
+                _text(a.text)):
+            if group:
+                yield group
+                group = []
+            continue
         if a.kind != "TXT" or (group and (group[-1].page != a.page or
                 (a.bbox and group[-1].bbox and a.bbox[1] - group[-1].bbox[3] > 38))):
             if group:

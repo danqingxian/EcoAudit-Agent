@@ -246,13 +246,25 @@ def period_sources(idx, ids, positions):
     return sources
 
 
-def conflicting_periods(records):
+def statistical_basis(records):
     texts = [_text(p["quote"]) for row in records for p in row.get("source_parts", [row])]
     years = {y for t in texts for y in re.findall(_YEAR_LABEL, t)}
     equivalents = {name: str(n) for n, name in enumerate("一二三四五六七八九十", 1)}
     phases = {equivalents.get(p, p) for t in texts for p in re.findall(_PHASE_LABEL, t)}
-    stage_change = any(re.search(_OLD, t) for t in texts) and any(re.search(_NEW, t) for t in texts)
-    return len(years) > 1 or len(phases) > 1 or stage_change
+    phases_of_work = [key for key, rx in (("existing", _OLD), ("proposed", _NEW))
+                      if any(re.search(rx, t) for t in texts)]
+    return tuple(sorted(years)), tuple(sorted(phases)), tuple(phases_of_work)
+
+
+def conflicting_periods(records):
+    return any(len(items) > 1 for items in statistical_basis(records))
+
+
+def project_numbers(documents):
+    """Use explicitly labelled government project numbers, not local file aliases."""
+    pattern = re.compile(r"项目代码:?(\d{4}-\d{6}-\d{2}-\d{2}-\d{6})(?!\d)")
+    return {m[1] for doc in documents for a in doc.assets if a.kind in ("ROW", "TXT")
+            and "项目代码" in a.text.replace(" ", "") for m in pattern.finditer(_text(a.text))}
 
 
 def reconcile(indices: list[AssetIndex], facility_id: str) -> dict:

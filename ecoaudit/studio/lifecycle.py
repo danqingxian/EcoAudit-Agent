@@ -89,7 +89,7 @@ def render_timeline(graph: dict, *, interactive: bool = False) -> str:
         extra = f'<br><span class="warn">候选排口　{_h(candidates)}</span>' if candidates else ""
         observations.append((source(item), _h(item["nature"]), _h(scope) + extra, _h(item["scope"]),
                              _h(LABEL.get(item["field"], item["field"])), f'{_h(item["value"])} {_h(item["unit"])}',
-                             _ids(item["ids"])))
+                             _ids([*item["ids"], *item.get("period_ids", [])])))
     topology = [(source(e), _h(e["process"]), _h(e["facility"] or "未标号"), _h(e["outlet"]),
                  "原件明确" if e["status"] == "observed" else '<span class="warn">候选 · 待核实</span>',
                  _ids(e["ids"])) for e in data.get("topology", [])]
@@ -110,7 +110,7 @@ def render_timeline(graph: dict, *, interactive: bool = False) -> str:
     body += _table("跨阶段关联候选", ("原件", "工序", "排口", "尚需核对", "溯源"),
                    links, "未找到同工序、同排口的跨阶段候选。")
     body += _table("核算检查", ("核算项", "公式", "左值", "右值", "状态"), checks, "尚无可核算关系，请补充同口径证据。")
-    top = pages.topbar({"home": "/"}, "") if interactive else ""
+    top = pages.topbar({"home": "/", "lifecycle": "/lifecycle"}, "lifecycle") if interactive else ""
     return ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1"><title>环评智核 · 四阶段账本</title>'
             f'<style>{pages.css()}{CSS}</style></head><body>{top}<main class="wrap">{body}</main></body></html>')
