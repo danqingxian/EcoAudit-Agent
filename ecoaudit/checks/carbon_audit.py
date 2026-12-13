@@ -292,10 +292,10 @@ def _build_card(code, severity, conflicts, results, fills, types, R_t, R_ev, n, 
 
     formula = ("年用炭量 = m·n，年吸附上限 A = m·n·s，最低装填量 = R ÷ s ÷ n，"
                "废炭估算量 = m·n + min(R, A)")
-    inputs = {"R_kg_per_a": round(R_t * 1000, 3), "n_per_a": n}
+    inputs = {"R_kg_per_a": R_t * 1000, "n_per_a": n}
     if results[0].cycle_days is not None:
         formula += "，更换周期 T(d) = m·s ÷ (c × 10⁻⁶ × Q × t)"
-        inputs.update({k: results[0].inputs[k] for k in ("c_mg_m3", "Q_m3_h", "t_h_d")})
+        inputs.update({k: results[0].inputs[k] for k in ("c_mg_m3", "Q_m3_h", "t_h_d", "operating_days_per_a")})
     return {
         "audit_id": f"AUD-{code}-001",
         "severity": severity,

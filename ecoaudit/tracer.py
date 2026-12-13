@@ -1,5 +1,7 @@
 """mcp-evidence-tracer：溯源门禁 + 证据切片（策划书 4.7）。
 
+跨档证据独立走 evidence_gate 的五项检查，禁止回退到以下单文档兼容逻辑。
+
 门禁规则：
   1. 疑点至少绑定 2 个在当前索引中真实存在的 Asset_ID；给出引文的，引文必须与原文一致（忽略空格标点但保留小数点与正负号，允许跨相邻行和省略号）；
   2. 涉及计算的疑点必须带工具名、输入参数与计算结果（智能体可用一段文字说明）；
@@ -142,8 +144,24 @@ def _quote_ok(quote: str, idx: AssetIndex, aid: str) -> bool:
     return linked >= 0
 
 
-def check_finding(f: dict, idx: AssetIndex) -> dict:
+def is_cross_document(f: dict) -> bool:
+    if "comparison_scope" in f or "standard_context" in f:
+        return True
+    for key in EV_KEYS:
+        raw = f.get(key)
+        for item in raw if isinstance(raw, (list, tuple)) else [raw]:
+            if isinstance(item, dict) and ("project_code" in item or "sha256" in item):
+                return True
+    return False
+
+
+def check_finding(f: dict, idx: AssetIndex | None = None, *, indices=None, originals=None) -> dict:
     """门禁详细结果（MCP 工具直接返回给智能体）。"""
+    if indices is not None or originals is not None or is_cross_document(f):
+        from ecoaudit.evidence_gate import check_cross_document
+        return check_cross_document(f, indices or {}, originals or {})
+    if idx is None:
+        return {"passed": False, "errors": ["单文档核验缺少索引"]}
     n = normalize_finding(f, idx)
     errs = []
     real, fake, seen = [], [], set()
@@ -172,9 +190,13 @@ def check_finding(f: dict, idx: AssetIndex) -> dict:
             errs.append("缺少参数出处")
     elif ct:
         calc_kind = "text"
+    from ecoaudit.calculation_check import verify_legacy
+    for key in CALC_KEYS:
+        if key in f and f[key] is not None and f[key] != "":
+            errs.extend(verify_legacy(f[key]))
     if not n["standard_reference"]:
         errs.append("缺少法规/标准依据（standard_reference）")
-    res = {"passed": not errs, "errors": errs, "real_asset_ids": real_ids,
+    res = {"passed": not errs, "mode": "legacy_single", "errors": errs, "real_asset_ids": real_ids,
            "asset_texts": {a: idx.get(a).text for a in real_ids},
            "standard_reference": n["standard_reference"], "calculation": calc_kind}
     if errs:
@@ -186,8 +208,8 @@ def check_finding(f: dict, idx: AssetIndex) -> dict:
     return res
 
 
-def verify_finding(f: dict, idx: AssetIndex) -> tuple[bool, list[str]]:
-    r = check_finding(f, idx)
+def verify_finding(f: dict, idx: AssetIndex | None = None, *, indices=None, originals=None) -> tuple[bool, list[str]]:
+    r = check_finding(f, idx, indices=indices, originals=originals)
     return r["passed"], r["errors"]
 
 

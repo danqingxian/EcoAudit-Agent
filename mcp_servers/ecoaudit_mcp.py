@@ -279,23 +279,52 @@ def t_match_hazwaste(code: str, process: str = "", name: str = "", materials: st
 
 
 def t_verify_finding(
-        project_code: Annotated[str, Field(description="项目编码，如 HN2024（须已用 audit_report 或 parse_report 建档）")],
+        project_code: Annotated[str, Field(description="单文档编码，如 HN2024。跨档时逐项传 project_code")] = "",
         asset_ids: Annotated[list[str] | None, Field(description="证据 Asset_ID 列表，至少 2 个，原样使用工具返回的 ID，如 [\"HN2024_P130_TXT_L007\", \"HN2024_P227_TXT_L011\"]")] = None,
         standard_reference: Annotated[str | list[str] | None, Field(description="法规/标准依据，如“《建设项目环境影响报告书（表）编制监督管理办法》第二十六条”")] = None,
-        calculation: Annotated[str | dict | None, Field(description="可选：计算过程（工具名 + 输入 + 结果），定性比对可不填")] = None,
+        calculation: Annotated[str | dict | list[dict] | None, Field(description="跨档必填 expression、result、unit 或其列表。e0、e1 按证据顺序绑定，如 e1 - e0")] = None,
         quotes: Annotated[dict[str, str] | None, Field(description="可选：{Asset_ID: 逐字引文}；填了就必须与原文一致")] = None,
         finding: Annotated[dict | None, Field(description="可选：整条疑点对象。evidence/asset_ids/traceable_evidence、standard_reference/basis 等写法都能识别")] = None,
+        evidence: Annotated[list[dict] | None, Field(description="跨档逐项给出 project_code、asset_id、sha256、quote、field、value、unit。版本用原件完整小写摘要")] = None,
+        comparison_scope: Annotated[str | None, Field(description="跨档核验范围 project、facility 或 outlet，排口不代表设施")] = None,
+        standard_context: Annotated[dict | None, Field(description="跨档需 region、industry、as_of、medium 及对应的 sector_list 或 mode、process")] = None,
 ) -> dict:
-    from ecoaudit.tracer import check_finding
+    from ecoaudit.tracer import check_finding, is_cross_document
     f = dict(finding or {})
+    for key, value in (("evidence", evidence), ("comparison_scope", comparison_scope),
+                       ("standard_context", standard_context), ("standard_reference", standard_reference),
+                       ("calculation", calculation)):
+        if value is not None:
+            if key in f and f[key] != value:
+                return {"passed": False, "errors": [f"{key} 参数与 finding 冲突"]}
+            f[key] = value
+    if is_cross_document(f):
+        if project_code:
+            if f.get("project_code", project_code) != project_code:
+                return {"passed": False, "errors": ["主文档编号冲突"]}
+            f["project_code"] = project_code
+        if quotes or asset_ids:
+            return {"passed": False, "errors": ["跨档只允许 evidence 中的逐项引文和原件编号"]}
+        rows = f.get("evidence")
+        indices, originals = {}, {}
+        for row in rows if isinstance(rows, list) and len(rows) <= 64 else []:
+            code = row.get("project_code") if isinstance(row, dict) else None
+            if not isinstance(code, str) or code in indices:
+                continue
+            try:
+                index = _index(code)
+                originals[code] = _resolve(index.source_pdf)
+                indices[code] = index
+            except (ValueError, OSError, TypeError, KeyError):
+                # Unresolved entries remain in evidence. The version check will reject them.
+                continue
+        return check_finding(f, indices=indices, originals=originals)
     if asset_ids:
         f["asset_ids"] = list(asset_ids) + list(f.get("asset_ids") or [])
-    if standard_reference and not f.get("standard_reference"):
-        f["standard_reference"] = standard_reference
-    if calculation and not f.get("calculation"):
-        f["calculation"] = calculation
     if quotes:
         f["quotes"] = {**(f.get("quotes") or {}), **quotes}
+    if not project_code:
+        return check_finding(f)
     return check_finding(f, _index(project_code))
 
 
@@ -486,7 +515,8 @@ SERVICES = {
                          "溯源门禁，只用于你自己新组织的疑点（audit_report 返回的疑点已过门禁，不要再校验）。"
                          "最简调用：verify_finding(project_code=\"HN2024\", asset_ids=[\"HN2024_P130_TXT_L007\", \"HN2024_P227_TXT_L011\"], "
                          "standard_reference=\"《建设项目环境影响报告书（表）编制监督管理办法》第二十六条\")。"
-                         "通过条件：≥2 个真实 Asset_ID；给了 quotes 的须与原文一致；有依据。返回 passed、errors、每个 ID 的原文 asset_texts；"
+                         "单档兼容检查至少两个真实 ID、引文及依据。跨档请传 evidence、comparison_scope、calculation、standard_reference、standard_context。"
+                         "跨档逐项检查原件版本、引文、范围、算式及条款适用性，passed 仅覆盖 verified_scope 内的事实。"
                          "未通过时按 errors 修正后最多再试 1 次，仍不通过就不要输出该疑点"),
                         ("crop_evidence", t_crop_evidence, "把证据行在 PDF 页面上高亮并裁图")]
                        + ([("test_confirm_form", t_test_confirm_form, "测试平台是否支持 MCP 征询表单（elicitation）：调用后若弹出表单即支持。仅在用户要求测试时调用")]
