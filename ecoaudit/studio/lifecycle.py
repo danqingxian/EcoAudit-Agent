@@ -118,6 +118,16 @@ def render_timeline(graph: dict, *, interactive: bool = False) -> str:
     body += _table("跨阶段关联候选", ("原件", "工序", "排口", "尚需核对", "溯源"),
                    links, "未找到同工序、同排口的跨阶段候选。")
     body += _table("核算检查", ("核算项", "公式", "左值", "右值", "状态"), checks, "尚无可核算关系，请补充同口径证据。")
+    relations = data.get("semantic", [])
+    if relations:
+        relation_names = {"TREATED_BY":"治理设施", "SYNONYM":"同义工序", "DERIVES_POLLUTANT":"潜在污染物",
+                          "ALIGNS_WITH":"跨阶段对应"}
+        records = [(_h(r["source"].split(":",1)[-1]), _h(relation_names.get(r["relation"],r["relation"])),
+                    _h(r["target"].split(":",1)[-1]), "人工通过" if r["decision"]=="approved" else "自动推断",
+                    _ids(r["ids"])) for r in relations]
+        body += _table("已入图的语义关系", ("来源实体", "关系", "目标实体", "来源", "原文"), records, "")
+        if interactive:
+            body += '<p><a href="/approve#ontology">查看待审关系和原文</a></p>'
     flow_checks = data.get("flow_checks", {})
     if flow_checks:
         labels = {"insufficient": "缺少可比路径", "consistent": "可比路径一致", "review": "需复核", "conflict": "连接冲突"}

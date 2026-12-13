@@ -77,6 +77,22 @@ class Var:
     address: dict | None = None   # 多文档变量的完整寻址，旧单文档变量仍使用短 ID
 
 
+@dataclass(frozen=True)
+class ClaimError:
+    """A possible reporting error, never a change to an observed value."""
+    claim: str
+    evidence: tuple[str, ...]
+    prior: float
+
+
+@dataclass(frozen=True)
+class ScopeBridgeAssumption:
+    """The provisional equality of two stage totals may not apply."""
+    evidence: tuple[str, ...]
+    reason: str
+    prior: float
+
+
 @dataclass
 class Constraint:
     id: str
@@ -90,6 +106,7 @@ class Constraint:
     prior: float = 0.0             # >0 表示软约束（经验关系），本身也可能不适用
     source: str = ""               # 关系或系数的出处
     spec: dict | None = None       # replayable domain rule + logical variable bindings
+    bridge: ScopeBridgeAssumption | None = None
 
 
 def _close(a, b, rtol=0.005):
@@ -152,6 +169,35 @@ class Ledger:
                 keep[k] = c
         self.constraints = keep
         return self
+
+    def relate_scope(self, cid: str, left: str, right: str, assumption: ScopeBridgeAssumption):
+        """Only add a new conditional link. Existing engineering equations stay hard."""
+        a, b = (self.vars[k].address or {} for k in (left, right))
+        if (cid in self.constraints or cid in self.claims or left == right
+                or self.vars[left].unit != self.vars[right].unit or not assumption.reason.strip()
+                or not 0 < assumption.prior < 0.5 or len(set(assumption.evidence)) < 2):
+            raise ValueError("口径假设需要独立编号、来源和有效先验")
+        if (any(not a.get(k) or a[k] != b.get(k) for k in ("project", "scope", "metric"))
+                or any(not a.get(k) or not b.get(k) or a[k] == b[k] for k in ("stage", "document"))
+                or any(a.get(k) != b.get(k) for k in ("facility", "outlet", "period"))):
+            raise ValueError("禁止解除同阶段约束或跨口径假设等值")
+        for key in (left, right):
+            if not any(c.asset_id in assumption.evidence for claim in self.claims.values()
+                       if claim.var == key for c in claim.citations):
+                raise ValueError("口径假设缺少两侧锚点")
+        self.relate(cid, "跨阶段记载暂按同口径比较", "左侧合计 = 右侧合计（待核假设）",
+                    [left, right], "eq", lambda v: (v[left], v[right]), rtol=0,
+                    prior=assumption.prior, source=assumption.reason)
+        self.constraints[cid].bridge = assumption
+        return cid
+
+    def hypothesis(self, component):
+        if component in self.claims:
+            claim = self.claims[component]
+            return ClaimError(component, tuple(c.asset_id for c in claim.citations), claim.prior)
+        if component in self.constraints:
+            return self.constraints[component].bridge
+        return None
 
     # ---------- 部件 ----------
     def components(self) -> dict[str, float]:
@@ -293,7 +339,7 @@ class Ledger:
                  max_size: int = 4) -> dict:
         comps = self.components()
         ok0, conf0, vals0, checked0 = self.evaluate(frozenset(), want_values=True)
-        symptoms = [cid for cid, ok, _, _ in checked0 if not ok]
+        symptoms = [cid for cid, ok, _, _ in checked0 if ok is False]
         dup = [v for v in self.vars if self.vars[v].single
                and len({str(c.value) for c in self.claims.values() if c.var == v}) > 1]
         symptoms = symptoms + [f"dup:{v}" for v in dup]
@@ -366,6 +412,10 @@ class Ledger:
                     how = "须满足：" + "；".join(c.formula for c in rel) if rel else None
                 fixes.append({"component": comp, "type": "填报", **self._claim_desc(cl),
                               "suggested_value": _fmt(implied), "derived_from": how})
+            elif comp in self.constraints and self.constraints[comp].bridge:
+                bridge = self.constraints[comp].bridge
+                fixes.append({"component": comp, "type": "口径假设", "desc": bridge.reason,
+                              "asset_ids": list(bridge.evidence), "prior": bridge.prior})
             elif comp.startswith("表"):
                 members = []
                 for c in self.claims.values():
@@ -429,6 +479,8 @@ class Ledger:
             d = self._claim_desc(self.claims[k])
             return f"{d['label']} = {d['value']}{d['unit']}（第{'、'.join(map(str, d['pages']))}页）"
         if k in self.constraints:
+            if self.constraints[k].bridge:
+                return self.constraints[k].bridge.reason
             return f"经验关系：{self.constraints[k].label}"
         return f"{k}整体"
 

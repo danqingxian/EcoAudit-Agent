@@ -3,6 +3,7 @@
 - GET  /approve                 待审批提案、审批表单、审批记录、知识库版本历史
 - POST /approve/submit          提交审批（批准 / 驳回 / 退回补充）
 - POST /approve/rollback        回滚知识库版本
+- POST /approve/ontology        复核绑定到图谱版本的单条本体提案
 - GET  /approve/sheet/{name}    查看审批单
 
 提交必须输入“审批口令”。口令只显示在运行 MCP 服务的控制台窗口里（每次启动随机 6 位数字；
@@ -19,11 +20,13 @@ import secrets
 from pathlib import Path
 from urllib.parse import quote
 
+from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, RedirectResponse
 
 from ecoaudit.evolve import approval as A
 from ecoaudit.evolve import rules as R
+from ecoaudit.studio import ontology_review
 
 TOKEN = secrets.token_urlsafe(16)          # 每次启动生成，防止其他网页跨站提交
 _RANDOM_PIN = f"{secrets.randbelow(10 ** 6):06d}"
@@ -134,7 +137,7 @@ def _tag(status: str) -> str:
     return f'<span class="tag {cls}">{html.escape(A.STATUS_CN.get(status, status))}</span>'
 
 
-def render(request: Request, msg: str = "", ok: bool = True) -> str:
+def render(request: Request, msg: str = "", ok: bool = True, out_dir: Path | None = None) -> str:
     pin_field = ('<label>审批口令（见运行 MCP 服务的控制台窗口）</label>'
                  '<input type="password" name="pin" inputmode="numeric" autocomplete="off" required>')
     parts = [_shell_top(),
@@ -145,6 +148,9 @@ def render(request: Request, msg: str = "", ok: bool = True) -> str:
              "<main class='wrap ap'>"]
     if msg:
         parts.append(f'<div class="msg {"ok" if ok else "bad"}">{html.escape(msg)}</div>')
+    if out_dir is None:
+        out_dir = Path(os.environ.get("ECOAUDIT_OUT", Path(__file__).resolve().parents[1] / "out"))
+    parts.append(ontology_review.render_review(out_dir, TOKEN, pin_field))
     proposals = A.list_proposals()
     pend = [p for p in proposals if p["status"] in ("pending", "partially_approved")]
     parts.append("<section><h2>待审批提案</h2>")
@@ -224,23 +230,26 @@ def _shell_top() -> str:
 
 
 def register(mcp, out_dir: Path, backscan):
+    ontology_review.register(mcp, out_dir, _allowed)
+
     @mcp.custom_route("/approve", methods=["GET"])
     async def page(request: Request):
         msg = request.query_params.get("msg", "")
-        return HTMLResponse(render(request, msg, request.query_params.get("ok", "1") == "1"))
+        body = await run_in_threadpool(render, request, msg, request.query_params.get("ok", "1") == "1", out_dir)
+        return HTMLResponse(body, headers={"Cache-Control": "no-store"})
 
     @mcp.custom_route("/approve/submit", methods=["POST"])
     async def submit(request: Request):
         form = await request.form()
         ok, why = _allowed(form)
         if not ok:
-            return HTMLResponse(render(request, why, False), status_code=403)
+            return HTMLResponse(render(request, why, False, out_dir), status_code=403)
         try:
             rec = A.decide(str(form.get("proposal_id", "")), str(form.get("decision", "")), str(form.get("approver", "")),
                            str(form.get("opinion", "")), [str(x) for x in form.getlist("rule_ids")],
                            backscan, out_dir)
         except Exception as e:  # noqa: BLE001
-            return HTMLResponse(render(request, f"未提交：{e}", False), status_code=400)
+            return HTMLResponse(render(request, f"未提交：{e}", False, out_dir), status_code=400)
         hits = rec.get("backscan_hits")
         tail = f"，回扫命中 {len(hits)} 处" if hits is not None else ""
         msg = f"已{rec['decision_cn']}（{rec['record_id']}），知识库版本 {A._ver(rec)}{tail}。可回到 Nexent 让智能体查询审批结果。"
@@ -251,11 +260,11 @@ def register(mcp, out_dir: Path, backscan):
         form = await request.form()
         ok, why = _allowed(form)
         if not ok:
-            return HTMLResponse(render(request, why, False), status_code=403)
+            return HTMLResponse(render(request, why, False, out_dir), status_code=403)
         try:
             rec = A.rollback(str(form.get("version", "")), str(form.get("operator", "")), str(form.get("reason", "")))
         except Exception as e:  # noqa: BLE001
-            return HTMLResponse(render(request, f"未回滚：{e}", False), status_code=400)
+            return HTMLResponse(render(request, f"未回滚：{e}", False, out_dir), status_code=400)
         return RedirectResponse("/approve?msg=" + quote(f"已回滚：{rec['kg_from']} → {rec['kg_to']}（{rec['record_id']}）"), status_code=303)
 
     @mcp.custom_route("/approve/sheet/{name}", methods=["GET"])

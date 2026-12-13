@@ -226,9 +226,12 @@ def compile_ledger(g, ledger=None):
         bindings = {e["alias"]:v for _,v,e in g.out_edges(key,data=True) if e["relation"]=="binds"}
         if not compile_rule(ledger,node["rule"],bindings,cid=node["cid"]):
             raise ValueError("图谱约束缺少变量")
+    semantic = [dict(source=a, target=b, relation=e["relation"], decision=e["decision"],
+                     ids=e["ids"]) for a,b,e in g.edges(data=True)
+                if e.get("decision") in ("approved","auto") and "proposal_id" in e]
     ledger.lifecycle = dict(project=g.graph["project"], project_evidence=anchors, stages=list(stages.values()),
                             pending=pending, topology=routes, links=links, observations=records,
-                            **summary(g))
+                            semantic=semantic, **summary(g))
     return ledger
 
 
