@@ -33,9 +33,11 @@ def test_wrapped_design_and_calendar_period():
     "活性炭每年更换不少于3次。", "活性炭装填量1-2t。", "活性炭装填量2t至3t。",
     "原项目活性炭装填量200kg。", "活性炭脱附装置每2个月更换一次过滤棉。",
     "废过滤棉与活性炭处理，过滤棉填装量3t。", "活性炭吸附箱每30小时脱附一次。",
-    "废活性炭产生量2吨。", "活性炭饱和吸附量约20t/a。", "活性炭更换周期为2~3个月。"])
+    "废活性炭产生量2吨。", "活性炭饱和吸附量约20t/a。", "活性炭更换周期为2~3个月。",
+    "活性炭每十五天更换一次。", "活性炭每3—6个月更换一次。", "活性炭每3个月更换12次。",
+    "废活性炭委托处置，废抹布年产生量为5吨。", "未设置活性炭，设计装填量为50kg。"])
 def test_wrong_basis(line):
-    assert not extract(doc("E", line), False)
+    assert not [r for r in extract(doc("E", line), False) if r["scope"] != "下限"]
 
 
 def test_do_not_link_files_with_different_facilities_or_titles():
@@ -51,6 +53,21 @@ def test_no_unique_match_no_guess():
     acc = doc("S", "活性炭装填量1200kg。")
     assert field(compare_carbon(eia, acc), "fill_kg")["status"] == "insufficient"
     assert field(compare_carbon(doc("E", "每箱活性炭装填量1t。"), acc), "fill_kg")["delta"] is None
+    assert compare_carbon(eia, acc)["conflicts"][0]["field"] == "fill_kg"
+
+
+@pytest.mark.parametrize("text", ["活性炭每箱总装填量为200kg。", "活性炭装填量为200kg（每箱）。",
+                                  "根据环评，活性炭装填量为200kg。", "活性炭填装量不应小于0.2t。"])
+def test_per_box_minimum_and_copied_values_are_never_actuals(text):
+    result = compare_carbon(doc("E", "活性炭总装填量为400kg。"), doc("S", text))
+    assert field(result, "fill_kg")["delta"] is None
+
+
+def test_annual_rate_is_derived_not_a_second_observation():
+    acc = doc("S", "废气设施中活性炭更换1次/6个月。")
+    records = extract(acc, True)
+    assert next(r for r in records if r.get("derived"))["value"] == 2
+    assert field(compare_carbon(doc("E", "活性炭年更换2次。"), acc), "times_per_year")["delta"] is None
 
 
 def test_circled_table_note_and_annual_units():

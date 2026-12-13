@@ -20,7 +20,7 @@ BEFORE = re.compile(r"现有|原有|原环评|原项目|原审批|原核定|原�
 DELTA = re.compile(r"变化|变动|增减|差值|差异|增量|削减|淘汰|减少|替代|拆除")
 OBSERVED = re.compile(r"实际|实建|验收|建成数量|实际配备|实有|现有实测|已配备|实配|实装")
 PLANNED = re.compile(r"环评|设计|批复|审批|批准|计划|拟建|规划")
-SKIP = re.compile(r"监测仪器|检测仪器|噪声源|源强|声功率|排放|原辅材料|治理效率|监测设备|监测期间|监测工况|检测期间")
+SKIP = re.compile(r"监测仪器|检测仪器|噪声|源强|声功率|排放|原辅材料|治理效率|监测设备|监测期间|监测工况|检测期间")
 NOTICE = ("仅比较可识别的设备数量。差异需核实建设阶段、统计范围及变更依据，"
           "相同数量不能证明型号、工况或治理能力相同。缺行不作零台处理。")
 # Notes can include contact details. Only expose complete clauses composed of
@@ -92,6 +92,34 @@ def _identity(idx: AssetIndex) -> dict[str, list[str]]:
         if len(owners) == 1 and next(iter(owners)) + short == full:
             names[full].extend([*owners.values(), *names.pop(short)])
     return {k: list(dict.fromkeys(v))[:4] for k, v in names.items()}
+
+
+def paired_titles(eia, spec):
+    """A prefix can only be restored from a declared owner, never by fuzzy suffix matching."""
+    titles = [_identity(eia), _identity(spec)]
+    if not all(len(t) == 1 for t in titles):
+        return titles
+    owners = []
+    for doc in (eia, spec):
+        found = {}
+        for a in doc.assets:
+            if a.kind not in {"TXT", "ROW"} or a.page > 6:
+                continue
+            m = re.fullmatch(r"建设单位(?:名称|/编制单位)?(?:\(盖章\))?:?([\u4e00-\u9fffA-Za-z0-9()·]{4,65}公司)", norm(a.text))
+            if m:
+                found.setdefault(m[1], a.asset_id)
+        owners.append(found)
+    if owners[0] and owners[1] and owners[0].keys() != owners[1].keys():
+        return [{}, {}]
+    if titles[0].keys() != titles[1].keys():
+        for i, declared in enumerate(owners):
+            if len(declared) != 1:
+                continue
+            short = next(iter(titles[i]))
+            name = next(iter(declared)) + short
+            if name in titles[1-i]:
+                titles[i] = {name: [*titles[i][short], *declared.values()]}
+    return titles
 
 
 def _column_score(label: str, actual: bool) -> int:
@@ -255,6 +283,11 @@ def norm_parts(text):
 
 
 def _inventory(idx, actual, summary=False):
+    from ecoaudit.equipment_pages import paged_inventory
+    if not summary:
+        spanning = paged_inventory(idx, actual)
+        if spanning:
+            return spanning
     tables = _tables(idx)
     captions = {(a.page, a.table): norm(a.table_title or "") for a in idx.assets if a.asset_id.endswith("_CAP")}
     schedules = []
@@ -406,6 +439,8 @@ def _check(a, b):
         return "insufficient", "另一侧未唯一匹配，缺行不能视为零"
     if a["value"] is None or b["value"] is None:
         return "insufficient", "原表数量空缺或格式不明确"
+    if norm(a.get("process") or "") != norm(b.get("process") or ""):
+        return "insufficient", "工序不一致，需核实归属"
     if a["model"] and b["model"] and norm(a["model"]) != norm(b["model"]):
         return "insufficient", "设备规格或型号不同"
     if any(r["unit"] and not re.fullmatch(UNIT, r["unit"]) for r in (a, b)):
@@ -434,7 +469,7 @@ def compare_equipment(eia: AssetIndex, spec: AssetIndex) -> dict:
                   documents=[dict(code=d.project_code, sha256=d.source_sha256) for d in (eia, spec)])
     if not eia.source_sha256 or not spec.source_sha256 or eia.source_sha256 == spec.source_sha256 or eia.project_code == spec.project_code:
         return dict(result, reason="需要两份独立建档且指纹不同的原件")
-    left, right = _identity(eia), _identity(spec)
+    left, right = paired_titles(eia, spec)
     if len(left) != 1 or left.keys() != right.keys():
         return dict(result, reason="项目名缺失、存在多义或两个项目名不一致")
     title = next(iter(left))
@@ -444,8 +479,17 @@ def compare_equipment(eia: AssetIndex, spec: AssetIndex) -> dict:
     if summary:
         result.update(basis="trial_inventory", note="两表对照的是汇总清单记载数量。验收表后有试用期说明，"
                       "未设独立实建列。请核实本次验收范围，不能推断现场实测或所有设备已验收。")
+    left_items = _inventory(eia, False, summary)
+    prose = False
+    if not summary and not (left_items and right_items):
+        from ecoaudit.equipment_prose import prose_inventory
+        plans, records = prose_inventory(eia, False), prose_inventory(spec, True)
+        if {norm(item["name"]) for item in plans} & {norm(item["name"]) for item in records}:
+            left_items, right_items, prose = plans, records, True
+            result.update(basis="record_inventory", note="仅核对工程内容和处理措施的记载数量。实际栏明确引述审批内容时，"
+                          "保留审批数字与一致性说明的双重证据，不能替代现场清点。")
     sides = []
-    for inventory in (_inventory(eia, False, summary), right_items):
+    for inventory in (left_items, right_items):
         items = defaultdict(list)
         for row in inventory:
             items[norm(row["name"])].append(row)
@@ -467,7 +511,7 @@ def compare_equipment(eia: AssetIndex, spec: AssetIndex) -> dict:
                 a.update(value=a["scope"]["increment"], column=a["scope"]["column"],
                          quantity_id=a["scope"]["increment_id"])
         status, reason = _check(a, b)
-        if summary and status != "insufficient":
+        if (summary or prose) and status != "insufficient":
             reason = ("两份清单数量相符" if status == "consistent" else "两份清单数量不同") + "，仅核对记载值"
         diff = b["value"] - a["value"] if status != "insufficient" else None
         rows.append(dict(name=(a or b)["name"], status=status, reason=reason, eia=a, spec=b, delta=diff,

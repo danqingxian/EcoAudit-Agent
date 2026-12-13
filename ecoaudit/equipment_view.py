@@ -59,6 +59,10 @@ def _cell(item, candidates, label):
 
 def _evidence(item, url):
     extra = ""
+    if item.get("record_basis"):
+        extra += f' · {_text(item["record_basis"])}'
+    if item.get("process"):
+        extra += f' · 工序 {_text(item["process"])}'
     if item.get("quantity_id"):
         extra += f' · 数量单元格 <code>{_text(item["quantity_id"])}</code>'
     if item.get("model"):
