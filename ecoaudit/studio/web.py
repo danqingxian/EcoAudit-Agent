@@ -3,6 +3,8 @@
 GET  /                    总览
 GET  /report/{code}       报告核查、跨文件比较、原文证据、人工复核记录
 GET  /evolve              规则验证和审批状态
+GET  /lifecycle           四阶段账本与核算检查
+GET  /api/lifecycle       四阶段账图（JSON）
 GET  /upload              上传新报告核查
 POST /api/upload          接收文件并在后台核查，返回任务号
 GET  /api/job/{id}        查询核查进度
@@ -23,7 +25,7 @@ from pathlib import Path
 from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse
 
-from ecoaudit.studio import data as D, manual
+from ecoaudit.studio import data as D, lifecycle, manual
 from ecoaudit.studio.pages import page
 
 TOKEN = secrets.token_urlsafe(16)
@@ -143,6 +145,7 @@ def register(mcp, out_dir: Path, reports_dir: Path, sse_url: str = "", n_tools: 
     ev_dir = out_dir / "evidence"
     img_url = lambda name: f"/evidence/{name}"  # noqa: E731
     manual.register(mcp, out_dir, TOKEN, reports_dir)
+    lifecycle.register(mcp, out_dir, reports_dir)
 
     @mcp.custom_route("/", methods=["GET"])
     async def home(request: Request):

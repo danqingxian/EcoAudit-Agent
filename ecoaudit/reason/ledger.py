@@ -74,6 +74,7 @@ class Var:
     unit: str = ""
     numeric: bool = True
     single: bool = True            # 全报告只应有一个取值（多处填报必须一致）
+    address: dict | None = None   # 多文档变量的完整寻址，旧单文档变量仍使用短 ID
 
 
 @dataclass
@@ -102,6 +103,7 @@ class Ledger:
         self.vars: dict[str, Var] = {}
         self.claims: dict[str, Claim] = {}
         self.constraints: dict[str, Constraint] = {}
+        self.lifecycle: dict | None = None
 
     # ---------- 构建 ----------
     def var(self, vid: str, label: str, unit: str = "", numeric: bool = True):
@@ -114,7 +116,7 @@ class Ledger:
         if vid not in self.vars:
             raise KeyError(vid)
         for c in self.claims.values():
-            if c.var == vid and _close(c.value, value):
+            if c.var == vid and (c.value == value if self.vars[vid].address else _close(c.value, value)):
                 if all(x.asset_id != asset_id for x in c.citations):
                     c.citations.append(Citation(asset_id, page, context, snippet, group))
                     self._reprior(c)
@@ -129,7 +131,8 @@ class Ledger:
         base = min(PRIOR_BY_CONTEXT.get(x.context, DEFAULT_PRIOR) for x in c.citations)
         # 只按不同页面计引用数：同一页的公式行和表格单元格是同一处
         pages = len({x.page for x in c.citations})
-        c.prior = base * CITATION_DISCOUNT ** (pages - 1)
+        # Several anchors may be joint support or copied claims, not independent evidence.
+        c.prior = base if self.vars[c.var].address else base * CITATION_DISCOUNT ** (pages - 1)
 
     def relate(self, cid: str, label: str, formula: str, vars: list[str], kind: str, fn, rtol=0.01,
                prior: float = 0.0, source: str = "", atol: float = 1e-6):
@@ -179,7 +182,7 @@ class Ledger:
                 if not self.vars[cl.var].single:
                     continue
                 v0, s0, _ = vals[cl.var]
-                if not _close(v0, cl.value):
+                if (v0 != cl.value if self.vars[cl.var].address else not _close(v0, cl.value)):
                     conflict = conflict or (s0 | sup, f"{self.vars[cl.var].label}前后取值不一致")
                 continue
             vals[cl.var] = (cl.value, sup, "claim")
@@ -215,7 +218,7 @@ class Ledger:
                 continue
             ok, lhs, rhs = _holds(c, {k: v[0] for k, v in vals.items()})
             checked.append((c.id, ok, lhs, rhs))
-            if not ok and conflict is None:
+            if ok is False and conflict is None:
                 sup = frozenset().union(*(vals[v][1] for v in c.vars))
                 if c.prior > 0:
                     sup |= {c.id}
@@ -436,9 +439,26 @@ class Ledger:
         return {"id": cid, "label": c.label, "formula": c.formula}
 
     # ---------- 导出 ----------
+    def checks(self) -> list[dict]:
+        """Do not interpret a lack of diagnosable contradictions as proof of compliance."""
+        values = {}
+        for c in self.claims.values():
+            values.setdefault(c.var, set()).add(c.value)
+        rows = []
+        for c in self.constraints.values():
+            valid = all(len(values.get(k, ())) == 1 for k in c.vars)
+            ok, lhs, rhs = (_holds(c, {k: next(iter(values[k])) for k in c.vars})
+                            if valid else (None, None, None))
+            rows.append(dict(id=c.id, label=c.label, formula=c.formula, variables=c.vars,
+                             status={True: "consistent", False: "conflict", None: "unknown"}[ok],
+                             lhs=lhs, rhs=rhs))
+        return rows
+
     def graph(self) -> dict:
         """节点（数量、填报）和边（约束）的结构化表示，供前端或 Mermaid 渲染。"""
-        return {"vars": [{"id": v.id, "label": v.label, "unit": v.unit} for v in self.vars.values()],
+        return {**({"lifecycle": self.lifecycle, "checks": self.checks()} if self.lifecycle else {}),
+                "vars": [{"id": v.id, "label": v.label, "unit": v.unit,
+                          **({"address": v.address} if v.address else {})} for v in self.vars.values()],
                 "claims": [{"id": c.id, "var": c.var, **self._claim_desc(c)} for c in self.claims.values()],
                 "constraints": [{"id": c.id, "label": c.label, "formula": c.formula, "vars": c.vars, "kind": c.kind,
                                  "soft": c.prior > 0, "source": c.source} for c in self.constraints.values()]}
@@ -459,7 +479,8 @@ class Ledger:
 
     def mermaid(self, faulty_vars: set | None = None) -> str:
         ok, _, vals, checked = self.evaluate(frozenset(), want_values=True)
-        bad = {cid for cid, okk, _, _ in checked if not okk}
+        bad = {cid for cid, okk, _, _ in checked if okk is False}
+        known = {cid for cid, okk, _, _ in checked if okk is not None}
         faulty_vars = faulty_vars or set()
         used = {v for c in self.constraints.values() for v in c.vars}
         lines = ["graph LR"]
@@ -475,7 +496,9 @@ class Ledger:
         for i, c in enumerate(self.constraints.values()):
             k = f"c{i}"
             lines.append(f'  {k}{{{{"{c.label}"}}}}')
-            lines.append(f"  style {k} fill:{'#fee' if c.id in bad else '#efe'},stroke:{'#c00' if c.id in bad else '#393'}")
+            style = ("#ffd,#a80" if c.id not in known else "#fee,#c00" if c.id in bad else "#efe,#393")
+            fill, stroke = style.split(",")
+            lines.append(f"  style {k} fill:{fill},stroke:{stroke}")
             for v in c.vars:
                 lines.append(f"  {nid[v]} --- {k}")
         return "\n".join(lines)
@@ -484,12 +507,18 @@ class Ledger:
 def _holds(c: Constraint, vals: dict):
     try:
         lhs, rhs = c.fn(vals)
-    except (ZeroDivisionError, TypeError, KeyError, ValueError):
-        return True, None, None
+        if not math.isfinite(lhs) or not math.isfinite(rhs):
+            return None, None, None
+    except (ArithmeticError, TypeError, KeyError, ValueError):
+        return None, None, None
     if c.kind == "eq":
         ok = abs(lhs - rhs) <= c.rtol * max(abs(lhs), abs(rhs), 1e-9) + c.atol
+    elif c.kind == "ge":
+        ok = lhs >= rhs - abs(rhs) * c.rtol - c.atol
+    elif c.kind == "le":
+        ok = lhs <= rhs + abs(rhs) * c.rtol + c.atol
     else:
-        ok = lhs >= rhs * (1 - c.rtol) - c.atol
+        raise ValueError(f"Unsupported constraint kind: {c.kind}")
     return ok, lhs, rhs
 
 

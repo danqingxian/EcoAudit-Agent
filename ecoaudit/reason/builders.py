@@ -14,6 +14,7 @@ from ecoaudit.extract.carbon import extract_carbon_params
 from ecoaudit.parser.assets import AssetIndex, find_text
 from ecoaudit.parser.loader import chapter_view, read_report
 from ecoaudit.reason.ledger import Ledger
+from ecoaudit.reason.lifecycle import add_scoped_carbon, build_lifecycle_ledger, has_multiple_units, infer_stage
 
 KG_C = json.loads((Path(__file__).parent.parent / "knowledge" / "carbon_params.json").read_text(encoding="utf-8"))
 NUM = r"(\d+(?:\.\d+)?)"
@@ -44,10 +45,8 @@ def _obs(L: Ledger, idx: AssetIndex, var: str, value, aid: str, context: str):
 
 # ---------------- 活性炭子图 ----------------
 def add_carbon(L: Ledger, idx: AssetIndex):
-    # Avoid treating different stacks as repeated claims about a single unit.
-    outlets = set(re.findall(r"(?<![A-Za-z0-9])DA[-_]?\d{2,5}(?!\d)", " ".join(a.text for a in idx.assets), re.I))
-    if len({v.upper() for v in outlets}) > 1:
-        return
+    if has_multiple_units(idx):
+        return add_scoped_carbon(L, {infer_stage(idx): idx})
     ms = extract_carbon_params(idx)
     if not ms:
         return

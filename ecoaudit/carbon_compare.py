@@ -350,7 +350,7 @@ def _tabular(idx, acceptance):
                               name + " " + row[c].text.strip(), sources, scope, role, outlet)
 
 
-def extract(idx, acceptance):
+def extract(idx, acceptance, *, preserve_sources=False):
     unique = {}
     copied = []
     if acceptance:
@@ -377,6 +377,8 @@ def extract(idx, acceptance):
                     break
         key = (r["field"], r["page"], r["value"], r["facility"], r["role"], r["scope"],
                r.get("months"), bool(r.get("derived")))
+        if preserve_sources:
+            key += (tuple(r["ids"]),)
         unique.setdefault(key, r)
     records = list(unique.values())
     for r in records:
