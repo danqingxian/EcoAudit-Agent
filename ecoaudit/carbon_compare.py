@@ -211,6 +211,18 @@ def _tabular(idx, acceptance):
         headers = {c: [v] for c, v in head.items()}
         start = 1
         second = {c: _text(cell.text) for c, cell in rows[1].items()}
+        caption = next((a for a in by_table[key] if a.asset_id.endswith("_CAP")), None)
+        # A mass balance may contain both generated waste and discharged waste.
+        # Only accept the project generation column with an explicit annual unit.
+        if caption and not acceptance and "产生量" in second.values():
+            unit = re.search(r"单位:(kg|t|吨|千克)/(?:年|a)(?:\)|$)", _text(caption.text), re.I)
+            selected = [c for c, val in labels.items() if re.fullmatch(r"本(?:技改|改建|扩建|新建)?项目", val)
+                        and second.get(c) == "产生量"]
+            if len(selected) == 1 and unit:
+                c = selected[0]
+                headers[c] = [caption, head[c], rows[1][c]]
+                labels[c] += "产生量(" + unit[1] + "/a)"
+                start = 2
         if any(v in {"本项目", "指南要求", "核算"} or v.startswith("折算全年") for v in second.values()):
             start = 2
             for c, sub in second.items():
@@ -224,6 +236,15 @@ def _tabular(idx, acceptance):
             # A circled footnote must never turn 6.591③ into 6.5913 via NFKC.
             text = {c: _text(re.sub(r"[①-⑳]", "#", a.text)) for c, a in row.items()}
             waste = [row[c] for c, t in text.items() if re.fullmatch(r"废活性炭(?:\([a-z0-9-]+\))?", t, re.I)]
+            if not waste:
+                waste = [row[c] for c, t in text.items() if t == "活性炭" and
+                         re.fullmatch(r"(?:危险|固体)?废物名称|固废名称", labels.get(c, ""))]
+            if not waste and acceptance and "废物代码" in labels.values():
+                first = row[min(row)]
+                if first.bbox:
+                    waste = [a for a in by_table[key] if a.page == first.page and a.bbox and
+                             first.bbox[1] <= (a.bbox[1]+a.bbox[3])/2 <= first.bbox[3] and
+                             re.match(r"^(?:\d+\s+)?废活性炭\s+", a.text)]
             facility = [row[c] for c, t in text.items() if UNIT.fullmatch(t)]
             if len(facility) > 1:
                 continue
@@ -241,6 +262,17 @@ def _tabular(idx, acceptance):
             for c, name in labels.items():
                 if c not in text or HISTORICAL.search(name) or UNSAFE.search(name):
                     continue
+                if len(waste) == 1 and name == "产废周期":
+                    cycle = re.fullmatch(r"([1-9]\d?)(?:个)?月/次", text[c])
+                    if cycle:
+                        months = int(cycle[1])
+                        src = [head[c], *waste, row[c]]
+                        yield _record(idx, "cycle_days", months*30, "产废周期 " + text[c], src,
+                                      "产废周期", "产废记录，非实际换炭", months=months)
+                        if 12 % months == 0:
+                            yield _record(idx, "times_per_year", 12//months, "产废周期 " + text[c], src,
+                                          "产废周期", "产废频次", derived=True, formula=f"12个月 ÷ {months}个月")
+                    continue
                 if len(waste) == 1 and re.search(r"产生量|产生总量|产生数量|年产量", name):
                     field = "waste_kg_y"
                     if not re.search(r"/(?:a|年)|年产|年(?:度)?产生|折算年", name + text[c], re.I):
@@ -256,7 +288,7 @@ def _tabular(idx, acceptance):
                     continue
                 else:
                     continue
-                if re.search(r"统计期|验收期|暂存|贮存", name) or (acceptance and re.search(r"环评|批复|审批", name)):
+                if re.search(r"统计期|验收期|暂存|贮存|\d[~至\-]\d", name) or (acceptance and re.search(r"环评|批复|审批", name)):
                     continue
                 amount = re.fullmatch(r"(\d{1,7}(?:\.\d+)?)(kg|千克|公斤|t|吨)?(?:/a|/年)?[#*①②③④]?", text[c], re.I)
                 if not amount:
@@ -278,7 +310,19 @@ def _tabular(idx, acceptance):
 
 def extract(idx, acceptance):
     unique = {}
+    copied = []
+    if acceptance:
+        for a in idx.assets:
+            if a.kind == "TXT" and re.search(r"参照环评|参考环评|沿用环评|采用环评量", _text(a.text)):
+                if any(b.page == a.page and "废活性炭" in b.text for b in idx.assets):
+                    copied.append(a)
     for r in [*_prose(idx, acceptance), *_tabular(idx, acceptance)]:
+        if r["field"] == "waste_kg_y":
+            for note in copied:
+                if 0 <= r["page"] - note.page <= 1:
+                    r["role"] = "环评转引"
+                    r["ids"].append(note.asset_id)
+                    break
         key = (r["field"], r["page"], r["value"], r["facility"], r["role"], r["scope"])
         unique.setdefault(key, r)
     records = list(unique.values())
@@ -290,7 +334,7 @@ def extract(idx, acceptance):
 
 def _choose(records, field):
     rows = [r for r in records if r["field"] == field and r["role"] != "环评转引"
-            and r["scope"] not in ("单箱或单级", "下限") and not r.get("derived")]
+            and r["scope"] not in ("单箱或单级", "下限", "产废周期") and not r.get("derived")]
     if field == "fill_kg" and any(r["scope"] == "合计" for r in rows):
         rows = [r for r in rows if r["scope"] == "合计"]
     if len({(r["value"], r.get("months"), r["facility"]) for r in rows}) == 1:
@@ -316,10 +360,10 @@ def compare_carbon(eia: AssetIndex, acceptance: AssetIndex):
     for field, label in NAMES.items():
         a, b = _choose(left, field), _choose(right, field)
         item = dict(field=field, label=label, eia=a, acceptance=b, status="insufficient", delta=None,
-                    reason="缺证、仅有单箱值、仅转引环评或有多种口径，不能唯一比对。")
+                    reason="缺证或口径不明。单箱、设计下限、转引、产废周期及换算频次不能代作独立实测。")
         for records, selected in [(left, a), (right, b)]:
             candidates = [r for r in records if r["field"] == field and not r.get("derived") and
-                          r["scope"] not in {"下限", "单箱或单级"} and r["role"] != "环评转引"]
+                          r["scope"] not in {"下限", "单箱或单级", "产废周期"} and r["role"] != "环评转引"]
             if not selected and len({(r["value"], r["facility"]) for r in candidates}) > 1:
                 item["reason"] = "同一文件存在多种数值或多个设施，已保留各处证据，未合计或选取其中一个。"
                 result["conflicts"].append(dict(field=field, document=candidates[0]["document"],

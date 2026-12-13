@@ -409,6 +409,17 @@ def t_equipment(eia_code: str, acceptance_code: str, offset: int = 0, limit: int
     return {"count_summary": summary, "total": len(rows), "counts": counts, "change_notes": changes, **result}
 
 
+def t_compare_carbon(eia_code: str, acceptance_code: str, offset: int = 0, limit: int = 20) -> dict:
+    """Extract all supported parameters without requiring a known facility or page number."""
+    from ecoaudit.carbon_compare import compare_carbon
+    if not 1 <= limit <= 30 or offset < 0:
+        raise ValueError("请使用非负 offset 及 1 至 30 的 limit。")
+    result = compare_carbon(_index(eia_code), _index(acceptance_code))
+    records = result.pop("evidence")
+    return dict(**result, evidence_total=len(records), evidence=records[offset:offset+limit],
+                next_offset=offset+limit if offset+limit < len(records) else None)
+
+
 def t_reconcile(report_codes: list[str], facility_id: str) -> dict:
     from ecoaudit.reconcile import reconcile
     indices = [_index(c) for c in report_codes]
@@ -447,6 +458,7 @@ def t_backscan() -> dict:
 SERVICES = {
     "eia-parser": [("extract_asset_graph", t_graph, "按指定 PDF 物理页提取工艺图节点、连线和正文、表格的证据。候选关系需要确认。"),
                    ("compare_equipment_inventory", t_equipment, "核对同项目环评与竣工验收设备数量。eia_code 传环评编码，acceptance_code 传验收编码。每页先读取 change_notes 变更备注。counts 为全表统计，按 next_offset 翻页。"),
+                   ("compare_carbon_parameters", t_compare_carbon, "自动核对已建档的环评和验收文件，无需指定排口、页码或数值。识别活性炭装填量、换炭间隔、频次、年废炭量。保留设计下限、估算、单箱和多排口限制。"),
                    ("reconcile_carbon_documents", t_reconcile, "先独立建档，在项目名称和设施编号明确匹配时跨文件比较活性炭参数。"),
                    ("review_carbon_balance", t_review, "用同一文档的装填量、年更换次数、年吸附量、废炭量四条证据编号重新核算。无编号时可提供 selection 原文补证，仅可由复核人明确确认后使用。"),
                    ("list_reports", t_list_reports, "列出可核查的报告文件名（支持 PDF、Word .doc/.docx、RTF、文本）"),

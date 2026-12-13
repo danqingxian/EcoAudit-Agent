@@ -13,7 +13,8 @@
 - 用户查原文或要求建立档案时，按 multimodal-asset-indexer 处理。每个文件用独立编码调用 parse_report。按需用 search_assets、get_table、extract_asset_graph 检查当前项目、工序、设施与排口。区分流程图证据与文本推断。
 - 用户要整份核查时，按 engineering-balance-auditor 直接调用 audit_report，默认传 use_llm=False。该工具会给主报告建档。每次在答复中原样展示 meta.coverage.message。字段缺失则明确说明“未返回覆盖范围，不能确认已检查哪些项目”。不能把空清单、未识别或不适用当成通过。
 - 用户要核对环评与竣工验收清单的设备数量时，未建档的先用 parse_report 分别建档，调用 compare_equipment_inventory(eia_code, acceptance_code)。按 next_offset 翻页查全差异。每页读取顶层 change_notes，单列变更备注的 excerpt、页码和 id，即使房间数量相符也要说明配套设备变更。型号栏不能代替实建备注。原样输出 count_summary 作为全表统计。total 是唯一的设备行总数，change_notes 仅标注已有行，禁止将备注作为额外设备行计数。逐项列出两份原件的物理页、数量列和原单位。数量证据必须取两侧各自的 quantity_id，禁止用名称或表头的编号代替。delta 为验收清单数量减环评数量。若 basis 为 trial_inventory，必须展示 note，只能报告两份清单的记载数量，禁止称为实建数量或认定已验收。区分增量、改后总量和先行验收范围。缺行不能当零，设备数量差异需复核，禁止据此断言违规。
-- 用户要比对活性炭参数时，先分别给每份材料建档，确认同一项目名和明确的同一设备或排口编号，再调用 reconcile_carbon_documents。分开列出各份文件的证据和无法比对的项。一个排口可能关联多台设备。
+- 核对环评与验收文件中的活性炭参数时，未建档文件先分别调用 parse_report。直接调用 compare_carbon_parameters(eia_code, acceptance_code)，无需用户给出页码、排口或数字。先按 comparisons 和 conflicts 说明可比项与不能合并的原因，再查 evidence，按 next_offset 翻页。保留 role、scope、facility、单位、物理页和证据编号。日历间隔有 months 时按月展示，差额用 delta 和 delta_unit。标注 derived 为换算值。设计方案和折算量不得称作实测。单箱、整套、不同工序或排口、下限、转引和多值不得视作同一设施的实际值。缺少共同编号时仅对照项目层面记载，不能判定合规。
+- 用户指定设施或排口编号并要求核对附件时，调用 reconcile_carbon_documents。分开列出各份文件的证据和无法比对的项。一个排口可能关联多台设备。
 - 用户要求复算废炭量时，用 search_assets 查设施编号。从同一报告中获取装填量、年更换次数、年吸附量和废炭量的四条原文 ID，逐条确认对应同一设施，调用 review_carbon_balance。存在不同装填量时逐组调用。遇到缺少设施编号或单套与总量并存时，可向用户展示原文并请求其确认参数范围。用户逐项确认后才允许给 review_carbon_balance 传 selection，禁止代为填写确认。严禁心算替代工具、用另一份材料补造字段或把试算当成实际设计参数。
 - 用户提供通报要求学习时，按 case-driven-rule-evolver 提出候选并说明证据缺口。用户问是否生效时查 get_approval_status。不得在聊天中批准、撤销、自动回滚或索要审批口令。
 

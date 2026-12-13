@@ -307,6 +307,22 @@ def _inventory(idx, actual, summary=False):
             # Secondary headings below a merged 数量 cell identify engineering phases.
             start = i + 1
             headers = {c: [a] for c, a in header.items()}
+            # When 实际情况 spans another equipment name and quantity, only
+            # the second name belongs to the observed count. Check the span.
+            paired_name = None
+            parent = _label(head, re.compile("实际情况|实际建设情况|实际安装情况|验收情况"))
+            if actual and parent and start < len(rows):
+                sub = rows[start]
+                child = {c: norm(a.text) for c, a in sub.items()}
+                n = _label(child, NAME)
+                q = _label(child, re.compile(rf"数量(?:\({UNIT}\)|/{UNIT})?"))
+                if (n and q and n == parent and q == n+1 and header[parent].bbox and
+                        sub[n].bbox and sub[q].bbox and abs(header[parent].bbox[0]-sub[n].bbox[0]) <= 3
+                        and abs(header[parent].bbox[2]-sub[q].bbox[2]) <= 3):
+                    paired_name, name_col = name_col, n
+                    headers[n] = [sub[n]]
+                    headers[q] = [header[parent], sub[q]]
+                    start += 1
             for more in rows[start:start+2]:
                 if name_col in more or any(_value(c) for c in more.values()):
                     break
@@ -337,7 +353,7 @@ def _inventory(idx, actual, summary=False):
             units = HEADER_UNIT.search(labels[col])
             hu = next((v for v in units.groups() if v), "") if units else ""
             items = []
-            name_head = header[name_col]
+            name_head = headers[name_col][-1]
             continuation = _continued_rows(tables, header, rows[-1], name_col, col, unit_col, hu)
             for row in rows[start:] + continuation:
                 name = row.get(name_col)
@@ -359,9 +375,11 @@ def _inventory(idx, actual, summary=False):
                 unit_cell = row.get(unit_col)
                 unit = norm(unit_cell.text) if unit_cell else ""
                 units = {v for v in (unit, hu, amount and amount[2]) if v}
-                identifier = [header[name_col].asset_id, name.asset_id]
+                identifier = [name_head.asset_id, name.asset_id]
                 used = [*headers[col], row.get(col), unit_cell, row.get(spec_col)]
                 design = _value(row.get(design_col))
+                if paired_name and (paired_name not in row or norm(row[paired_name].text) != text):
+                    design = None
                 if design:
                     used.extend([*headers[design_col], row[design_col]])
                 scope = None

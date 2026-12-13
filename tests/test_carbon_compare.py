@@ -88,3 +88,26 @@ def test_times_and_periods_have_separate_bases():
     assert field(out, "times_per_year")["delta"] == 1
     assert field(out, "cycle_days")["delta"] is None
     assert field(out, "cycle_hours")["acceptance"]["value"] == 500
+
+
+def test_waste_generation_is_not_replacement_or_independent_measurement():
+    acc = doc("S", "废活性炭统计期内未产生，年产生量参照环评量。")
+    for r, cells in enumerate([["危险废物名称", "环评产生量(t/a)", "满负荷年产生量(t/a)", "产废周期"],
+                               ["废活性炭", "1.5", "1.5", "2个月/次"]], 1):
+        for c, text in enumerate(cells, 1):
+            acc.add(Asset(f"S_{r}_{c}", 6, "CELL", text, [], "4-2", row=r, col=c))
+    out = compare_carbon(doc("E", "废活性炭产生量1.5t/a。活性炭每2个月更换一次。"), acc)
+    assert field(out, "waste_kg_y")["delta"] is None
+    assert field(out, "cycle_days")["delta"] is None
+    assert any(r["role"] == "环评转引" and "S0" in r["ids"] for r in out["evidence"])
+
+
+def test_mcp_pagination_keeps_comparisons(monkeypatch):
+    from mcp_servers import ecoaudit_mcp as tools
+    docs = {"E": doc("E", "活性炭总装填量为2吨。"), "S": doc("S", "活性炭总装填量为1500kg。")}
+    monkeypatch.setattr(tools, "_index", docs.__getitem__)
+    first = tools.t_compare_carbon("E", "S", limit=1)
+    second = tools.t_compare_carbon("E", "S", offset=first["next_offset"], limit=1)
+    assert second["next_offset"] is None and second["evidence_total"] == 2
+    assert first["comparisons"] == second["comparisons"] and field(first, "fill_kg")["delta"] == -500
+    assert first["evidence"] != second["evidence"]

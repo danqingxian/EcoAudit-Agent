@@ -1,0 +1,395 @@
+{
+  "F": {
+    "commit": "b5d1c2d",
+    "prediction_sha256": "29931e939c0a4a5347cba6fbe7274c09722480baa66c9cd4de049f41fd33bd9c",
+    "equipment": {
+      "comparable": 7,
+      "covered": 0,
+      "strict": 0,
+      "differences": 3,
+      "detected": 0,
+      "insufficient": 2,
+      "correctly_deferred": 0,
+      "false_alerts": 0,
+      "not_matched": [
+        "拌料机",
+        "塑料机",
+        "破碎机",
+        "全自动包装机",
+        "纸巾折叠机",
+        "冷却塔",
+        "叉车",
+        "储料罐",
+        "烘箱"
+      ],
+      "ambiguous": [],
+      "extra": [],
+      "document_reason": "项目名缺失、存在多义或两个项目名不一致"
+    },
+    "carbon": {
+      "expected": 5,
+      "matched": 0,
+      "missing": [
+        [
+          "eia",
+          "waste_kg_y",
+          360,
+          32
+        ],
+        [
+          "eia",
+          "waste_kg_y",
+          550,
+          37
+        ],
+        [
+          "spec",
+          "cycle_days",
+          180,
+          23
+        ],
+        [
+          "spec",
+          "times_per_year",
+          2,
+          23
+        ],
+        [
+          "spec",
+          "waste_kg_y",
+          800,
+          22
+        ]
+      ],
+      "additional": [],
+      "outlet_expected": 0,
+      "outlet_matched": 0
+    }
+  },
+  "G": {
+    "commit": "b5d1c2d",
+    "prediction_sha256": "c815ba9cfeca0c83f07f5fae40b0e674dc379cb059e2315983796ee1e0d07f83",
+    "equipment": {
+      "comparable": 101,
+      "covered": 0,
+      "strict": 0,
+      "differences": 0,
+      "detected": 0,
+      "insufficient": 4,
+      "correctly_deferred": 0,
+      "false_alerts": 0,
+      "not_matched": [
+        "注塑机",
+        "粉碎机",
+        "机械手",
+        "冷却塔",
+        "手工点焊机",
+        "焊锡炉-钛合金",
+        "爪式波峰焊接机",
+        "全自动无铅波峰焊机",
+        "单端压接尾端扭线浸锡自动机",
+        "浩宝无铅回流焊",
+        "焊接机器人",
+        "超声波焊接仪",
+        "储能点焊机",
+        "电机引片点焊机",
+        "整流子点焊机",
+        "锡膏印刷机",
+        "丝印机",
+        "移印机",
+        "紫外激光打标机",
+        "转子后道线",
+        "多工位定子插端子机",
+        "电机转子自动线",
+        "转子自动绕线机",
+        "定子自动绕线机",
+        "转盘式定子插片机",
+        "转子插槽机",
+        "转子插纸机",
+        "漆包线刮漆机",
+        "转子全自动槽衬机",
+        "转子全自动槽锲机",
+        "转子三合一压机",
+        "转子冷却机",
+        "转子全自动下料机",
+        "电机流水线",
+        "贴片机",
+        "液压机",
+        "微电脑切管机",
+        "三轴双平台点胶机",
+        "自动锁螺丝机",
+        "机壳压入打点机",
+        "吸尘器总装精益线",
+        "坐标螺丝机",
+        "定子双工位压端板机",
+        "压入机",
+        "伺服风罩机",
+        "铜带机",
+        "整流子外圆精车机",
+        "双体总装流水线",
+        "线路板切脚机",
+        "全自动平衡修正机",
+        "前加工装配流水线",
+        "去重平衡机",
+        "双头端子机",
+        "整流子精车机",
+        "转子动平衡机",
+        "电机入轴机",
+        "DSK电动平衡修正机",
+        "气压机",
+        "电机总装自动线",
+        "卷线盘半自动装配设备",
+        "全自动端子机",
+        "滴漆线",
+        "转子全自动测试机",
+        "抽水泵",
+        "过滤器装配检测线",
+        "西林电动搬运车",
+        "寿命测试仪",
+        "智能电器寿命测试系统",
+        "10工位寿命移动床",
+        "3工位直流移动床",
+        "IEC60312测试用威尔顿地毯",
+        "多功能测试机",
+        "双工位撞墙测试工装",
+        "吸尘器型式试验台",
+        "吸尘器在线测试机",
+        "自动卷线器寿命试验装置",
+        "双臂跌落试验机",
+        "微电脑纸箱板纸综合测试仪",
+        "锂离子电池保护板功能测试设备",
+        "数据采集仪",
+        "喘气测试仪",
+        "微动开关测试仪",
+        "木马测试仪",
+        "综合性能测试仪",
+        "半消声测试室",
+        "多通道噪声振动分析仪",
+        "移动阻力测试仪",
+        "地刷跌落测试仪",
+        "软管折弯测试仪",
+        "软管摇摆测试仪",
+        "电热恒温干燥箱",
+        "灼热丝测试仪",
+        "电机老化测试系统",
+        "模拟汽车运输振动台",
+        "专业电池测试系统",
+        "钓鱼测试仪",
+        "威尔顿地毯清洁机",
+        "电子天平",
+        "手动测试机",
+        "电机老化机",
+        "检测机",
+        "万能磨刀机",
+        "落地式砂轮机",
+        "台钻",
+        "转子电脑测试台"
+      ],
+      "ambiguous": [],
+      "extra": [
+        "滴漆设备"
+      ],
+      "document_reason": null
+    },
+    "carbon": {
+      "expected": 6,
+      "matched": 3,
+      "missing": [
+        [
+          "eia",
+          "times_per_year",
+          1,
+          75
+        ],
+        [
+          "eia",
+          "times_per_year",
+          1,
+          76
+        ],
+        [
+          "spec",
+          "fill_kg",
+          1000,
+          27
+        ]
+      ],
+      "additional": [],
+      "outlet_expected": 4,
+      "outlet_matched": 0
+    }
+  },
+  "H": {
+    "commit": "b5d1c2d",
+    "prediction_sha256": "09226538eea9a8f9fb0f5d1dc0992d29685a0d9a9a1149e5bb7ebdc8fe9bf461",
+    "equipment": {
+      "comparable": 4,
+      "covered": 0,
+      "strict": 0,
+      "differences": 0,
+      "detected": 0,
+      "insufficient": 0,
+      "correctly_deferred": 0,
+      "false_alerts": 0,
+      "not_matched": [
+        "三片罐生产线",
+        "两片罐生产线",
+        "过滤棉+两级活性炭吸附处理装置",
+        "活性炭吸附处理装置"
+      ],
+      "ambiguous": [],
+      "extra": [],
+      "document_reason": "未同时识别环评数量列和验收实际数量列，需复核表头或扫描件"
+    },
+    "carbon": {
+      "expected": 6,
+      "matched": 3,
+      "missing": [
+        [
+          "eia",
+          "fill_kg",
+          500,
+          81
+        ],
+        [
+          "eia",
+          "fill_kg",
+          3000,
+          81
+        ],
+        [
+          "eia",
+          "times_per_year",
+          4,
+          81
+        ]
+      ],
+      "additional": [
+        [
+          "eia",
+          "cycle_days",
+          90.0,
+          68
+        ],
+        [
+          "eia",
+          "waste_kg_y",
+          7300.0,
+          80
+        ]
+      ],
+      "outlet_expected": 0,
+      "outlet_matched": 0
+    }
+  },
+  "I": {
+    "commit": "85f1d6c",
+    "prediction_sha256": "67f4a980bd58c8e0ee2f398074446f8d05281978314eebe8e26dad3d4fc408db",
+    "equipment": {
+      "comparable": 33,
+      "covered": 0,
+      "strict": 0,
+      "differences": 2,
+      "detected": 0,
+      "insufficient": 0,
+      "correctly_deferred": 0,
+      "false_alerts": 0,
+      "not_matched": [
+        "四柱液压机",
+        "冲床",
+        "液压车床",
+        "沃得气冲冲机",
+        "易得丝攻机",
+        "台式钻床",
+        "超声液压清洗机",
+        "佳士电焊机",
+        "型材切割机",
+        "数控车床",
+        "普通车床",
+        "液压机",
+        "拉槽液压机",
+        "动平衡机",
+        "打胶机",
+        "充磁机",
+        "测试机",
+        "打标机",
+        "自动绕线机",
+        "自动排绕线机",
+        "自动捻线机",
+        "全自动沾锡端子机",
+        "自动端子机",
+        "电脑剥线机",
+        "电脑切带机",
+        "台式冲床",
+        "铜带机",
+        "气动压力机",
+        "匝间冲击耐压测试机",
+        "激光打印机",
+        "真空浸漆设备",
+        "打包机",
+        "叉车"
+      ],
+      "ambiguous": [],
+      "extra": [],
+      "document_reason": "未同时识别环评数量列和验收实际数量列，需复核表头或扫描件"
+    },
+    "carbon": {
+      "expected": 6,
+      "matched": 0,
+      "missing": [
+        [
+          "eia",
+          "cycle_days",
+          60,
+          34
+        ],
+        [
+          "eia",
+          "times_per_year",
+          6,
+          34
+        ],
+        [
+          "eia",
+          "waste_kg_y",
+          1870,
+          35
+        ],
+        [
+          "spec",
+          "cycle_days",
+          60,
+          21
+        ],
+        [
+          "spec",
+          "times_per_year",
+          6,
+          21
+        ],
+        [
+          "spec",
+          "waste_kg_y",
+          1870,
+          20
+        ]
+      ],
+      "additional": [
+        [
+          "eia",
+          "waste_kg_y",
+          1870.0,
+          36
+        ],
+        [
+          "spec",
+          "waste_kg_y",
+          1870.0,
+          21
+        ]
+      ],
+      "outlet_expected": 0,
+      "outlet_matched": 0
+    }
+  }
+}

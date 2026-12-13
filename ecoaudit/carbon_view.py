@@ -56,7 +56,7 @@ def _evidence(record, url, selected):
 <strong>{"主表取值" if selected else "其他候选"} · {role}</strong> {_link(url, record.get("page"))}
 <p>{_page(record)} · {facility} · 统计范围「{scope}」</p>
 <div>原文及单位　{_text(record.get("excerpt"))}</div>
-<p>归一化　<b>{_normalized(record)}</b></p>
+<p>归一化　<b>{_normalized(record)}</b> {_text(record["formula"]) if record.get("formula") else ""}</p>
 <div class="ids">证据 ID {_ids(record.get("ids"))}</div></div>"""
 
 
@@ -109,7 +109,7 @@ def render_html(result: dict, sources: list[str] | None = None) -> str:
         for record in result.get("evidence") or []:
             evidence[record.get("document"), record.get("field")].append(record)
         counts = Counter(map(_status, rows))
-        if counts["insufficient"] < len(rows):
+        if counts["insufficient"] < len(rows) or result.get("conflicts"):
             summary = "需人工复核"
         filters = [("all", "全部", len(rows)), *((s, label, counts[s]) for s, label in _STATUS.items())]
         buttons = "".join(f'<button data-filter="{s}" aria-pressed="{str(s == "all").lower()}">'

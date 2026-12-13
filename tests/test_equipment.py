@@ -134,6 +134,19 @@ def test_output_capacity_is_not_equipment_count():
     assert not compare_equipment(eia, _spec())["rows"]
 
 
+def test_split_observed_header_prefers_the_actual_name_and_count():
+    acc = _document("ACC", ["设备名称", "环评数量（台）", "实际情况"],
+                    [None, None, "设备名称", "数量（台）"], ["磨床", 3, "磨床", 4])
+    acc.get("ACC_R1C3").bbox = [50, 40, 150, 60]
+    acc.get("ACC_R2C3").bbox = [50, 60, 100, 80]
+    acc.get("ACC_R2C4").bbox = [100, 60, 150, 80]
+    row = _only(_eia(), acc)
+    assert row["delta"] == 1 and row["spec"]["quantity_id"] == "ACC_R3C4"
+    assert {"ACC_R1C3", "ACC_R2C4", "ACC_R3C3"} <= set(row["spec"]["ids"])
+    acc.get("ACC_R3C3").text = "冲压机"
+    assert compare_equipment(_eia(), acc)["counts"] == {"insufficient": 2}
+
+
 @pytest.mark.parametrize("data,ok", [("1 磨床 台 3 2", True), ("1 磨床 台 3", False),
                                      ("1 磨床 套 3 2", False), ("2 磨床 台 3 2", False)])
 def test_borderless_table(data, ok):
