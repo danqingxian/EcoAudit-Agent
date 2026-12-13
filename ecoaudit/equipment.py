@@ -1,6 +1,6 @@
 """Compare the EIA equipment schedule with a separate as-built inventory.
 
-Only ruled tables and explicit quantities are used. No fuzzy project joins,
+Use cell evidence or an unambiguous numbered text table. No fuzzy project joins,
 implicit zeroes, or substitution of the acceptance report's design column.
 """
 from __future__ import annotations
@@ -11,14 +11,14 @@ import unicodedata
 
 from ecoaudit.parser.assets import AssetIndex
 
-NAME = re.compile(r"^(?:主要|生产|主要生产|主要工艺)?(?:设备|生产设施|机械设备|设备或设施|设备设施|设施|机器)(?:名称|名|名称及型号)?$|^名称$")
+NAME = re.compile(r"^(?:主要|生产|主要生产|主要工艺|主要生产工艺)?(?:设备|生产设施|机械设备|设备或设施|设备设施|设施|机器|设备及设施|装备|设备/设施|仪器设备)(?:名称|名|名称及型号|名称及规格)?$|^名称$")
 UNIT = r"(?:台|套|个|条|组|座|间|只|把|辆|支|线|台套|批|部|根|块|台/套)"
 COUNT = re.compile(rf"^(\d{{1,6}})(?:\.0+)?({UNIT})?$")
 HEADER_UNIT = re.compile(rf"[(（]({UNIT})[)）]|/({UNIT})$")
 AFTER = re.compile(r"(?:(?:迁|改|扩|新|搬|技改|实施|投产|建成|改造|建设|技改完成|项目完成|调整|达产|项目实施|改扩)建?后|全厂合计|全厂总|本项目建成)")
 BEFORE = re.compile(r"现有|原有|原环评|原项目|原审批|原核定|原工程|原厂|已建|[建改造施产]前|迁建前")
 DELTA = re.compile(r"变化|变动|增减|差值|差异|增量|削减|淘汰|减少|替代|拆除")
-OBSERVED = re.compile(r"实际|实建|验收|建成数量|实际配备")
+OBSERVED = re.compile(r"实际|实建|验收|建成数量|实际配备|实有|现有实测|已配备|实配|实装")
 PLANNED = re.compile(r"环评|设计|批复|审批|批准|计划|拟建|规划")
 SKIP = re.compile(r"监测仪器|检测仪器|噪声源|源强|声功率|排放|原辅材料|治理效率|监测设备|监测期间|监测工况|检测期间")
 NOTICE = ("仅比较可识别的设备数量。差异需核实建设阶段、统计范围及变更依据，"
@@ -36,6 +36,10 @@ def norm(s: str) -> str:
     return re.sub(r"\s+", "", unicodedata.normalize("NFKC", s)).replace("×", "*").casefold()
 
 
+def _title(value):
+    return re.sub(r"(?<=项目)\((?:先行|阶段性|部分|分期)(?:验收)?\)$", "", value.strip("《》“”"))
+
+
 def _identity(idx: AssetIndex) -> dict[str, list[str]]:
     """Use declared title fields or document headings, never a cited project in prose."""
     names = defaultdict(list)
@@ -45,7 +49,7 @@ def _identity(idx: AssetIndex) -> dict[str, list[str]]:
     field_pages = set()
     for a in idx.assets:
         if a.kind == "ROW" and a.page <= 8:
-            field = re.fullmatch(r"(?:建设)?项目名称:?(?P<name>[^:。;|]{5,120}项目)", norm(a.text))
+            field = re.fullmatch(r"(?:建设)?项目名称:?(?P<name>[^:。;|]{5,120}项目)", _title(norm(a.text)))
             if field:
                 names[field["name"]].append(a.asset_id)
                 field_pages.add(a.page)
@@ -54,11 +58,12 @@ def _identity(idx: AssetIndex) -> dict[str, list[str]]:
         m = re.match(r"^(?:建设)?项目名称[:：]?(.*)", value)
         if m and a.page <= 8 and a.page not in field_pages:
             name = re.split(r"建设单位|项目代码|[|。;]", m[1])[0]
+            name = _title(name)
             ids = [a.asset_id]
             for b in lines[i+1:i+4]:
                 if name.endswith("项目") or a.page != b.page or re.match(r"建设单位|编制|项目代码|法定|联系人|地址", norm(b.text)):
                     break
-                name += norm(b.text)
+                name = _title(name + norm(b.text))
                 ids.append(b.asset_id)
             if 5 <= len(name) <= 120 and name.endswith("项目"):
                 names[name].extend(ids)
@@ -70,7 +75,7 @@ def _identity(idx: AssetIndex) -> dict[str, list[str]]:
     if not names:
         cover = [a for a in lines if a.page == 1][:8]
         for i, a in enumerate(cover):
-            if re.fullmatch(r"(?:竣工)?(?:环境保护|环保)?验收(?:监测|调查)?报告(?:书|表)?", norm(a.text)):
+            if re.fullmatch(r"(?:(?:竣工)?(?:环境保护|环保)?验收(?:监测|调查)?报告(?:书|表)?|(?:建设项目)?环境影响(?:报告[书表]|登记表))", norm(a.text)):
                 title = "".join(norm(t.text) for t in cover[:i])
                 title = re.sub(r"(?<=项目)\((?:先行|阶段性|部分|分期)\)$", "", title)
                 if re.fullmatch(r"[^:。;《》]{5,120}项目", title):
@@ -93,7 +98,8 @@ def _column_score(label: str, actual: bool) -> int:
     if DELTA.search(label) or BEFORE.search(label) or re.search(r"备注|规格|型号|能力|功率|规模|参数|工序|名称|序号|编号|位置|产能|新增|日期|时间|负荷|运行|小时|单价|金额|用量|面积|产量|效率|周期", label):
         return 0
     stem = HEADER_UNIT.sub("", label)
-    if not (re.search(r"数量|台数|总数|合计|总量", stem) or
+    if not (re.search(r"数量|台数|总数|合计|总量|台套数", stem) or
+            re.fullmatch(r"(?:实际建设|实建|实际配备|实际建成|实际安装|验收时|建成后|本次验收|环评审批|环评设计|环评批复|审批|设计|实有|实配)(?:情况)?", stem) or
             re.fullmatch(r"(?:技改|迁建|扩建|改建|改扩建|实施|项目实施|建成|调整|改造)后|实际|实建|环评|验收|设计|本项目|环评阶段|验收阶段", stem)):
         return 0
     if actual:
@@ -106,7 +112,7 @@ def _column_score(label: str, actual: bool) -> int:
         return 4
     if "本项目" in label and "新增" not in label:
         return 3
-    if re.fullmatch(rf"(?:设备|生产设备)?(?:数量|台数|合计|总数|总量)(?:\({UNIT}\)|/{UNIT})?", label):
+    if re.fullmatch(rf"(?:设备|生产设备)?(?:数量|台数|台套数|合计|总数|总量)(?:\({UNIT}\)|/{UNIT})?", label):
         return 2
     return 0
 
@@ -199,6 +205,53 @@ def _trial_witness(idx, caption, rows, labels):
         if re.match(r"^(?:根据统计,)?本项(?:目)?设备实际(?:试用|试运行)期情况与环评(?:基本)?(?:保持)?一致[。,:]", norm(first.text)):
             return first.asset_id
     return None
+
+
+def _plain_inventory(idx, actual):
+    """Borderless PDFs. Never split merged columns or guess a missing unit from the other file."""
+    lines = [a for a in idx.assets if a.kind in ("TXT", "TBL")]
+    groups = []
+    for i, line in enumerate(lines):
+        cells = norm(line.text).split("|") if "|" in line.text else norm_parts(line.text)
+        if len(cells) < 3 or cells[0] not in ("序号", "编号") or not NAME.fullmatch(cells[1]):
+            continue
+        if "设备" not in cells[1] or SKIP.search(norm(line.text)):
+            continue
+        headers = dict(enumerate(cells))
+        col = _best(headers, actual)
+        if not col:
+            continue
+        planned = _best(headers, False) if actual else None
+        unit = _label(headers, re.compile("单位|计量单位"))
+        header_unit = HEADER_UNIT.search(headers[col])
+        block = []
+        for src in lines[i+1:]:
+            if src.page != line.page:
+                break
+            parts = norm(src.text).split("|") if "|" in src.text else norm_parts(src.text)
+            if not parts or not parts[0].isdigit():
+                break
+            if len(parts) != len(cells) or parts[0] != str(len(block)+1) or not re.search(r"[\u4e00-\u9fff]", parts[1]):
+                block = []
+                break
+            amount = COUNT.fullmatch(parts[col])
+            units = {u for u in (parts[unit] if unit else "", amount and amount[2],
+                     next(filter(None, header_unit.groups())) if header_unit else "") if u}
+            if not amount or len(units) != 1 or not re.fullmatch(UNIT, next(iter(units))):
+                block = []
+                break
+            design = COUNT.fullmatch(parts[planned]) if planned else None
+            block.append(dict(name=parts[1], model="", value=int(amount[1]), unit=units.pop(),
+                              design=int(design[1]) if design else None, page=src.page,
+                              table=line.table or "无框线表", row=len(block)+2, column=headers[col],
+                              quantity_id=src.asset_id, ids=[line.asset_id, src.asset_id], scope=None))
+        if block:
+            groups.append(block)
+    return groups[0] if len(groups) == 1 else []
+
+
+def norm_parts(text):
+    return [norm(part) for part in text.split()]
 
 
 def _inventory(idx, actual, summary=False):
@@ -306,7 +359,7 @@ def _inventory(idx, actual, summary=False):
             if items:
                 schedules.append((score, items))
     if not schedules:
-        return []
+        return [] if summary else _plain_inventory(idx, actual)
     top = max(s for s, _ in schedules)
     return [row for s, block in schedules if s == top for row in block]
 

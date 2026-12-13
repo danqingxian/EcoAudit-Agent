@@ -1,0 +1,73 @@
+"""Synthetic checks for project-level carbon evidence and document isolation."""
+import pytest
+
+from ecoaudit.carbon_compare import compare_carbon, extract
+from ecoaudit.parser.assets import Asset, AssetIndex
+
+
+def doc(code, *lines, title="蓝湾器材制造项目"):
+    idx = AssetIndex(code, code + ".pdf", 8, source_sha256=code[0]*64)
+    idx.add(Asset(code+"title", 1, "TXT", "项目名称：" + title, []))
+    for i, text in enumerate(lines):
+        idx.add(Asset(code+str(i), 6, "TXT", text, []))
+    return idx
+
+
+def field(result, key):
+    return next(r for r in result["comparisons"] if r["field"] == key)
+
+
+def test_wrapped_design_and_calendar_period():
+    eia = doc("E", "单个箱体活性炭初装量0.6t，活性炭填装量共计为1.8吨。", "每2年对箱体活性炭进行整体更换。")
+    acc = doc("S", "根据废气设计方案，活性炭约每半年更换1", "次（视工况而定），活性炭总装填质量为2200kg。")
+    output = compare_carbon(eia, acc)
+    item = field(output, "fill_kg")
+    assert item["basis"] == "项目层面" and item["delta"] == 400
+    assert item["acceptance"]["role"] == "设计估算"
+    assert field(output, "cycle_days")["delta"] == -18
+    assert field(output, "cycle_days")["acceptance"]["ids"] == ["S0", "S1"]
+    assert any(x["scope"] == "单箱或单级" for x in output["evidence"])
+
+
+@pytest.mark.parametrize("line", ["活性炭填装量3t/a。", "活性炭装填量不低于100kg。", "年活性炭装填量2t。",
+    "活性炭每年更换不少于3次。", "活性炭装填量1-2t。", "活性炭装填量2t至3t。",
+    "原项目活性炭装填量200kg。", "活性炭脱附装置每2个月更换一次过滤棉。",
+    "废过滤棉与活性炭处理，过滤棉填装量3t。", "活性炭吸附箱每30小时脱附一次。",
+    "废活性炭产生量2吨。", "活性炭饱和吸附量约20t/a。", "活性炭更换周期为2~3个月。"])
+def test_wrong_basis(line):
+    assert not extract(doc("E", line), False)
+
+
+def test_do_not_link_files_with_different_facilities_or_titles():
+    eia = doc("E", "DA005活性炭装填量1t。")
+    acc = doc("S", "DA006活性炭装填量1200kg。")
+    assert field(compare_carbon(eia, acc), "fill_kg")["delta"] is None
+    assert not compare_carbon(eia, doc("S", "活性炭装填量1200kg。", title="另一个器材制造项目"))["evidence"]
+    assert not compare_carbon(eia, eia)["evidence"]
+
+
+def test_no_unique_match_no_guess():
+    eia = doc("E", "活性炭装填量1t。", "活性炭装填量2t。")
+    acc = doc("S", "活性炭装填量1200kg。")
+    assert field(compare_carbon(eia, acc), "fill_kg")["status"] == "insufficient"
+    assert field(compare_carbon(doc("E", "每箱活性炭装填量1t。"), acc), "fill_kg")["delta"] is None
+
+
+def test_circled_table_note_and_annual_units():
+    eia = doc("E", "每年废活性炭产生量1.235吨。")
+    acc = doc("S")
+    for r, cells in enumerate([["名称", "环评产生量(t/a)", "预估年产生量(t/a)"], ["废活性炭", "1.235", "1.235③"]], 1):
+        for c, text in enumerate(cells, 1):
+            acc.add(Asset(f"S_{r}_{c}", 6, "CELL", text, [], "3-1", row=r, col=c))
+    item = field(compare_carbon(eia, acc), "waste_kg_y")
+    assert item["delta"] == 0 and item["acceptance"]["value"] == 1235
+    assert item["acceptance"]["role"] == "折算或脚注值"
+
+
+def test_times_and_periods_have_separate_bases():
+    eia = doc("E", "活性炭每年更换3次。活性炭每3个月更换1次。")
+    acc = doc("S", "活性炭每年更换4次。活性炭90天更换1次。活性炭500h更换1次。")
+    out = compare_carbon(eia, acc)
+    assert field(out, "times_per_year")["delta"] == 1
+    assert field(out, "cycle_days")["delta"] is None
+    assert field(out, "cycle_hours")["acceptance"]["value"] == 500

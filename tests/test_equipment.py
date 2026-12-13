@@ -134,6 +134,18 @@ def test_output_capacity_is_not_equipment_count():
     assert not compare_equipment(eia, _spec())["rows"]
 
 
+@pytest.mark.parametrize("data,ok", [("1 磨床 台 3 2", True), ("1 磨床 台 3", False),
+                                     ("1 磨床 套 3 2", False), ("2 磨床 台 3 2", False)])
+def test_borderless_table(data, ok):
+    acc = AssetIndex("ACC", "acc.pdf", 4, source_sha256="b"*64)
+    for n, text in enumerate(["项目名称：《"+PROJECT+"》", "序号 生产设备名称 单位 环评设计 实际建设", data]):
+        acc.add(Asset(str(n), 2, "TXT", text, []))
+    result = compare_equipment(_eia(), acc)
+    assert (result["status"] == "review") == ok
+    if ok:
+        assert result["rows"][0]["spec"]["quantity_id"] == "2"
+
+
 def test_merged_column_headers_keep_parent_and_child_evidence():
     spec = _document("ACC", ["名称", "环评阶段", "验收阶段"],
                      [None, "数量", "数量"], ["磨床", "3台", "５.０ 台"])
