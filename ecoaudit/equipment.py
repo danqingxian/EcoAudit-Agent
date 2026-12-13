@@ -11,7 +11,7 @@ import unicodedata
 
 from ecoaudit.parser.assets import AssetIndex
 
-NAME = re.compile(r"^(?:主要|生产|主要生产|主要工艺)?(?:设备|生产设施|机械设备|设备设施|设施|机器)(?:名称|名|名称及型号)?$|^名称$")
+NAME = re.compile(r"^(?:主要|生产|主要生产|主要工艺)?(?:设备|生产设施|机械设备|设备或设施|设备设施|设施|机器)(?:名称|名|名称及型号)?$|^名称$")
 UNIT = r"(?:台|套|个|条|组|座|间|只|把|辆|支|线|台套|批|部|根|块|台/套)"
 COUNT = re.compile(rf"^(\d{{1,6}})(?:\.0+)?({UNIT})?$")
 HEADER_UNIT = re.compile(rf"[(（]({UNIT})[)）]|/({UNIT})$")
@@ -20,7 +20,7 @@ BEFORE = re.compile(r"现有|原有|原环评|原项目|原审批|原核定|原�
 DELTA = re.compile(r"变化|变动|增减|差值|差异|增量|削减|淘汰|减少|替代|拆除")
 OBSERVED = re.compile(r"实际|实建|验收|建成数量|实际配备")
 PLANNED = re.compile(r"环评|设计|批复|审批|批准|计划|拟建|规划")
-SKIP = re.compile(r"监测仪器|检测仪器|噪声源|源强|声功率|排放|原辅材料|治理效率|监测设备")
+SKIP = re.compile(r"监测仪器|检测仪器|噪声源|源强|声功率|排放|原辅材料|治理效率|监测设备|监测期间|监测工况|检测期间")
 NOTICE = ("仅比较可识别的设备数量。差异需核实建设阶段、统计范围及变更依据，"
           "相同数量不能证明型号、工况或治理能力相同。缺行不作零台处理。")
 
@@ -65,13 +65,18 @@ def _identity(idx: AssetIndex) -> dict[str, list[str]]:
         for i, a in enumerate(cover):
             if re.fullmatch(r"(?:竣工)?(?:环境保护|环保)?验收(?:监测|调查)?报告(?:书|表)?", norm(a.text)):
                 title = "".join(norm(t.text) for t in cover[:i])
+                title = re.sub(r"(?<=项目)\((?:先行|阶段性|部分|分期)\)$", "", title)
                 if re.fullmatch(r"[^:。;《》]{5,120}项目", title):
                     names[title].extend(t.asset_id for t in cover[:i])
     return {k: list(dict.fromkeys(v))[:4] for k, v in names.items()}
 
 
 def _column_score(label: str, actual: bool) -> int:
-    if DELTA.search(label) or BEFORE.search(label) or re.search(r"备注|规格|型号|能力|功率|规模|参数|工序|名称|序号|设备编号|设施编号|位置", label):
+    if DELTA.search(label) or BEFORE.search(label) or re.search(r"备注|规格|型号|能力|功率|规模|参数|工序|名称|序号|编号|位置|产能|新增|日期|时间|负荷|运行|小时|单价|金额|用量|面积|产量|效率|周期", label):
+        return 0
+    stem = HEADER_UNIT.sub("", label)
+    if not (re.search(r"数量|台数|总数|合计|总量", stem) or
+            re.fullmatch(r"(?:技改|迁建|扩建|改建|改扩建|实施|项目实施|建成|调整|改造)后|实际|实建|环评|验收|设计|本项目|环评阶段|验收阶段", stem)):
         return 0
     if actual:
         return 5 if OBSERVED.search(label) and not PLANNED.search(label) else 0
@@ -109,10 +114,13 @@ def _value(cell):
 
 def _tables(idx):
     tables = defaultdict(lambda: defaultdict(dict))
+    invalid = set()
     for a in idx.assets:
         if a.kind == "CELL" and a.table and a.row and a.col:
+            if a.col in tables[a.table][a.row]:
+                invalid.add(a.table)
             tables[a.table][a.row][a.col] = a
-    return tables
+    return {k: v for k, v in tables.items() if k not in invalid}
 
 
 def _inventory(idx, actual):
@@ -128,7 +136,7 @@ def _inventory(idx, actual):
                 continue
             page = header[name_col].page
             caption = captions.get((page, table), "")
-            if SKIP.search(caption) or BEFORE.search(caption) and not (AFTER.search(caption) or "前后" in caption):
+            if SKIP.search(caption + "".join(head.values())) or BEFORE.search(caption) and not (AFTER.search(caption) or "前后" in caption):
                 continue
             if "设备" not in caption + "".join(head.values()) and "设施" not in head[name_col]:
                 continue
@@ -152,13 +160,21 @@ def _inventory(idx, actual):
             design_col = _best(labels, False) if actual else None
             delta_col = _label(labels, re.compile(r"(?:本次|本项目)?(?:技改|扩建|改建|新增)?(?:增减|新增)(?:量|数量)?"))
             old_col = _label(labels, re.compile(r"(?:现有工程|现有|原有|技改前|改建前|扩建前)(?:数量)?"))
-            spec_col = _label(labels, re.compile("规格|型号|型号规格|规格型号|设备型号|规格/型号|型号/规格"))
+            spec_col = _label(labels, re.compile("规格|型号|型号规格|规格型号|设备型号|规格/型号|型号/规格|设备型号或设施参数"))
             score = _column_score(labels[col], actual)
             units = HEADER_UNIT.search(labels[col])
             hu = next((v for v in units.groups() if v), "") if units else ""
             items = []
+            name_head = header[name_col]
             for row in rows[start:]:
                 name = row.get(name_col)
+                # A wide name heading can span a room and several devices.
+                # Use the rightmost child only when its box is inside that heading.
+                if name_head.bbox:
+                    inside = [cell for c, cell in row.items() if c > name_col and c not in head and cell.bbox
+                              and cell.bbox[0] >= name_head.bbox[0] - 1 and cell.bbox[2] <= name_head.bbox[2] + 1]
+                    if len(inside) == 1:
+                        name = inside[0]
                 if not name:
                     continue
                 text = norm(name.text)
@@ -184,7 +200,8 @@ def _inventory(idx, actual):
                         scope = dict(existing=int(old[1]), increment=int(delta[0]), total=int(amount[1]),
                                      column=labels[delta_col])
                         used.extend([*headers[delta_col], *headers[old_col], row[old_col], change])
-                items.append(dict(name=name.text.strip(), model=row[spec_col].text if spec_col in row else "",
+                model = row[spec_col].text if spec_col in row else ""
+                items.append(dict(name=name.text.strip(), model="" if norm(model) in ("/", "-", "—", "--") else model,
                                   value=int(amount[1]) if amount else None,
                                   unit=next(iter(units)) if len(units) == 1 else "冲突" if units else "",
                                   design=int(design[1]) if design else None,
@@ -217,7 +234,7 @@ def _phase_evidence(a, b, spec):
                 continue
             block = lines[i:i+3]
             text = "".join(norm(t.text) for t in block)
-            if re.search(r"原计划|原环评|拟建|不再|未建|取消|未实施", text):
+            if re.search(r"计划|原环评|拟建|拟增|不再|未建|取消|未实施|未新增|未增加|不增加|不新增|未新建|预计|建议|假设|若新增|拟新建|不新建", text):
                 continue
             # A short technical qualifier such as a power rating can
             # intervene between the count and the equipment designation.
@@ -246,6 +263,9 @@ def _check(a, b):
         return "insufficient", "单位冲突或无法识别"
     if a.get("scope") and a["scope"]["existing"] and a["scope"]["increment"] == b["design"] and not b.get("scope_ids"):
         return "insufficient", "验收设计列疑似为增量，缺同范围建设依据"
+    if a["unit"] == "台/套" and b["unit"] in ("台", "套") and a["value"] == b["design"]:
+        return ("different" if a["value"] != b["value"] else "consistent",
+                "环评以台/套合列，验收设计列与环评数量相同。按验收列单位对照数量，请另核实成套范围")
     if a["unit"] != b["unit"] and not b.get("scope_ids") and not (not a["unit"] and a["value"] == 0 and b["unit"]):
         return "insufficient", "计量单位不一致或缺失"
     if not a["unit"] and not b["unit"]:
