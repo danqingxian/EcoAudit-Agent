@@ -89,6 +89,7 @@ class Constraint:
     atol: float = 1e-6
     prior: float = 0.0             # >0 表示软约束（经验关系），本身也可能不适用
     source: str = ""               # 关系或系数的出处
+    spec: dict | None = None       # replayable domain rule + logical variable bindings
 
 
 def _close(a, b, rtol=0.005):
@@ -446,6 +447,11 @@ class Ledger:
             values.setdefault(c.var, set()).add(c.value)
         rows = []
         for c in self.constraints.values():
+            if c.spec and "rule" in c.spec:
+                from ecoaudit.core.declarative_dsl import check_constraint
+                result = check_constraint(self, c, values)
+                rows.append(dict(result, id=c.id, label=c.label, formula=c.formula, variables=c.vars))
+                continue
             valid = all(len(values.get(k, ())) == 1 for k in c.vars)
             ok, lhs, rhs = (_holds(c, {k: next(iter(values[k])) for k in c.vars})
                             if valid else (None, None, None))
@@ -517,6 +523,8 @@ def _holds(c: Constraint, vals: dict):
         ok = lhs >= rhs - abs(rhs) * c.rtol - c.atol
     elif c.kind == "le":
         ok = lhs <= rhs + abs(rhs) * c.rtol + c.atol
+    elif c.kind == "lt":
+        ok = lhs < rhs
     else:
         raise ValueError(f"Unsupported constraint kind: {c.kind}")
     return ok, lhs, rhs

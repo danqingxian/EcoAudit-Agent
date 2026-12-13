@@ -1,7 +1,6 @@
 """Phase-aware carbon observations. A project timeline is not a statement of compliance."""
 from __future__ import annotations
 
-from collections import defaultdict
 from hashlib import sha256
 from itertools import combinations
 import json
@@ -20,7 +19,6 @@ NATURE = {"eia": "环评设计", "procurement": "采购要求", "permit": "许�
           "acceptance": "验收记载待核", "unknown": "阶段待核"}
 LABEL = {**NAMES, "removed_kg_y": "年吸附量", "ratio": "动态吸附比例",
          "boxes": "吸附箱数", "cycle_months": "日历间隔"}
-SINGLE = {"单箱或单级", "单次更换量", "下限", "产废周期"}
 
 
 def has_multiple_units(idx):
@@ -175,48 +173,6 @@ def _key(address):
     return "v_" + sha256(raw).hexdigest()[:24]
 
 
-def _clauses(ledger, rows):
-    """Bind formulas to an explicit row, source passage or single outlet in one document."""
-    def relate(key, label, formula, args, kind, fn, rtol=0):
-        if len(set(args)) != len(args):
-            return
-        cid = key + "_" + _key(args)
-        ledger.relate(cid, label, formula, args, kind, lambda v: fn(*(v[a] for a in args)),
-                      rtol=rtol, source="同文档同范围的工程记载，仅核对算术")
-    groups = defaultdict(lambda: defaultdict(set))
-    for r in rows:
-        addr = r["address"]
-        if not r["outlet_or_facility"] or r["scope"] in SINGLE or r["derived"] or addr["shared"]:
-            continue
-        if r["nature"] not in ("环评设计", "采购要求", "许可记载"):
-            continue
-        basis = addr["period"]
-        if any(len(items) > 1 for items in basis):
-            continue
-        groups[(r["document"], r["outlet_or_facility"], addr["nature"], basis)][r["field"]].add(r["var"])
-    for (_, unit, _, _), fields in groups.items():
-        names = ("fill_kg", "times_per_year", "ratio", "removed_kg_y")
-        if all(len(fields[k]) == 1 for k in names):
-            keys = [next(iter(fields[k])) for k in names]
-            relate("capacity", f"{unit} 活性炭年容量 ≥ 年吸附量", "装填量 × 批次 × 吸附比例 ≥ 年吸附量 (kg/年)",
-                   keys, "ge", lambda m, n, s, r: (m*n*s, r))
-
-    # A common paragraph supplies local binding. Do not borrow another outlet's count.
-    for box in rows:
-        if box["field"] != "boxes":
-            continue
-        def twins(scope):
-            return {r["var"] for r in rows if r["document"] == box["document"] and
-                    r["field"] == "fill_kg" and r["scope"] == scope and r["nature"] == box["nature"]
-                    and r["outlet_or_facility"] == box["outlet_or_facility"]
-                    and r["address"]["period"] == box["address"]["period"]
-                    and set(r["ids"]).intersection(box["ids"])}
-        single, total = twins("单箱或单级"), twins("合计")
-        if len(single) == len(total) == 1:
-            relate("boxes", "活性炭单箱与总量", "箱数 × 单箱量 = 总量 (kg)",
-                   [box["var"], *single, *total], "eq", lambda count, m, total: (count*m, total), .01)
-
-
 def _address(project, idx, stage, row, edges):
     direct, matches, status = _witnesses(idx, row, edges)
     facilities = {e["facility"] for e in matches if e["facility"]}
@@ -307,8 +263,11 @@ def add_scoped_carbon(ledger: Ledger, documents):
                 ledger.observe(key, row["value"], aid, anchor.page,
                                "param_table" if anchor.kind == "CELL" else "text", anchor.text[:90])
             records.append(row)
-    _clauses(ledger, records)
-    ledger.lifecycle = dict(project=project, project_evidence=anchors, stages=list(slots.values()),
+    from domains.eco_eia.rules import add_constraints
+    from ecoaudit.core.domain_registry import load_domain
+    domain = load_domain()
+    add_constraints(ledger, records, domain, _key)
+    ledger.lifecycle = dict(domain_id=domain.id, domain_version=domain.version, project=project, project_evidence=anchors, stages=list(slots.values()),
                             pending=pending, topology=edges, observations=records, links=list(_links(edges)))
     return ledger
 

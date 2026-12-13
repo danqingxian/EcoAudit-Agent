@@ -4,6 +4,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && useradd -m -u 10001 reviewer
 COPY ecoaudit/ ecoaudit/
+COPY domains/ domains/
 COPY examples/ examples/
 COPY mcp_servers/ mcp_servers/
 RUN mkdir -p reports out state && chown -R reviewer:reviewer reports out state

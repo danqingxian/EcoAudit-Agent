@@ -1,0 +1,12 @@
+domain_id: eco_eia
+adapter: environmental
+fields:
+  fill_kg: {label: 活性炭装填量, unit: kg}
+  times_per_year: {label: 年使用批次, unit: 次/年}
+  ratio: {label: 吸附比例, unit: 比例}
+  removed_kg_y: {label: 年吸附量, unit: kg/年}
+  boxes: {label: 箱数, unit: 箱}
+  equipment_count: {label: 设备数量}
+  cycle_days: {label: 使用周期, unit: 天}
+  cycle_hours: {label: 使用时数, unit: h}
+  nmhc_mg_m3: {label: 非甲烷总烃, unit: mg/m³}

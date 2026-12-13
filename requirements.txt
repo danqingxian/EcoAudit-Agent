@@ -5,3 +5,5 @@ fastmcp>=4.2.9,<5
 python-multipart>=0.0.20
 reportlab>=4.2,<6
 pytest>=8,<10
+PyYAML>=6.0.2,<7
+networkx>=3.4,<4

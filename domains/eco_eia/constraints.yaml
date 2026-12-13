@@ -1,0 +1,19 @@
+rules:
+  - id: capacity
+    type: RATIO_CAPACITY_BOUND
+    label: 活性炭年容量 ≥ 年吸附量
+    lhs: m*n*s
+    op: ge
+    rhs: r
+    rtol: 0
+    bindings: {m: fill_kg, n: times_per_year, s: ratio, r: removed_kg_y}
+    source: 同一排口的配套装填量、批次、吸附比例与年吸附量
+  - id: boxes
+    type: SUM_BALANCE
+    label: 活性炭单箱与总量
+    lhs: count*m
+    op: eq
+    rhs: total
+    rtol: 0.01
+    bindings: {count: boxes, m: fill_kg, total: fill_kg}
+    source: 同段箱数与单箱量相乘，仅与同一统计范围的总量比较

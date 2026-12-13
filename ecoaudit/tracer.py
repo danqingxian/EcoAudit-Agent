@@ -145,7 +145,7 @@ def _quote_ok(quote: str, idx: AssetIndex, aid: str) -> bool:
 
 
 def is_cross_document(f: dict) -> bool:
-    if "comparison_scope" in f or "standard_context" in f:
+    if "domain_id" in f or "comparison_scope" in f or "standard_context" in f:
         return True
     for key in EV_KEYS:
         raw = f.get(key)
