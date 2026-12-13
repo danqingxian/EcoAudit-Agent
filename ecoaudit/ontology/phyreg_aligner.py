@@ -62,7 +62,7 @@ def _route_checks(ledger):
     for check in ledger.checks():
         rows = [by_var[k] for k in check["variables"]]
         locations = {outlet for r in rows for outlet in
-                     ([r["outlet_or_facility"]] if r["outlet_or_facility"] else r["candidate_outlets"])}
+                     ([r["outlet_or_facility"]] if r["outlet_or_facility"] else r.get("candidate_outlets", []))}
         if len(locations) != 1:
             continue
         c = ledger.constraints[check["id"]]
@@ -237,7 +237,7 @@ def diagnose_graph(g, indexes):
     project = g.graph["project"]
     records = {}
     for record in ledger.lifecycle["observations"]:
-        if record["derived"] or record["field"] != "fill_kg":
+        if record.get("derived", False) or record["field"] != "fill_kg":
             continue
         key = (record["document"], record["value"], record["scope"], record["outlet_or_facility"])
         row = dict(record, asset_id=record["ids"][-1])

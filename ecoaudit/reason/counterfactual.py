@@ -485,6 +485,32 @@ def _diagnosis(ledger, scenario):
             "root_causes": [{k: r[k] for k in ("component", "desc")} for r in report["root_causes"]]}
 
 
+def _cost_basis(model):
+    # A projected physical state can differ from the unmodified operating point.
+    fields = {kind: dict(alias=alias, unit=model.units[alias]) for kind, alias in model.costs.items()}
+    original = {kind: convert(model.baseline[alias], model.units[alias], "元/年")
+                if model.baseline.get(alias) is not None else None for kind, alias in model.costs.items()}
+    return dict(unit="元/年", fields=fields, annual_baseline=original,
+                basis="按原运行参数重算，未投影、未修复。",
+                objectives="工程方案 operation、disposal 为年增量，等于方案年总额减原参数年基准。未配置费用不计。",
+                report_only="仅改报告，不改变运行。费用目标中的零不代表免费运行。")
+
+
+def plan_summary(plan, basis):
+    """Show every engineering point, including non-recommended operating quantities."""
+    if not plan:
+        return None
+    totals = increments = None
+    if plan["kind"] == "engineering":
+        totals, increments = {}, {}
+        for kind, field in basis["fields"].items():
+            totals[kind] = convert(plan["values"][field["alias"]], field["unit"], basis["unit"])
+            increments[kind] = plan["objectives"][kind]
+    return dict(id=plan["id"], kind=plan["kind"], physical_effect=plan["physical_effect"],
+                objectives=plan["objectives"], values=plan["values"], verified=plan["verified"],
+                annual_total=totals, annual_increment=increments, edits=len(plan["blast_radius"]))
+
+
 def solve_counterfactual(ledger: Ledger, scenario: dict) -> dict:
     """Exhaust a bounded product; only verified non-dominated designs can be recommended."""
     model = _Model(ledger, scenario)
@@ -507,7 +533,7 @@ def solve_counterfactual(ledger: Ledger, scenario: dict) -> dict:
     notes.append("离散域条件推演，未签发法定合规结论。勘误只作用于报告副本。")
     result = dict(status="unknown", variables=model.cfg, original=original, physical=physical,
                   repair=None, pareto=[], corrections=[], blast_radius=[], diagnosis=_diagnosis(ledger, scenario),
-                  cost_inputs=dict(model.costs),
+                  cost_inputs=dict(model.costs), cost_basis=_cost_basis(model),
                   scope=model.scope, search=search, errors=[], limitations=notes,
                   snapshot_version=(ledger.lifecycle or {}).get("snapshot_version"), legal_determination=None)
     if expected > limits:

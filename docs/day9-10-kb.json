@@ -1,0 +1,764 @@
+{
+  "after_hyphen_restore": {
+    "nexent": "2.8.5",
+    "permission": "PRIVATE",
+    "tool": "KnowledgeBaseSearchTool.forward",
+    "top_k": 3,
+    "dimension": 2560,
+    "index_sha256": "02521b76199e50ebf7fe638e425f0fe91c1b4a26088a230302411c91a0095596",
+    "submitted": 0,
+    "restored_hyphens": [
+      "db32_4439.txt",
+      "db33_2146.txt",
+      "gb_37822.txt",
+      "hj_2026.txt",
+      "hw_2025.txt"
+    ],
+    "sources": {
+      "mee_688.txt": {
+        "status": "COMPLETED",
+        "sha256": "c20e8eb70e74e55384e1bec57643265e9e30c52b1d1926d5e1bf0c66797c8c89",
+        "chunks": 1
+      },
+      "hj_2026.txt": {
+        "status": "COMPLETED",
+        "sha256": "867461878905560c994d7c744e6d79673437bc4b34be792494fc57722f2e5276",
+        "chunks": 1
+      },
+      "gov_budget.txt": {
+        "status": "COMPLETED",
+        "sha256": "e43446f62671300c58117da6a5ac37e39bcd3ab9a5addf8285a3b736c2a8034b",
+        "chunks": 1
+      },
+      "hw_2025.txt": {
+        "status": "COMPLETED",
+        "sha256": "ae9c93f82d00b7b66907cc692e4e966375b9aab10183a7c10f31aa8e052c063f",
+        "chunks": 1
+      },
+      "gb_37822.txt": {
+        "status": "COMPLETED",
+        "sha256": "634f5e459102f3053a3ca2820762a37b12dc706bf24e46a140a615ac9132cdf3",
+        "chunks": 1
+      },
+      "mfg_purchase.txt": {
+        "status": "COMPLETED",
+        "sha256": "645a3579460e0d79881713811aae22ddbe3d097853416ad7fad519932a13e45f",
+        "chunks": 1
+      },
+      "gov_contract.txt": {
+        "status": "COMPLETED",
+        "sha256": "5c70fa675a6e14d34ce04d66562b9bbfb10fb25f3d71ea4b0133d4737a3c998d",
+        "chunks": 1
+      },
+      "db33_2146.txt": {
+        "status": "COMPLETED",
+        "sha256": "08e1e848a7e647ced03af8732853adbe6aa9c1c8b885afb6f0f8a819dd262ea0",
+        "chunks": 1
+      },
+      "db32_4439.txt": {
+        "status": "COMPLETED",
+        "sha256": "1e324b85e7e4a497e4e473c868223658ac8ca9b134b2366ad44475aab3d2cfb2",
+        "chunks": 1
+      }
+    },
+    "searches": {
+      "accurate": {
+        "queries": 9,
+        "top1": 9,
+        "top3": 9,
+        "checks": [
+          {
+            "expected": "mee_688.txt",
+            "question": "环评批复后调整废气防治措施，怎样按重大变动清单第8条核对新增排放？",
+            "returned": [
+              "mee_688.txt",
+              "gov_contract.txt",
+              "hj_2026.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 113
+          },
+          {
+            "expected": "hj_2026.txt",
+            "question": "工业废气吸附法治理工程中，一次性和可再生吸附剂应在何时更换？",
+            "returned": [
+              "hj_2026.txt",
+              "gb_37822.txt",
+              "hw_2025.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 88
+          },
+          {
+            "expected": "hw_2025.txt",
+            "question": "废活性炭都属于危险废物吗，900-039-49 有什么排除和豁免？",
+            "returned": [
+              "hw_2025.txt",
+              "hj_2026.txt",
+              "mee_688.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 92
+          },
+          {
+            "expected": "gb_37822.txt",
+            "question": "VOCs 无组织排放治理设施的运维台账至少要保存几年？",
+            "returned": [
+              "gb_37822.txt",
+              "db32_4439.txt",
+              "mee_688.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 75
+          },
+          {
+            "expected": "db33_2146.txt",
+            "question": "浙江省工业涂装厂界的非甲烷总烃浓度限值是多少？",
+            "returned": [
+              "db33_2146.txt",
+              "db32_4439.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 68
+          },
+          {
+            "expected": "db32_4439.txt",
+            "question": "江苏省工业涂装工序的排放标准是否适用于家具制造厂？",
+            "returned": [
+              "db32_4439.txt",
+              "db33_2146.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 69
+          },
+          {
+            "expected": "mfg_purchase.txt",
+            "question": "采购到货验收只签收规格和数量，能否证明设备内在质量符合技术协议？",
+            "returned": [
+              "mfg_purchase.txt",
+              "gov_contract.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 75
+          },
+          {
+            "expected": "gov_budget.txt",
+            "question": "编制政府决算时，预算法要求把哪些预算数对应列出？",
+            "returned": [
+              "gov_budget.txt",
+              "gov_contract.txt",
+              "hj_2026.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 57
+          },
+          {
+            "expected": "gov_contract.txt",
+            "question": "政府采购合同履约验收与基本建设竣工财务决算分别需要哪些依据？",
+            "returned": [
+              "gov_contract.txt",
+              "gov_budget.txt",
+              "mfg_purchase.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 66
+          }
+        ]
+      },
+      "semantic": {
+        "queries": 9,
+        "top1": 9,
+        "top3": 9,
+        "checks": [
+          {
+            "expected": "mee_688.txt",
+            "question": "环评批复后调整废气防治措施，怎样按重大变动清单第8条核对新增排放？",
+            "returned": [
+              "mee_688.txt",
+              "db33_2146.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 336
+          },
+          {
+            "expected": "hj_2026.txt",
+            "question": "工业废气吸附法治理工程中，一次性和可再生吸附剂应在何时更换？",
+            "returned": [
+              "hj_2026.txt",
+              "hw_2025.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 237
+          },
+          {
+            "expected": "hw_2025.txt",
+            "question": "废活性炭都属于危险废物吗，900-039-49 有什么排除和豁免？",
+            "returned": [
+              "hw_2025.txt",
+              "hj_2026.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 227
+          },
+          {
+            "expected": "gb_37822.txt",
+            "question": "VOCs 无组织排放治理设施的运维台账至少要保存几年？",
+            "returned": [
+              "gb_37822.txt",
+              "hj_2026.txt",
+              "db33_2146.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 254
+          },
+          {
+            "expected": "db33_2146.txt",
+            "question": "浙江省工业涂装厂界的非甲烷总烃浓度限值是多少？",
+            "returned": [
+              "db33_2146.txt",
+              "db32_4439.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 264
+          },
+          {
+            "expected": "db32_4439.txt",
+            "question": "江苏省工业涂装工序的排放标准是否适用于家具制造厂？",
+            "returned": [
+              "db32_4439.txt",
+              "db33_2146.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 196
+          },
+          {
+            "expected": "mfg_purchase.txt",
+            "question": "采购到货验收只签收规格和数量，能否证明设备内在质量符合技术协议？",
+            "returned": [
+              "mfg_purchase.txt",
+              "gov_contract.txt",
+              "gov_budget.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 215
+          },
+          {
+            "expected": "gov_budget.txt",
+            "question": "编制政府决算时，预算法要求把哪些预算数对应列出？",
+            "returned": [
+              "gov_budget.txt",
+              "gov_contract.txt",
+              "mfg_purchase.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 230
+          },
+          {
+            "expected": "gov_contract.txt",
+            "question": "政府采购合同履约验收与基本建设竣工财务决算分别需要哪些依据？",
+            "returned": [
+              "gov_contract.txt",
+              "gov_budget.txt",
+              "mfg_purchase.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 214
+          }
+        ]
+      },
+      "hybrid": {
+        "queries": 9,
+        "top1": 9,
+        "top3": 9,
+        "checks": [
+          {
+            "expected": "mee_688.txt",
+            "question": "环评批复后调整废气防治措施，怎样按重大变动清单第8条核对新增排放？",
+            "returned": [
+              "mee_688.txt",
+              "gov_contract.txt",
+              "db33_2146.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 223
+          },
+          {
+            "expected": "hj_2026.txt",
+            "question": "工业废气吸附法治理工程中，一次性和可再生吸附剂应在何时更换？",
+            "returned": [
+              "hj_2026.txt",
+              "hw_2025.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 280
+          },
+          {
+            "expected": "hw_2025.txt",
+            "question": "废活性炭都属于危险废物吗，900-039-49 有什么排除和豁免？",
+            "returned": [
+              "hw_2025.txt",
+              "hj_2026.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 236
+          },
+          {
+            "expected": "gb_37822.txt",
+            "question": "VOCs 无组织排放治理设施的运维台账至少要保存几年？",
+            "returned": [
+              "gb_37822.txt",
+              "hj_2026.txt",
+              "db33_2146.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 298
+          },
+          {
+            "expected": "db33_2146.txt",
+            "question": "浙江省工业涂装厂界的非甲烷总烃浓度限值是多少？",
+            "returned": [
+              "db33_2146.txt",
+              "db32_4439.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 272
+          },
+          {
+            "expected": "db32_4439.txt",
+            "question": "江苏省工业涂装工序的排放标准是否适用于家具制造厂？",
+            "returned": [
+              "db32_4439.txt",
+              "db33_2146.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 281
+          },
+          {
+            "expected": "mfg_purchase.txt",
+            "question": "采购到货验收只签收规格和数量，能否证明设备内在质量符合技术协议？",
+            "returned": [
+              "mfg_purchase.txt",
+              "gov_contract.txt",
+              "gov_budget.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 291
+          },
+          {
+            "expected": "gov_budget.txt",
+            "question": "编制政府决算时，预算法要求把哪些预算数对应列出？",
+            "returned": [
+              "gov_budget.txt",
+              "gov_contract.txt",
+              "mfg_purchase.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 275
+          },
+          {
+            "expected": "gov_contract.txt",
+            "question": "政府采购合同履约验收与基本建设竣工财务决算分别需要哪些依据？",
+            "returned": [
+              "gov_contract.txt",
+              "gov_budget.txt",
+              "mfg_purchase.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 228
+          }
+        ]
+      }
+    },
+    "passed": true
+  },
+  "read_only_replay": {
+    "nexent": "2.8.5",
+    "permission": "PRIVATE",
+    "tool": "KnowledgeBaseSearchTool.forward",
+    "top_k": 3,
+    "dimension": 2560,
+    "index_sha256": "02521b76199e50ebf7fe638e425f0fe91c1b4a26088a230302411c91a0095596",
+    "submitted": 0,
+    "restored_hyphens": [],
+    "sources": {
+      "mee_688.txt": {
+        "status": "COMPLETED",
+        "sha256": "c20e8eb70e74e55384e1bec57643265e9e30c52b1d1926d5e1bf0c66797c8c89",
+        "chunks": 1
+      },
+      "hj_2026.txt": {
+        "status": "COMPLETED",
+        "sha256": "867461878905560c994d7c744e6d79673437bc4b34be792494fc57722f2e5276",
+        "chunks": 1
+      },
+      "gov_budget.txt": {
+        "status": "COMPLETED",
+        "sha256": "e43446f62671300c58117da6a5ac37e39bcd3ab9a5addf8285a3b736c2a8034b",
+        "chunks": 1
+      },
+      "hw_2025.txt": {
+        "status": "COMPLETED",
+        "sha256": "ae9c93f82d00b7b66907cc692e4e966375b9aab10183a7c10f31aa8e052c063f",
+        "chunks": 1
+      },
+      "gb_37822.txt": {
+        "status": "COMPLETED",
+        "sha256": "634f5e459102f3053a3ca2820762a37b12dc706bf24e46a140a615ac9132cdf3",
+        "chunks": 1
+      },
+      "mfg_purchase.txt": {
+        "status": "COMPLETED",
+        "sha256": "645a3579460e0d79881713811aae22ddbe3d097853416ad7fad519932a13e45f",
+        "chunks": 1
+      },
+      "gov_contract.txt": {
+        "status": "COMPLETED",
+        "sha256": "5c70fa675a6e14d34ce04d66562b9bbfb10fb25f3d71ea4b0133d4737a3c998d",
+        "chunks": 1
+      },
+      "db33_2146.txt": {
+        "status": "COMPLETED",
+        "sha256": "08e1e848a7e647ced03af8732853adbe6aa9c1c8b885afb6f0f8a819dd262ea0",
+        "chunks": 1
+      },
+      "db32_4439.txt": {
+        "status": "COMPLETED",
+        "sha256": "1e324b85e7e4a497e4e473c868223658ac8ca9b134b2366ad44475aab3d2cfb2",
+        "chunks": 1
+      }
+    },
+    "searches": {
+      "accurate": {
+        "queries": 9,
+        "top1": 9,
+        "top3": 9,
+        "checks": [
+          {
+            "expected": "mee_688.txt",
+            "question": "环评批复后调整废气防治措施，怎样按重大变动清单第8条核对新增排放？",
+            "returned": [
+              "mee_688.txt",
+              "gov_contract.txt",
+              "hj_2026.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 55
+          },
+          {
+            "expected": "hj_2026.txt",
+            "question": "工业废气吸附法治理工程中，一次性和可再生吸附剂应在何时更换？",
+            "returned": [
+              "hj_2026.txt",
+              "gb_37822.txt",
+              "hw_2025.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 48
+          },
+          {
+            "expected": "hw_2025.txt",
+            "question": "废活性炭都属于危险废物吗，900-039-49 有什么排除和豁免？",
+            "returned": [
+              "hw_2025.txt",
+              "hj_2026.txt",
+              "mee_688.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 44
+          },
+          {
+            "expected": "gb_37822.txt",
+            "question": "VOCs 无组织排放治理设施的运维台账至少要保存几年？",
+            "returned": [
+              "gb_37822.txt",
+              "db32_4439.txt",
+              "mee_688.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 65
+          },
+          {
+            "expected": "db33_2146.txt",
+            "question": "浙江省工业涂装厂界的非甲烷总烃浓度限值是多少？",
+            "returned": [
+              "db33_2146.txt",
+              "db32_4439.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 36
+          },
+          {
+            "expected": "db32_4439.txt",
+            "question": "江苏省工业涂装工序的排放标准是否适用于家具制造厂？",
+            "returned": [
+              "db32_4439.txt",
+              "db33_2146.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 30
+          },
+          {
+            "expected": "mfg_purchase.txt",
+            "question": "采购到货验收只签收规格和数量，能否证明设备内在质量符合技术协议？",
+            "returned": [
+              "mfg_purchase.txt",
+              "gov_contract.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 26
+          },
+          {
+            "expected": "gov_budget.txt",
+            "question": "编制政府决算时，预算法要求把哪些预算数对应列出？",
+            "returned": [
+              "gov_budget.txt",
+              "gov_contract.txt",
+              "hj_2026.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 25
+          },
+          {
+            "expected": "gov_contract.txt",
+            "question": "政府采购合同履约验收与基本建设竣工财务决算分别需要哪些依据？",
+            "returned": [
+              "gov_contract.txt",
+              "gov_budget.txt",
+              "mfg_purchase.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 34
+          }
+        ]
+      },
+      "semantic": {
+        "queries": 9,
+        "top1": 9,
+        "top3": 9,
+        "checks": [
+          {
+            "expected": "mee_688.txt",
+            "question": "环评批复后调整废气防治措施，怎样按重大变动清单第8条核对新增排放？",
+            "returned": [
+              "mee_688.txt",
+              "db33_2146.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 446
+          },
+          {
+            "expected": "hj_2026.txt",
+            "question": "工业废气吸附法治理工程中，一次性和可再生吸附剂应在何时更换？",
+            "returned": [
+              "hj_2026.txt",
+              "hw_2025.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 255
+          },
+          {
+            "expected": "hw_2025.txt",
+            "question": "废活性炭都属于危险废物吗，900-039-49 有什么排除和豁免？",
+            "returned": [
+              "hw_2025.txt",
+              "hj_2026.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 228
+          },
+          {
+            "expected": "gb_37822.txt",
+            "question": "VOCs 无组织排放治理设施的运维台账至少要保存几年？",
+            "returned": [
+              "gb_37822.txt",
+              "hj_2026.txt",
+              "db33_2146.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 214
+          },
+          {
+            "expected": "db33_2146.txt",
+            "question": "浙江省工业涂装厂界的非甲烷总烃浓度限值是多少？",
+            "returned": [
+              "db33_2146.txt",
+              "db32_4439.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 245
+          },
+          {
+            "expected": "db32_4439.txt",
+            "question": "江苏省工业涂装工序的排放标准是否适用于家具制造厂？",
+            "returned": [
+              "db32_4439.txt",
+              "db33_2146.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 243
+          },
+          {
+            "expected": "mfg_purchase.txt",
+            "question": "采购到货验收只签收规格和数量，能否证明设备内在质量符合技术协议？",
+            "returned": [
+              "mfg_purchase.txt",
+              "gov_contract.txt",
+              "gov_budget.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 245
+          },
+          {
+            "expected": "gov_budget.txt",
+            "question": "编制政府决算时，预算法要求把哪些预算数对应列出？",
+            "returned": [
+              "gov_budget.txt",
+              "gov_contract.txt",
+              "mfg_purchase.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 239
+          },
+          {
+            "expected": "gov_contract.txt",
+            "question": "政府采购合同履约验收与基本建设竣工财务决算分别需要哪些依据？",
+            "returned": [
+              "gov_contract.txt",
+              "gov_budget.txt",
+              "mfg_purchase.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 219
+          }
+        ]
+      },
+      "hybrid": {
+        "queries": 9,
+        "top1": 9,
+        "top3": 9,
+        "checks": [
+          {
+            "expected": "mee_688.txt",
+            "question": "环评批复后调整废气防治措施，怎样按重大变动清单第8条核对新增排放？",
+            "returned": [
+              "mee_688.txt",
+              "db33_2146.txt",
+              "gov_contract.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 276
+          },
+          {
+            "expected": "hj_2026.txt",
+            "question": "工业废气吸附法治理工程中，一次性和可再生吸附剂应在何时更换？",
+            "returned": [
+              "hj_2026.txt",
+              "hw_2025.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 271
+          },
+          {
+            "expected": "hw_2025.txt",
+            "question": "废活性炭都属于危险废物吗，900-039-49 有什么排除和豁免？",
+            "returned": [
+              "hw_2025.txt",
+              "hj_2026.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 229
+          },
+          {
+            "expected": "gb_37822.txt",
+            "question": "VOCs 无组织排放治理设施的运维台账至少要保存几年？",
+            "returned": [
+              "gb_37822.txt",
+              "hj_2026.txt",
+              "db33_2146.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 243
+          },
+          {
+            "expected": "db33_2146.txt",
+            "question": "浙江省工业涂装厂界的非甲烷总烃浓度限值是多少？",
+            "returned": [
+              "db33_2146.txt",
+              "db32_4439.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 268
+          },
+          {
+            "expected": "db32_4439.txt",
+            "question": "江苏省工业涂装工序的排放标准是否适用于家具制造厂？",
+            "returned": [
+              "db32_4439.txt",
+              "db33_2146.txt",
+              "gb_37822.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 287
+          },
+          {
+            "expected": "mfg_purchase.txt",
+            "question": "采购到货验收只签收规格和数量，能否证明设备内在质量符合技术协议？",
+            "returned": [
+              "mfg_purchase.txt",
+              "gov_contract.txt",
+              "gov_budget.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 280
+          },
+          {
+            "expected": "gov_budget.txt",
+            "question": "编制政府决算时，预算法要求把哪些预算数对应列出？",
+            "returned": [
+              "gov_budget.txt",
+              "gov_contract.txt",
+              "mfg_purchase.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 286
+          },
+          {
+            "expected": "gov_contract.txt",
+            "question": "政府采购合同履约验收与基本建设竣工财务决算分别需要哪些依据？",
+            "returned": [
+              "gov_contract.txt",
+              "gov_budget.txt",
+              "mfg_purchase.txt"
+            ],
+            "rank": 1,
+            "elapsed_ms": 315
+          }
+        ]
+      }
+    },
+    "passed": true
+  }
+}

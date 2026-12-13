@@ -44,11 +44,12 @@ class ProjectSession:
 
     def counterfactual(self, version, scenario):
         """Run an explicit hypothesis. Source-backed cases additionally use the five checks."""
-        from ecoaudit.reason.counterfactual import solve_counterfactual
+        from ecoaudit.reason.counterfactual import plan_summary, solve_counterfactual
         result = solve_counterfactual(compile_ledger(self._read(version)), scenario)
         return dict(version=version, status=result["status"], errors=result["errors"],
                     limitations=result["limitations"], repair=result["repair"],
-                    pareto=[dict(id=p["id"],objectives=p["objectives"]) for p in result["pareto"]],
+                    cost_basis=result["cost_basis"],
+                    pareto=[plan_summary(p, result["cost_basis"]) for p in result["pareto"]],
                     report_only=result["corrections"], search=result["search"])
 
     def sandbox(self, version, case, originals, mode="base"):
@@ -67,6 +68,7 @@ class ProjectSession:
 
     def plan_page(self, version, case, originals, *, mode="base", plan_id=None, offset=0, limit=5):
         """Compact proof with one selected alternative. The host supplies trusted originals."""
+        from ecoaudit.reason.counterfactual import plan_summary
         r = self.sandbox(version,case,originals,mode)
         plans = r["pareto"] + r["corrections"]
         selected = r["repair"] if plan_id is None else next((p for p in plans if p["id"]==plan_id),None)
@@ -75,7 +77,7 @@ class ProjectSession:
         return dict(version=version,status=r["status"],errors=r["errors"],assumptions=r["assumptions"],
                     checks=r["gate"]["checks"],original=r["original"]["values"],physical=r["physical"]["values"],
                     selected=selected["id"] if selected else None, values=selected["values"] if selected else None,
-                    choices=[{k:p[k] for k in ("id","kind","physical_effect","objectives")} for p in plans],
+                    cost_basis=r["cost_basis"], choices=[plan_summary(p, r["cost_basis"]) for p in plans],
                     edits=_page(selected["blast_radius"] if selected else [],offset,limit))
 
     def checks(self, version, offset=0, limit=20):

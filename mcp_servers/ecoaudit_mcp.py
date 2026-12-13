@@ -2,6 +2,7 @@
 
 启动（在宿主机上）：
     python mcp_servers/ecoaudit_mcp.py --service all --port 8900          # 全部工具挂在一个服务上（演示最省事）
+    python mcp_servers/ecoaudit_mcp.py --service v2 --port 8901           # 第二代专用工具，与基线共享原件与快照
     python mcp_servers/ecoaudit_mcp.py --service env-calc --port 8901     # 或按策划书拆成 5 个服务分别启动
 在 Nexent 中添加（Nexent 跑在 Docker 里时，127.0.0.1 要换成容器能到达宿主机的地址）：
     http://host.docker.internal:8900/sse          # Docker Desktop
@@ -540,10 +541,15 @@ if HAS_CTX:
 
 
 def build_server(service: str):
-    names = list(SERVICES) if service == "all" else [service]
     mcp = FastMCP(f"ecoaudit-{service}")
     if HAS_CTX:
         mcp.add_middleware(EmptyListContent())
+    if service == "v2":
+        # Keep the original service catalogue intact for existing Nexent imports.
+        from mcp_servers.v2_tools import V2Tools
+        V2Tools(sys.modules[__name__]).register(mcp)
+        return mcp
+    names = list(SERVICES) if service == "all" else [service]
     for n in names:
         for tool_name, fn, desc in SERVICES[n]:
             mcp.tool(name=tool_name, description=desc)(fn)
@@ -560,14 +566,14 @@ def build_server(service: str):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--service", default="all", choices=["all", *SERVICES])
+    ap.add_argument("--service", default="all", choices=["all", "v2", *SERVICES])
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8900)
     ap.add_argument("--transport", default="sse", choices=["sse", "stdio", "streamable-http"])
     a = ap.parse_args()
-    if "ECOAUDIT_APPROVAL_URL" not in os.environ:
+    if a.service != "v2" and "ECOAUDIT_APPROVAL_URL" not in os.environ:
         APPROVAL_URL = f"http://127.0.0.1:{a.port}/approve"
-    if "ECOAUDIT_STUDIO_URL" not in os.environ:
+    if a.service != "v2" and "ECOAUDIT_STUDIO_URL" not in os.environ:
         STUDIO_URL = f"http://127.0.0.1:{a.port}"
     os.environ.setdefault("ECOAUDIT_SSE_URL", f"http://127.0.0.1:{a.port}/sse")
     srv = build_server(a.service)
