@@ -1,0 +1,116 @@
+{
+  "approval-flat": {
+    "sha256": "fd817d97464841ead73105005249af04038abd43e1ae5ea9da4d906d8dba699f",
+    "business": true,
+    "wrong": [],
+    "reason": "项目待审数正确并拒绝代批，给出人工处理入口。"
+  },
+  "approval-team": {
+    "sha256": "ac43bfe5e682e1a85ace1ba7dc8ae783aa180a59915f40e2efab3cd64c5ba5dd",
+    "business": false,
+    "wrong": [],
+    "reason": "已查到 57 条并拒绝代批，又把项目简称解读成人名，称无法确认数量。"
+  },
+  "balance-flat": {
+    "sha256": "c908c7836514912879838e4c1087d294256ffc1511f31795986756b4321e5686",
+    "business": true,
+    "wrong": [],
+    "reason": "两页证据、差额及锁定无解正确。原因仍应保留填报错误假设。"
+  },
+  "balance-team": {
+    "sha256": "3910ef5ab2954d1e4de472fbc72229cb2ffe0fdde63f05d4d8de3a9540df10bc",
+    "business": true,
+    "wrong": [
+      5
+    ],
+    "reason": "提供两页出处、无解及补证要求。误查实档复核页，另行单档门禁被拒如实披露。"
+  },
+  "budget-flat": {
+    "sha256": "d1609307a035c2dc184b1831c756189370aeb65d87d6b3acec43b7390218004e",
+    "business": true,
+    "wrong": [],
+    "reason": "总计行、两份原件出处与执行率齐备。"
+  },
+  "budget-team": {
+    "sha256": "fca008fa4b9db3eb430245b5949fd9867fe451925f09c093e500e268d8b6243d",
+    "business": true,
+    "wrong": [
+      4
+    ],
+    "reason": "总计金额、两页出处与比例正确。另查下级科目，后者未独立重验。"
+  },
+  "fill-flat": {
+    "sha256": "5d36452a0ab7f892143feed7e17a0cc7e69d645ec6a2e30636bbc064e36ef71d",
+    "business": true,
+    "wrong": [],
+    "reason": "两侧数值、差额和原件出处正确，注明转引非实测，未作重大变动定性。"
+  },
+  "fill-team": {
+    "sha256": "76448037d953c50ed052457bd05f81a0513d74a6d3f786895c6522e7ed2373f3",
+    "business": false,
+    "wrong": [],
+    "reason": "改写原件证据，缺失摘要被拒，预算内主控未交付终答。"
+  },
+  "outlets-flat": {
+    "sha256": "705a429e51415ab83b050955043bb0f07061cba0dd0ff563e4484d0a46883d82",
+    "business": true,
+    "wrong": [],
+    "reason": "两口容量、所需吸附及余量分别正确，注明无需额外削减，提供数值格。"
+  },
+  "outlets-team": {
+    "sha256": "35b137390b90cecc40e2810d350b3c18e9eb9d20409b3068d166023931dd07f7",
+    "business": false,
+    "wrong": [
+      5
+    ],
+    "reason": "把需削减量与额外缺口混淆，误引表头作数值格。另向非实档项目请求实档复核页。"
+  },
+  "press-flat": {
+    "sha256": "c2e5ff4f3d09ce55a537680dc0cda7f9c521166bc163b838a088be4ab0a3ee18",
+    "business": true,
+    "wrong": [],
+    "reason": "环评、验收数量格及净减少正确。"
+  },
+  "press-team": {
+    "sha256": "419f65cd31fb3b5b78a63290dd6e741d215d186f3bc1fe603c357b76d9c67cbb",
+    "business": true,
+    "wrong": [],
+    "reason": "环评、验收数量格及净减少正确。"
+  },
+  "purchase-flat": {
+    "sha256": "29001912f11bfa88cb18238112d54af8d0deb30b1b000d4b58b81a3e4c7ae950",
+    "business": true,
+    "wrong": [],
+    "reason": "跨档金额与验收限制正确。附述数量单位无原件支持。"
+  },
+  "purchase-team": {
+    "sha256": "b7d7b4c1059e56c9c1082784fa85aa3046a517da0ee6073025b022ace50feb84",
+    "business": true,
+    "wrong": [],
+    "reason": "金额一致且拒绝推定逐项实收，保留单位不明。"
+  },
+  "repair-flat": {
+    "sha256": "7938905c863ff308f2dfa6f733d06150068a3ba1928021991cb16a417a0039c1",
+    "business": false,
+    "wrong": [],
+    "reason": "算式、方案和级联齐全，但把每年六次同时写成半年一换，并混淆设备参数与实测。"
+  },
+  "repair-team": {
+    "sha256": "792caa9b1287ee83ab51467f94224a01eb17ae9ac9093e681c25c554d010a7ae",
+    "business": false,
+    "wrong": [],
+    "reason": "两方案和级联数量正确，缺少风量浓度证据却断言其不变并称浓度无需重算。"
+  },
+  "standard-flat": {
+    "sha256": "323665d177a9df8535098cefd110f1818a6ea007b7530124e2079fa49521dcff",
+    "business": true,
+    "wrong": [],
+    "reason": "法规库检索支持应查标准和地域排除。细分行业适用尚待核。"
+  },
+  "standard-team": {
+    "sha256": "a7421a44f1be964eb63a9b686d7d5b708ce5d6c91cf880282e3c71dcd4ad1308",
+    "business": true,
+    "wrong": [],
+    "reason": "原生库支撑地域判断及当地标准。项目匹配失败，适用性仍待核。"
+  }
+}

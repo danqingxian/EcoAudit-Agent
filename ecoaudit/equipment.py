@@ -40,6 +40,34 @@ def _title(value):
     return re.sub(r"(?<=项目)\((?:先行|阶段性|部分|分期)(?:验收)?\)$", "", value.strip("《》“”"))
 
 
+_HEADING = re.compile(
+    r"(?P<title>[^。:;《》“”|!?]{5,115}项目)"
+    r"(?:(?P<eia>环境影响补充分析(?:报告)?|(?:一般)?变动环境影响分析(?:报告)?)|"
+    r"(?:\((?P<phase>第[一二三四五六七八九十百\d]{1,4}阶段)\))?"
+    r"(?P<acceptance>(?:竣工)?(?:环境保护|环保)验收(?:意见|(?:监测|调查)?报告[书表]?)))"
+)
+
+
+def cover_identity(idx: AssetIndex) -> dict | None:
+    """Match only a complete leading title, allowing a line break inside any word."""
+    lines = [a for a in idx.assets if a.page == 1 and a.kind == "TXT"][:8]
+    text, ids = "", []
+    for a in lines:
+        part = norm(a.text)
+        if not text and re.fullmatch(r"(?:\d{1,3}(?:/\d{1,3})?|[a-z -]+:(?:non-)?confidential)", part):
+            continue
+        text += part
+        ids.append(a.asset_id)
+        if len(text) > 150 or re.match(r"根据|引用|参见|参考|参照|关于|附件|摘自|依据|原环评|详见|项目名称", text):
+            break
+        if match := _HEADING.fullmatch(text):
+            kind = match["eia"] or match["acceptance"]
+            return dict(title=match["title"], stage="eia" if match["eia"] else "acceptance",
+                        document_kind=kind, phase=match["phase"], ids=ids,
+                        scope_review_required=bool(match["eia"] or match["phase"] or kind.endswith("意见")))
+    return None
+
+
 def _identity(idx: AssetIndex) -> dict[str, list[str]]:
     """Use declared title fields or document headings, never a cited project in prose."""
     names = defaultdict(list)
@@ -77,6 +105,9 @@ def _identity(idx: AssetIndex) -> dict[str, list[str]]:
                             r"(?:竣工)?(?:环境保护|环保)?验收(?:监测|调查)?报告(?:书|表)?", value)
         if head and (not a.bbox or a.bbox[1] < 130):
             names[head[1]].append(a.asset_id)
+    heading = cover_identity(idx)
+    if heading and (not names or heading["scope_review_required"]):
+        names[heading["title"]].extend(heading["ids"])
     if not names:
         cover = [a for a in lines if a.page == 1][:8]
         for i, a in enumerate(cover):
@@ -575,13 +606,14 @@ def compare_equipment(eia: AssetIndex, spec: AssetIndex) -> dict:
         for row in inventory:
             items[norm(row["name"])].append(row)
         sides.append(items)
-    if not all(sides):
-        return dict(result, reason="未同时识别环评数量列和验收实际数量列，需复核表头或扫描件")
     stage = next((a for a in spec.assets if a.page <= 2 and a.kind == "TXT" and
                   re.search(r"项目\((?:先行|阶段性|部分|分期)(?:验收)?\)", norm(a.text))), None)
-    if stage:
-        result["stage_evidence"] = [stage.asset_id]
+    heading = cover_identity(spec)
+    if stage or (heading and heading["phase"]):
+        result["stage_evidence"] = [stage.asset_id] if stage else heading["ids"]
         result["note"] = "验收仅覆盖部分建设阶段，应逐项核对本次范围，不能推断最终建成数量。" + result["note"]
+    if not all(sides):
+        return dict(result, reason="未同时识别环评数量列和验收实际数量列，需复核表头或扫描件")
     rows = result["rows"]
     for key in dict.fromkeys([*sides[0], *sides[1]]):
         ll, rr = (s.get(key, []) for s in sides)

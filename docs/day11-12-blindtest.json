@@ -1,0 +1,1050 @@
+{
+ "revision": "81da67d6797a967f1c6e5ccae616a4598c83a94c",
+ "manifest_sha256": "6997f65c4277c68b0b97616422fa773d5a491b542aed3fed1362eb8ba4769182",
+ "archive_sha256": "ac9f7cdc216cf7842a479f273f409b7077dfd7a6fccf935b9d9359cc1ac07632",
+ "plan_sha256": "1b0017d1fe90a67e334cd89de5653671e65af32effb6aa4c8a99d547eeb8a4f2",
+ "harness_sha256": "07cd92270ecc04a5803faacbdffff2e91f25ea6b49e1261674c046a5ee296c90",
+ "first_sha256": "a261e90afa890188d14ce000f700aad5910b0479c95187bfbdb0bf81bf8ba3ef",
+ "ablation_sha256": "58f4d12c3d61460517df05d6ee1f18b550d093a0bfd6575caedd918f99200026",
+ "reference_sha_count": 34,
+ "overlapping_files": 0,
+ "first": {
+  "H1A": {
+   "sha256": "6947b3d8531ae7c7f7cbe6c39bf86f1fdbdebf4b8bc89aa0a7c0d8c32ec80e37",
+   "pages": 374,
+   "inferred_as_declared": true,
+   "readable": true,
+   "ocr_pages": 0,
+   "ocr_assets": 0,
+   "assets": 36387,
+   "alerts": 3,
+   "index_sha256": "1827c646f24ed0a0c271475dbfd556d8c43b221aee2f1f9d1577ac35d6f9f383"
+  },
+  "H1B": {
+   "sha256": "28af8b6e88cddb5bc2c9c7cc4151961fd0714952180207c28f017cea2ffd1dac",
+   "pages": 115,
+   "inferred_as_declared": true,
+   "readable": true,
+   "ocr_pages": 0,
+   "ocr_assets": 0,
+   "assets": 10295,
+   "alerts": 0,
+   "index_sha256": "f3856967b58e08e3dfad2030d77e90dcb4286928f334cf301840ef4fbdb85340"
+  },
+  "H2A": {
+   "sha256": "bcfa565d2b81332e57e27840fc8f8183bf35774fc7810fcb7cd41839505fe023",
+   "pages": 21,
+   "inferred_as_declared": false,
+   "readable": true,
+   "ocr_pages": 0,
+   "ocr_assets": 0,
+   "assets": 1749,
+   "alerts": 0,
+   "index_sha256": "834a7942f8020360b1e4f78ee9c09c0d83044cbd8fcc8726ce91c3e87d41005a"
+  },
+  "H2B": {
+   "sha256": "d522d8879b41ed7f21cde61352fbd014a87d39c3462fe0ecf417f3f222f113e6",
+   "pages": 48,
+   "inferred_as_declared": true,
+   "readable": false,
+   "ocr_pages": 12,
+   "ocr_assets": 478,
+   "assets": 478,
+   "alerts": 0,
+   "index_sha256": "807936ebe379407a81e3c48b324e1a547e0da76fbdf5c2906967ef86f1456ce5"
+  },
+  "H3A": {
+   "sha256": "775b0be23a081538c5627ed5ac5fe5b2b3095a60cd41d0aec568a6c3257a0e81",
+   "pages": 10,
+   "inferred_as_declared": false,
+   "readable": true,
+   "ocr_pages": 10,
+   "ocr_assets": 254,
+   "assets": 254,
+   "alerts": 0,
+   "index_sha256": "fd006055b9cafc7515c0daec176ed538e7c0e24f6d26decbeb9b5756e44433a6"
+  },
+  "H3B": {
+   "sha256": "d743b5fee3638db7e13055043a3907755d12e34cb023f4769c2ed70397666aab",
+   "pages": 5,
+   "inferred_as_declared": true,
+   "readable": true,
+   "ocr_pages": 0,
+   "ocr_assets": 0,
+   "assets": 292,
+   "alerts": 0,
+   "index_sha256": "e7efbc6648ad0c9cfd9813a3f18cf5f0492c7c07a3c09536f6bf587ba061bc80"
+  },
+  "H4A": {
+   "sha256": "f1bc4884c862c22780bc8ac169c856d74a10492e17831572262ec9c696fe6e72",
+   "pages": 51,
+   "inferred_as_declared": true,
+   "readable": true,
+   "ocr_pages": 0,
+   "ocr_assets": 0,
+   "assets": 4371,
+   "alerts": 0,
+   "index_sha256": "5fb77993954dbe9826168cda6ed5051ebd665701a48f79ee88646785be6887d6"
+  },
+  "H4B": {
+   "sha256": "cc43cbd8aff8bb810789f46777060cb777adc8fc7f41ce9c48ae1b71f92c5597",
+   "pages": 5,
+   "inferred_as_declared": true,
+   "readable": true,
+   "ocr_pages": 1,
+   "ocr_assets": 49,
+   "assets": 168,
+   "alerts": 0,
+   "index_sha256": "148a8db8afc4f15bc394bd9340f4186400c382bc89d6038e2156e3e0c949d701"
+  },
+  "H5A": {
+   "sha256": "98cfce819ecca428f232c3b982f1fd920e8a9f97a51b35f81112e8373085f5d1",
+   "pages": 137,
+   "inferred_as_declared": true,
+   "readable": true,
+   "ocr_pages": 12,
+   "ocr_assets": 691,
+   "assets": 7115,
+   "alerts": 0,
+   "index_sha256": "33f733418a01968d6c0bbc4dee922c0916e2814c82a6f718ef6b5da31cebe435"
+  },
+  "H6A": {
+   "sha256": "92456fa4879fbbe2b2ff9173c52b92ee6ff13e9a7dbdc56e96aa24ad24ce0bf1",
+   "pages": 126,
+   "inferred_as_declared": true,
+   "readable": true,
+   "ocr_pages": 1,
+   "ocr_assets": 22,
+   "assets": 10110,
+   "alerts": 2,
+   "index_sha256": "2e3b53df200b1d46ebb79478a5a9226de57200aa1a7d708e026f6b1d73520e65"
+  },
+  "H7A": {
+   "sha256": "3cd72ff7e34097b45a2a7202a81ece4b218e295b103acfbbaeff088c4c512fa5",
+   "pages": 68,
+   "inferred_as_declared": true,
+   "readable": true,
+   "ocr_pages": 12,
+   "ocr_assets": 465,
+   "assets": 4312,
+   "alerts": 0,
+   "index_sha256": "7d72953911aacc08d5f469e5b9b301da47d34f7cccf733085d15f1125772f490"
+  }
+ },
+ "posthoc": {
+  "native": {
+   "H1A-308": {
+    "matched": 0,
+    "expected": 6
+   },
+   "H6A-65": {
+    "matched": 2,
+    "expected": 2
+   },
+   "H6A-69": {
+    "matched": 1,
+    "expected": 1
+   },
+   "H7A-55": {
+    "matched": 2,
+    "expected": 2
+   }
+  },
+  "layout": {
+   "H1A-308": {
+    "matched": 0,
+    "expected": 6
+   },
+   "H6A-65": {
+    "matched": 2,
+    "expected": 2
+   },
+   "H6A-69": {
+    "matched": 1,
+    "expected": 1
+   },
+   "H7A-55": {
+    "matched": 2,
+    "expected": 2
+   }
+  }
+ },
+ "router": {
+  "random": {
+   "calls": 24,
+   "assets": 192,
+   "chars": 36616,
+   "rules": 42,
+   "added": 3,
+   "submitted": 4,
+   "rejected": 1,
+   "duplicates": 0,
+   "anchors": 2,
+   "peak_anchor": 2,
+   "sha256": [
+    "86cc3f01086327ead76362bb1be999c5bd1d29fedc209c0961a483b00535ecfc",
+    "3399ba6c910c24c19127f717ab89ab56a503231403a76d158f2774debd32b69e"
+   ]
+  },
+  "residual": {
+   "calls": 24,
+   "assets": 192,
+   "chars": 36341,
+   "rules": 42,
+   "added": 27,
+   "submitted": 117,
+   "rejected": 80,
+   "duplicates": 10,
+   "anchors": 11,
+   "peak_anchor": 9,
+   "sha256": [
+    "def8fce30277ae9c86cb886eda55ca9908a35d42d782cbed2ccadb602fb40e45",
+    "c64a935087d10517ac16f3aa6a628231f4ee7bc47e2694c113d11da23df85823"
+   ]
+  }
+ },
+ "equipment_gate_sha256": "2d752ebecde4e9cdc49637db694ebf70a5410fe1cf606fe8ffe28343f118270c",
+ "equipment_gate": {
+  "F": {
+   "input_rows": 10,
+   "missing_cell": 0,
+   "attempted": 4,
+   "passed": 0,
+   "incorrect_rejected": 0,
+   "passing_checks": {
+    "version": 4,
+    "quote": 4,
+    "scope": 0,
+    "calculation": 0,
+    "standard": 0
+   }
+  },
+  "G": {
+   "input_rows": 105,
+   "missing_cell": 0,
+   "attempted": 101,
+   "passed": 0,
+   "incorrect_rejected": 0,
+   "passing_checks": {
+    "version": 101,
+    "quote": 0,
+    "scope": 0,
+    "calculation": 0,
+    "standard": 0
+   }
+  },
+  "H": {
+   "input_rows": 4,
+   "missing_cell": 0,
+   "attempted": 4,
+   "passed": 0,
+   "incorrect_rejected": 0,
+   "passing_checks": {
+    "version": 4,
+    "quote": 0,
+    "scope": 0,
+    "calculation": 0,
+    "standard": 0
+   }
+  },
+  "I": {
+   "input_rows": 35,
+   "missing_cell": 0,
+   "attempted": 33,
+   "passed": 0,
+   "incorrect_rejected": 0,
+   "passing_checks": {
+    "version": 33,
+    "quote": 33,
+    "scope": 33,
+    "calculation": 33,
+    "standard": 0
+   }
+  },
+  "J": {
+   "input_rows": 6,
+   "missing_cell": 1,
+   "attempted": 4,
+   "passed": 0,
+   "incorrect_rejected": 0,
+   "passing_checks": {
+    "version": 4,
+    "quote": 4,
+    "scope": 0,
+    "calculation": 0,
+    "standard": 0
+   }
+  },
+  "K": {
+   "input_rows": 10,
+   "missing_cell": 0,
+   "attempted": 9,
+   "passed": 0,
+   "incorrect_rejected": 0,
+   "passing_checks": {
+    "version": 9,
+    "quote": 0,
+    "scope": 0,
+    "calculation": 0,
+    "standard": 0
+   }
+  }
+ },
+ "name_screen": {
+  "documents": 27,
+  "characters": 1459956,
+  "groups": {
+   "owners": 7,
+   "authors": 5
+  },
+  "matched_groups": {
+   "owners": 0,
+   "authors": 0
+  }
+ },
+ "holdout": {
+  "H1A": {
+   "native": {
+    "page_coverage": 374,
+    "inventory": 0,
+    "carbon": 1
+   },
+   "layout": {
+    "page_coverage": 374,
+    "inventory": 118,
+    "carbon": 5
+   },
+   "semantic": {
+    "candidates": 11,
+    "routed": 48,
+    "pairs": 0,
+    "auto": 0,
+    "synonym_links": 0,
+    "pending": 11,
+    "inserted": 0
+   },
+   "full": {
+    "graph": true,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 5,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "H1B": {
+   "native": {
+    "page_coverage": 115,
+    "inventory": 0,
+    "carbon": 0
+   },
+   "layout": {
+    "page_coverage": 115,
+    "inventory": 86,
+    "carbon": 0
+   },
+   "semantic": {
+    "candidates": 8,
+    "routed": 48,
+    "pairs": 0,
+    "auto": 0,
+    "synonym_links": 0,
+    "pending": 8,
+    "inserted": 0
+   },
+   "full": {
+    "graph": true,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 0,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "H2A": {
+   "native": {
+    "page_coverage": 21,
+    "inventory": 0,
+    "carbon": 0
+   },
+   "layout": {
+    "page_coverage": 21,
+    "inventory": 0,
+    "carbon": 0
+   },
+   "semantic": null,
+   "full": {
+    "graph": false,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 0,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "H2B": {
+   "native": {
+    "page_coverage": 0,
+    "inventory": 0,
+    "carbon": 0
+   },
+   "layout": {
+    "page_coverage": 12,
+    "inventory": 0,
+    "carbon": 0
+   },
+   "semantic": {
+    "candidates": 0,
+    "routed": 12,
+    "pairs": 0,
+    "auto": 0,
+    "synonym_links": 0,
+    "pending": 0,
+    "inserted": 0
+   },
+   "full": {
+    "graph": true,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 0,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "H3A": {
+   "native": {
+    "page_coverage": 0,
+    "inventory": 0,
+    "carbon": 0
+   },
+   "layout": {
+    "page_coverage": 9,
+    "inventory": 0,
+    "carbon": 0
+   },
+   "semantic": {
+    "candidates": 0,
+    "routed": 7,
+    "pairs": 0,
+    "auto": 0,
+    "synonym_links": 0,
+    "pending": 0,
+    "inserted": 0
+   },
+   "full": {
+    "graph": true,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 0,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "H3B": {
+   "native": {
+    "page_coverage": 5,
+    "inventory": 0,
+    "carbon": 0
+   },
+   "layout": {
+    "page_coverage": 5,
+    "inventory": 0,
+    "carbon": 0
+   },
+   "semantic": {
+    "candidates": 0,
+    "routed": 13,
+    "pairs": 0,
+    "auto": 0,
+    "synonym_links": 0,
+    "pending": 0,
+    "inserted": 0
+   },
+   "full": {
+    "graph": true,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 0,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "H4A": {
+   "native": {
+    "page_coverage": 51,
+    "inventory": 0,
+    "carbon": 0
+   },
+   "layout": {
+    "page_coverage": 51,
+    "inventory": 16,
+    "carbon": 0
+   },
+   "semantic": {
+    "candidates": 0,
+    "routed": 48,
+    "pairs": 0,
+    "auto": 0,
+    "synonym_links": 0,
+    "pending": 0,
+    "inserted": 0
+   },
+   "full": {
+    "graph": true,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 0,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "H4B": {
+   "native": {
+    "page_coverage": 4,
+    "inventory": 0,
+    "carbon": 0
+   },
+   "layout": {
+    "page_coverage": 5,
+    "inventory": 0,
+    "carbon": 0
+   },
+   "semantic": {
+    "candidates": 0,
+    "routed": 17,
+    "pairs": 0,
+    "auto": 0,
+    "synonym_links": 0,
+    "pending": 0,
+    "inserted": 0
+   },
+   "full": {
+    "graph": true,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 0,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "H5A": {
+   "native": {
+    "page_coverage": 71,
+    "inventory": 0,
+    "carbon": 2
+   },
+   "layout": {
+    "page_coverage": 80,
+    "inventory": 0,
+    "carbon": 2
+   },
+   "semantic": {
+    "candidates": 0,
+    "routed": 48,
+    "pairs": 0,
+    "auto": 0,
+    "synonym_links": 0,
+    "pending": 0,
+    "inserted": 0
+   },
+   "full": {
+    "graph": true,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 4,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "H6A": {
+   "native": {
+    "page_coverage": 126,
+    "inventory": 0,
+    "carbon": 11
+   },
+   "layout": {
+    "page_coverage": 126,
+    "inventory": 0,
+    "carbon": 16
+   },
+   "semantic": {
+    "candidates": 1,
+    "routed": 48,
+    "pairs": 0,
+    "auto": 0,
+    "synonym_links": 0,
+    "pending": 1,
+    "inserted": 0
+   },
+   "full": {
+    "graph": true,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 18,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "H7A": {
+   "native": {
+    "page_coverage": 57,
+    "inventory": 0,
+    "carbon": 3
+   },
+   "layout": {
+    "page_coverage": 67,
+    "inventory": 0,
+    "carbon": 6
+   },
+   "semantic": {
+    "candidates": 1,
+    "routed": 48,
+    "pairs": 0,
+    "auto": 0,
+    "synonym_links": 0,
+    "pending": 1,
+    "inserted": 0
+   },
+   "full": {
+    "graph": true,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 8,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  }
+ },
+ "blind_pairs": {
+  "H1": {
+   "native": {
+    "equipment": 0,
+    "carbon": 0
+   },
+   "layout": {
+    "equipment": 0,
+    "carbon": 0
+   },
+   "semantic": null,
+   "full": {
+    "graph": false,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 0,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "H2": {
+   "native": {
+    "equipment": 0,
+    "carbon": 0
+   },
+   "layout": {
+    "equipment": 0,
+    "carbon": 0
+   },
+   "semantic": null,
+   "full": {
+    "graph": false,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 0,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "H3": {
+   "native": {
+    "equipment": 0,
+    "carbon": 0
+   },
+   "layout": {
+    "equipment": 0,
+    "carbon": 0
+   },
+   "semantic": null,
+   "full": {
+    "graph": false,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 0,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  }
+ },
+ "regression_pairs": {
+  "F": {
+   "native": {
+    "equipment": 0,
+    "carbon": 3,
+    "strict": 0,
+    "comparable": 7,
+    "alerts": 0,
+    "expected": 5,
+    "matched": 2,
+    "detected": 0,
+    "differences": 3
+   },
+   "layout": {
+    "equipment": 10,
+    "carbon": 7,
+    "strict": 4,
+    "comparable": 7,
+    "alerts": 0,
+    "expected": 5,
+    "matched": 5,
+    "detected": 1,
+    "differences": 3
+   },
+   "semantic": {
+    "candidates": 4,
+    "routed": 96,
+    "pairs": 0,
+    "auto": 0,
+    "synonym_links": 0,
+    "pending": 3,
+    "inserted": 1
+   },
+   "full": {
+    "graph": true,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 8,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "G": {
+   "native": {
+    "equipment": 0,
+    "carbon": 0,
+    "strict": 0,
+    "comparable": 101,
+    "alerts": 0,
+    "expected": 6,
+    "matched": 0,
+    "detected": 0,
+    "differences": 0
+   },
+   "layout": {
+    "equipment": 105,
+    "carbon": 8,
+    "strict": 101,
+    "comparable": 101,
+    "alerts": 0,
+    "expected": 6,
+    "matched": 6,
+    "detected": 0,
+    "differences": 0
+   },
+   "semantic": {
+    "candidates": 14,
+    "routed": 96,
+    "pairs": 6,
+    "auto": 0,
+    "synonym_links": 0,
+    "pending": 11,
+    "inserted": 3
+   },
+   "full": {
+    "graph": true,
+    "pairs": 6,
+    "auto": 0,
+    "scored": 4,
+    "claims": 12,
+    "balances": 2,
+    "comparisons": 2,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "H": {
+   "native": {
+    "equipment": 0,
+    "carbon": 7,
+    "strict": 0,
+    "comparable": 4,
+    "alerts": 0,
+    "expected": 6,
+    "matched": 5,
+    "detected": 0,
+    "differences": 0
+   },
+   "layout": {
+    "equipment": 4,
+    "carbon": 9,
+    "strict": 4,
+    "comparable": 4,
+    "alerts": 0,
+    "expected": 6,
+    "matched": 6,
+    "detected": 0,
+    "differences": 0
+   },
+   "semantic": {
+    "candidates": 1,
+    "routed": 96,
+    "pairs": 3,
+    "auto": 0,
+    "synonym_links": 0,
+    "pending": 1,
+    "inserted": 0
+   },
+   "full": {
+    "graph": true,
+    "pairs": 3,
+    "auto": 0,
+    "scored": 0,
+    "claims": 9,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "I": {
+   "native": {
+    "equipment": 0,
+    "carbon": 1,
+    "strict": 0,
+    "comparable": 33,
+    "alerts": 0,
+    "expected": 6,
+    "matched": 0,
+    "detected": 0,
+    "differences": 2
+   },
+   "layout": {
+    "equipment": 35,
+    "carbon": 9,
+    "strict": 33,
+    "comparable": 33,
+    "alerts": 0,
+    "expected": 6,
+    "matched": 6,
+    "detected": 2,
+    "differences": 2
+   },
+   "semantic": {
+    "candidates": 1,
+    "routed": 96,
+    "pairs": 0,
+    "auto": 0,
+    "synonym_links": 0,
+    "pending": 1,
+    "inserted": 0
+   },
+   "full": {
+    "graph": true,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 9,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "J": {
+   "native": {
+    "equipment": 0,
+    "carbon": 4,
+    "strict": 0,
+    "comparable": 5,
+    "alerts": 0,
+    "expected": 8,
+    "matched": 3,
+    "detected": 0,
+    "differences": 2
+   },
+   "layout": {
+    "equipment": 6,
+    "carbon": 13,
+    "strict": 5,
+    "comparable": 5,
+    "alerts": 0,
+    "expected": 8,
+    "matched": 8,
+    "detected": 2,
+    "differences": 2
+   },
+   "semantic": {
+    "candidates": 2,
+    "routed": 96,
+    "pairs": 0,
+    "auto": 0,
+    "synonym_links": 0,
+    "pending": 2,
+    "inserted": 0
+   },
+   "full": {
+    "graph": true,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 14,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "K": {
+   "native": {
+    "equipment": 0,
+    "carbon": 0,
+    "strict": 0,
+    "comparable": 9,
+    "alerts": 0,
+    "expected": 0,
+    "matched": 0,
+    "detected": 0,
+    "differences": 7
+   },
+   "layout": {
+    "equipment": 10,
+    "carbon": 0,
+    "strict": 9,
+    "comparable": 9,
+    "alerts": 0,
+    "expected": 0,
+    "matched": 0,
+    "detected": 7,
+    "differences": 7
+   },
+   "semantic": null,
+   "full": {
+    "graph": false,
+    "pairs": 0,
+    "auto": 0,
+    "scored": 0,
+    "claims": 0,
+    "balances": 0,
+    "comparisons": 0,
+    "ranked": 0,
+    "reranked": 0,
+    "eligible": false,
+    "verified": false
+   }
+  },
+  "A": {
+   "native": {
+    "equipment": 11,
+    "carbon": 14
+   },
+   "layout": {
+    "equipment": 18,
+    "carbon": 16
+   },
+   "semantic": {
+    "candidates": 28,
+    "routed": 96,
+    "pairs": 2,
+    "auto": 0,
+    "synonym_links": 0,
+    "pending": 24,
+    "inserted": 4
+   },
+   "full": {
+    "graph": true,
+    "pairs": 2,
+    "auto": 0,
+    "scored": 1,
+    "claims": 22,
+    "balances": 2,
+    "comparisons": 1,
+    "ranked": 1,
+    "reranked": 1,
+    "eligible": true,
+    "verified": true,
+    "bad_result_rejected": true
+   }
+  }
+ }
+}

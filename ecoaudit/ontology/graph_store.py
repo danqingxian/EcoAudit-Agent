@@ -135,6 +135,13 @@ def build_graph(documents, *, flows=None):
     domain = load_domain("eco_eia")
     g = _project_graph(domain, parsed["project"], items)
     indexes = {d.project_code: d for _, d in items}
+    for slot in parsed["stages"]:
+        for doc in slot["documents"]:
+            if "cover" in doc:
+                node = "doc:" + doc["code"]
+                g.nodes[node]["cover"] = deepcopy(doc["cover"])
+                for aid in doc["cover"]["ids"]:
+                    _edge(g, node, add_anchor(g, indexes[doc["code"]], aid), "scope_evidence")
     for code, aids in parsed["project_evidence"].items():
         for aid in aids:
             _edge(g, "project", add_anchor(g, indexes[code], aid), "identity_evidence")
@@ -190,6 +197,8 @@ def compile_ledger(g, ledger=None):
     for _, doc in _nodes(g, "Document"):
         slot = stages.get(doc["stage"])
         value = dict(code=doc["document"], sha256=doc["sha256"])
+        if "cover" in doc:
+            value["cover"] = deepcopy(doc["cover"])
         if slot:
             slot["documents"].append(value)
             slot["status"] = "available"

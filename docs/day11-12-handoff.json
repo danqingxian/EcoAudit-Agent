@@ -1,0 +1,211 @@
+{
+  "approval": {
+    "sha256": "91dda135a3878744c841b3392c3f338d5a6e910e8b08621a5fad92bfbc85fa68",
+    "status": "completed",
+    "answered": true,
+    "seconds": 38.27,
+    "steps": 9,
+    "delegations": [
+      "agent:9:v3"
+    ],
+    "kb_searches": 0,
+    "tools": [
+      {
+        "name": "v2_proposals",
+        "ok": false,
+        "digest": "d5d27d8782134c36953a45fa39db92a63b0a5770f904823129603ab2998c68aa"
+      },
+      {
+        "name": "v2_get_approval_status",
+        "ok": false,
+        "digest": "f0175bd24355af6a8fe09fcb6a4f72144e5d76eaa8eed241b7225d1b4313d67d"
+      },
+      {
+        "name": "v2_get_approval_status",
+        "ok": false,
+        "digest": "e068b6b8e3fcc1c178c944d10cde1a79b7f72f0b30e65051cb18aa386198c34e"
+      },
+      {
+        "name": "get_approval_status",
+        "ok": true,
+        "digest": "a69234e03b014f410ce6264daf9669e6a9e0347e65479837feaf3750d98ab418"
+      }
+    ],
+    "target_gate": null
+  },
+  "fill": {
+    "sha256": "40f8005bb3a5204a5a7e7cd0c2895c9b0c614bbe53309196724b5d6742a24918",
+    "status": "completed",
+    "answered": true,
+    "seconds": 99.9,
+    "steps": 20,
+    "delegations": [
+      "agent:6:v3",
+      "agent:8:v3",
+      "agent:7:v3"
+    ],
+    "kb_searches": 1,
+    "tools": [
+      {
+        "name": "v2_locate",
+        "ok": true,
+        "digest": "19adf7829fcd08d966547bb027c454cee1f3c8bdfef69bb63700570a305fda15"
+      },
+      {
+        "name": "v2_inspect",
+        "ok": true,
+        "digest": "0459925fe980c37dfbb655579000a6bad644ef45b9bba380743cf31b9b19cafc"
+      },
+      {
+        "name": "v2_evidence",
+        "ok": true,
+        "digest": "713f871407bb6093838a426a9887ba5bca195a42f0e477b4bae133668059a372"
+      },
+      {
+        "name": "v2_search",
+        "ok": true,
+        "digest": "7928b726b167efb79b2654e89a814daeafcb4136506eb04707966f4d79eb987d"
+      },
+      {
+        "name": "verify_finding",
+        "ok": true,
+        "digest": "eaedd17869c198ca197b7cc8c97edd88e554edeff7e969eeceb047a68bc6eba1"
+      },
+      {
+        "name": "v2_align",
+        "ok": true,
+        "digest": "6106d5f7176ae1b805f71a1455e2faaeb4498d16bf0568eb25a1b35d3711cfc3"
+      },
+      {
+        "name": "v2_diagnose",
+        "ok": true,
+        "digest": "968b44cfab52093f4653bc98a96fe9f5ebaa921b962551a792243d15e60a678f"
+      },
+      {
+        "name": "v2_major_change",
+        "ok": true,
+        "digest": "7b03b0a9208b8a6beb0c74a3683e4078fdf55033c04ead11cfb0eaedef4ffb6f"
+      },
+      {
+        "name": "v2_match",
+        "ok": true,
+        "digest": "eef53f7577aa1f030994910c52f4ca69392e09a84817d75306b272adabed855d"
+      },
+      {
+        "name": "v2_change_page",
+        "ok": true,
+        "digest": "ffebea6b789388329d2253f4589f26fea313d0ad18db0cbebab40a60da8e6268"
+      },
+      {
+        "name": "v2_change_page",
+        "ok": true,
+        "digest": "f26041eff1be33b9b4c7beec5dfc1cbbdbb3fe58a1f207fd8825e84f1e2c4625"
+      },
+      {
+        "name": "v2_change_page",
+        "ok": true,
+        "digest": "2475a865280601dfa8d60ad47fb24b7de6a0cec2cddf4ca36475e679dbb4a7a6"
+      },
+      {
+        "name": "v2_change_page",
+        "ok": true,
+        "digest": "3cfc87afe13f4e6f7db68d79fd48efb48677e4cfbf71991a63eceffe72ba0885"
+      }
+    ],
+    "target_gate": true
+  },
+  "outlets": {
+    "sha256": "161d015253019feabc9add219705cf2cc143dc606424e6c92e1a1b12d584efd6",
+    "status": "completed",
+    "answered": true,
+    "seconds": 44.73,
+    "steps": 12,
+    "delegations": [
+      "agent:8:v3",
+      "agent:7:v3"
+    ],
+    "kb_searches": 2,
+    "tools": [
+      {
+        "name": "v2_locate",
+        "ok": true,
+        "digest": "3fa133b05780f7fe0699e9cd08e82e0d515eeff4e9aeac7e9dba40df5f85e3c9"
+      },
+      {
+        "name": "v2_checks",
+        "ok": true,
+        "digest": "972114ff0442423effeab35053d60c2a2e12a159664f0d5981ae7dd0bb198fbc"
+      },
+      {
+        "name": "v2_sandbox",
+        "ok": true,
+        "digest": "5f987152205b766617fc6964c8e3c500cac09877a08155972cd1262e7f69d19b"
+      },
+      {
+        "name": "query_standard",
+        "ok": true,
+        "digest": "2e1279d0b0187e5ce1fc5a9014bbcd537a02a317a77339d6e12779361587cfc3"
+      },
+      {
+        "name": "v2_match",
+        "ok": true,
+        "digest": "c06f08c9048753f57bda177f5323a0727f8f3c7fd76a2344cb54d4bb17e8cc94"
+      },
+      {
+        "name": "v2_review_page",
+        "ok": false,
+        "digest": "29be600d56349d19c93d8e87218c78a24682a472e3c0e653ba1383f8ac4ec67b"
+      }
+    ],
+    "target_gate": true
+  },
+  "repair": {
+    "sha256": "414cfd8724313f933741c5d2ea48b855452f4d47fa7ed6775c35a8202288728b",
+    "status": "completed",
+    "answered": true,
+    "seconds": 81.06,
+    "steps": 11,
+    "delegations": [
+      "agent:8:v3"
+    ],
+    "kb_searches": 0,
+    "tools": [
+      {
+        "name": "v2_locate",
+        "ok": true,
+        "digest": "3bf3c451447ad291c1d84025ace43e11b97a8e0a4695ae03cb6fbaf5363fa554"
+      },
+      {
+        "name": "v2_checks",
+        "ok": true,
+        "digest": "a7c69dae5f674fbeedf10cb425a4081f1e14d093b415a7ce7f96b70221511f7a"
+      },
+      {
+        "name": "v2_diagnose",
+        "ok": true,
+        "digest": "7ce2f9b68b04394756f9e74639225289ce4dc73dc336cae1ad00d56ffaf125ce"
+      },
+      {
+        "name": "v2_sandbox",
+        "ok": true,
+        "digest": "44830ab5b757e0dc665ae08dfcc2d65b6c7547e387657fa0334dfe8405e86f42"
+      },
+      {
+        "name": "v2_plan_page",
+        "ok": true,
+        "digest": "6bb2aa08ec0a85991e5227720b51b46ca78beaca55b727c0d281becadcb91f4e"
+      },
+      {
+        "name": "v2_plan_page",
+        "ok": true,
+        "digest": "3060f150299fac6ad8192c0a3ed1c10bfea656c57f72a23894ce4cda08841b98"
+      },
+      {
+        "name": "v2_plan_page",
+        "ok": true,
+        "digest": "3060f150299fac6ad8192c0a3ed1c10bfea656c57f72a23894ce4cda08841b98"
+      }
+    ],
+    "target_gate": true
+  }
+}

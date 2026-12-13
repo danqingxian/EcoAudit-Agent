@@ -159,6 +159,14 @@ def deploy(p, owner, tenant, settings, tools, kb, skills, apply):
         if aid is None:
             check(apply, "missing_agent")
             aid = create_agent(info, tenant, owner)["agent_id"]
+        # Day 11 may have published a newer, differently bound natural-language release.
+        # Historical replay still checks V1 itself, never the newer draft in its place.
+        if version and version > 1:
+            inspect(1)
+            bindings(1)
+            roles[name] = dict(id=aid, version=1, pins=pins, checked_versions=[1],
+                               tools=spec["tools"], skills=spec["skills"])
+            return
         inspect(0)
         if version is None:
             check(apply, "not_published")
@@ -191,16 +199,17 @@ def deploy(p, owner, tenant, settings, tools, kb, skills, apply):
     return roles
 
 
-def export(roles, chief, owner, tenant):
+def export(roles, chief, owner, tenant, *, count=5):
     from consts.model import ExportAndImportDataFormat
     from management.services.agent.transfer import (
         collect_skill_zip_entries, export_agent_dict_for_repository_impl)
 
     aid = roles[chief]["id"]
-    raw = asyncio.run(export_agent_dict_for_repository_impl(aid, tenant, owner, 1))
+    version = roles[chief]["version"]
+    raw = asyncio.run(export_agent_dict_for_repository_impl(aid, tenant, owner, version))
     data = ExportAndImportDataFormat.model_validate(raw).model_dump(mode="json")
-    entries = collect_skill_zip_entries(agent_id=aid, tenant_id=tenant, version_no=1)
-    check(len(entries) == 6 and len(data["agent_info"]) == 5, "incomplete_native_export")
+    entries = collect_skill_zip_entries(agent_id=aid, tenant_id=tenant, version_no=version)
+    check(len(entries) == 6 and len(data["agent_info"]) == count, "incomplete_native_export")
     return dict(config=data, skills={e.skill_name: e.skill_zip_base64 for e in entries})
 
 

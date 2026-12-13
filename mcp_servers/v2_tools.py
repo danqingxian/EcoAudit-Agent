@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from collections import Counter
 import json
+import os
+from decimal import Decimal
 import re
 
 from ecoaudit.core import operations
@@ -30,6 +32,48 @@ def _page(items, offset, limit):
 
 def _select(row, *keys):
     return {k: row[k] for k in keys if k in row}
+
+
+def _quantity_anchors(variable, value):
+    """The lifecycle adapter appends the target cell after its supporting headers.
+
+    Require a numeric cell and agreement after normalisation. Never substitute a
+    neighbouring number just because it agrees with the expected value.
+    """
+    anchors = variable["anchors"]
+    keys = ("asset_id", "chapter", "page", "table")
+    last = anchors[-1]
+    text = str(last.get("quote", "")).strip()
+    units = {"fill_kg": ("t", "1000"), "times_per_year": ("次/年", "1"),
+             "ratio": ("kg/t", ".001"), "removed_kg_y": ("t/a", "1000")}
+    metric = variable["label"].split()[-1]
+    if (metric not in units or not re.search(r"_R\d+C\d+$", last["asset_id"])
+            or not re.fullmatch(r"\d+(?:\.\d+)?", text) or value is None
+            or Decimal(text)*Decimal(units[metric][1]) != Decimal(str(value))):
+        return [_select(a, *keys) for a in anchors[:5]]
+    primary = dict(_select(last, *keys), role="value_cell", raw=text, raw_unit=units[metric][0],
+                   normalized=value, unit=variable["unit"])
+    return [primary] + [dict(_select(a, *keys), role="context") for a in anchors[:-1][-4:]]
+
+
+def _sandbox_evidence(result):
+    values = result["original"]["values"]
+    return {k: _quantity_anchors(var, values.get(k)) for k, var in result["variables"].items()
+            if var["anchors"]}
+
+
+def _outlet_summary(physical):
+    # The requested annual removal is the load, even when no extra capacity is needed.
+    rows = []
+    for key, capacity in physical.items():
+        if not re.fullmatch(r"capDA\d+", key) or capacity is None:
+            continue
+        outlet = key[3:]
+        demand = physical.get("R" + outlet)
+        if demand is not None:
+            rows.append(dict(outlet=outlet, unit="kg/年", 年需削减量=demand, 年吸附容量=capacity,
+                             额外容量缺口=max(0, demand-capacity), 余量=max(0, capacity-demand)))
+    return rows
 
 
 def _compact(row):
@@ -138,7 +182,14 @@ class V2Tools:
     def v2_evidence(self, project: str, version: str = "", context: dict | None = None) -> dict:
         """提取跨阶段项目装填总量的原件引文、摘要、差值。将非空 finding 原样传给原 verify_finding，假设不构成合规结论。"""
         s, v = projects.session(self.host, project, version)
-        return projects.evidence(s, v, context)
+        packet = projects.evidence(s, v, context)
+        if packet.get("finding") and os.getenv("ECOAUDIT_MCP_PROJECTION") != "study":
+            # Independently check the untouched packet before any lossy inter-agent
+            # transcription. This certificate cannot validate a rewritten finding.
+            proof = self.host.t_verify_finding(finding=packet["finding"])
+            packet["source_verification"] = dict(_select(proof, "passed", "checks", "errors"),
+                scope="仅核验随附原始 finding。转述、增删或改写后的疑点须重新终审，不能沿用此结果。")
+        return packet
 
     def v2_match(self, project: str, context: dict, standard_id: str = "", version: str = "",
                  offset: int = 0, limit: int = 5) -> dict:
@@ -254,7 +305,7 @@ class V2Tools:
         s, v, files = _real_case(self.host, case, version)
         result = s.sandbox(v, case, files, mode)
         repair = result["repair"]
-        return dict(case=case, mode=mode, version=v, status=result["status"], errors=result["errors"],
+        outputs = dict(case=case, mode=mode, version=v, status=result["status"], errors=result["errors"],
                     gate=_select(result["gate"], "checks", "passed"), diagnosis=result["diagnosis"],
                     anchors={k: [_select(a, "asset_id", "chapter", "page", "table")
                                  for a in var["anchors"][:5]]
@@ -269,6 +320,18 @@ class V2Tools:
                     report_only=[plan_summary(p, result["cost_basis"]) for p in result["corrections"]],
                     search=_select(result["search"], "evaluated", "feasible", "complete"),
                     legal_determination=None)
+
+        if os.getenv("ECOAUDIT_MCP_PROJECTION") != "study":
+            outlets = _outlet_summary(outputs["physical"])
+            if outlets:
+                outputs["anchors"] = _sandbox_evidence(result)
+                outputs["outlets"] = outlets
+            cycles = [dict(plan_id=p["id"], 年更换次数=p["values"]["n"],
+                           平均换炭间隔月=p["values"]["cycle"])
+                      for p in outputs["pareto"] if {"n", "cycle"} <= p["values"].keys()]
+            if cycles:
+                outputs["更换安排"] = cycles
+        return outputs
 
     def v2_counterfactual(self, project: str, scenario: dict, version: str = "") -> dict:
         """指定账图变量和 LOCKED、CORRIGIBLE、TUNABLE、DERIVED 权限做假设试算。scenario 由调用者提供，不能签发原件门禁。"""

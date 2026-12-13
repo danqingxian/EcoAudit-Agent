@@ -19,7 +19,7 @@ else:
     from build_skills import archive
 
 
-def call(mode, cfg, **extra):
+def call(mode, cfg, *, natural=False, **extra):
     target = "nexent-runtime" if mode == "run" else "nexent-config"
     tag = subprocess.run(["docker", "inspect", "--format", "{{.Config.Image}}", target],
                          capture_output=True, timeout=20, check=True).stdout.strip()
@@ -27,7 +27,10 @@ def call(mode, cfg, **extra):
         raise SystemExit("Nexent 2.8.5 required")
     # Ship the two reviewed modules over stdin. No tokens, credentials or container writes.
     code = "import types,sys,traceback,json\n"
-    for key in ("nexent_pair_worker", "nexent_team_worker"):
+    modules = ["nexent_pair_worker", "nexent_team_worker"]
+    if natural:
+        modules.append("nexent_natural_worker")
+    for key in modules:
         src = (pair.HERE / (key + ".py")).read_text("utf-8")
         code += (f"mod=sys.modules[{key!r}]=types.ModuleType({key!r})\n"
                  f"exec(compile({src!r},{key!r},'exec'),mod.__dict__)\n")
@@ -56,10 +59,10 @@ def write(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def save_export(folder, native, cfg, roles):
+def save_export(folder, native, cfg, roles, *, root=spec.CHIEF, extra_servers=(), filename="EcoAudit-1plus4.zip"):
     data = native["config"]
-    if (data["agent_id"] != roles[spec.CHIEF]["id"] or len(data["agent_info"]) != 5
-            or {row["mcp_url"] for row in data["mcp_info"]} != {spec.URL, pair.MCP}
+    if (data["agent_id"] != roles[root]["id"] or len(data["agent_info"]) != len(roles)
+            or {row["mcp_url"] for row in data["mcp_info"]} != {spec.URL, pair.MCP, *extra_servers}
             or set(native["skills"]) != set(cfg["new_skills"])):
         raise ValueError("Unexpected native export")
     for name, role in roles.items():
@@ -81,7 +84,7 @@ def save_export(folder, native, cfg, roles):
                 raise ValueError("Skill export drift " + name)
         files["skills/" + name + ".zip"] = blob
     bundle = archive(files)
-    (folder / "EcoAudit-1plus4.zip").write_bytes(bundle)
+    (folder / filename).write_bytes(bundle)
     return hashlib.sha256(bundle).hexdigest()
 
 

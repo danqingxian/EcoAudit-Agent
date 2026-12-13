@@ -6,6 +6,7 @@ GET  /evolve              规则验证和审批状态
 GET  /lifecycle           四阶段账本与核算检查
 GET  /api/lifecycle       四阶段账图（JSON）
 GET  /upload              上传新报告核查
+GET  /benchmark/effort    真人建图配对实验
 POST /api/upload          接收文件并在后台核查，返回任务号
 GET  /api/job/{id}        查询核查进度
 GET  /api/report/{code}   报告数据（JSON）
@@ -25,14 +26,14 @@ from pathlib import Path
 from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse
 
-from ecoaudit.studio import data as D, lifecycle, manual, sandbox
+from ecoaudit.studio import data as D, effort, lifecycle, manual, sandbox
 from ecoaudit.studio.pages import page
 
 TOKEN = secrets.token_urlsafe(16)
 MAX_BYTES = 60 * 1024 * 1024
 ALLOWED = {".pdf", ".doc", ".docx", ".txt", ".rtf", ".htm", ".html"}
 LINKS = {"home": "/", "lifecycle": "/lifecycle", "sandbox": "/sandbox", "report": "/report/{code}", "evolve": "/evolve", "approve": "/approve", "upload": "/upload",
-         "uploadApi": "/api/upload", "jobApi": "/api/job/{id}"}
+         "uploadApi": "/api/upload", "jobApi": "/api/job/{id}", "effort": "/benchmark/effort"}
 _log = logging.getLogger(__name__)
 
 
@@ -147,6 +148,7 @@ def register(mcp, out_dir: Path, reports_dir: Path, sse_url: str = "", n_tools: 
     manual.register(mcp, out_dir, TOKEN, reports_dir)
     lifecycle.register(mcp, out_dir, reports_dir)
     sandbox.register(mcp, out_dir, reports_dir)
+    effort.register(mcp, out_dir, reports_dir, LINKS)
 
     @mcp.custom_route("/", methods=["GET"])
     async def home(request: Request):

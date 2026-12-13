@@ -8,7 +8,7 @@ import re
 from typing import Mapping
 
 from ecoaudit.carbon_compare import extract, NAMES
-from ecoaudit.equipment import _identity, _tables, paired_titles
+from ecoaudit.equipment import _identity, _tables, cover_identity, paired_titles
 from ecoaudit.parser.assets import AssetIndex
 from ecoaudit.reason.ledger import Ledger
 from ecoaudit.reason.topology import extract_topology
@@ -32,6 +32,8 @@ def has_multiple_units(idx):
 
 
 def infer_stage(idx):
+    if heading := cover_identity(idx):
+        return heading["stage"]
     title = "".join(_text(a.text) for a in idx.assets if a.page == 1 and a.kind == "TXT")[:400]
     for stage, pattern in (("acceptance", r"验收(?:监测|调查|报告)|运行台账"),
                            ("permit", r"排污许可证(?:副本)?"), ("procurement", r"采购技术|招标文件|采购合同"),
@@ -238,6 +240,9 @@ def parse_lifecycle(documents):
     pending = []
     for stage, idx in items:
         doc = dict(code=idx.project_code, sha256=idx.source_sha256)
+        heading = cover_identity(idx)
+        if heading and heading["scope_review_required"]:
+            doc["cover"] = {k: heading[k] for k in ("document_kind", "phase", "ids", "scope_review_required")}
         if stage in slots:
             slots[stage]["documents"].append(doc)
             slots[stage]["status"] = "available"

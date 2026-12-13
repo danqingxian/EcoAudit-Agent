@@ -253,3 +253,41 @@ def test_demo_and_registered_dsl_are_distinct_from_public_data(tools):
 def test_bounded_mcp_paths_and_paging(tools, method, params):
     with pytest.raises(ValueError):
         getattr(tools, method)(**params)
+
+def test_evidence_preserves_exact_pre_handoff_check(pair, monkeypatch):
+    api, context, _ = pair
+    monkeypatch.delenv("ECOAUDIT_MCP_PROJECTION", raising=False)
+    packet = api.v2_evidence("AEIA", context=context)
+    certificate = packet["source_verification"]
+    assert certificate["passed"] and len(certificate["checks"]) == 5
+    assert all(certificate["checks"].values())
+    packet["finding"]["evidence"][0].pop("sha256")
+    assert not host.t_verify_finding(finding=packet["finding"])["passed"]
+    monkeypatch.setenv("ECOAUDIT_MCP_PROJECTION", "study")
+    assert "source_verification" not in api.v2_evidence("AEIA", context=context)
+
+
+def test_capacity_response_separates_required_removal_and_shortfall():
+    from mcp_servers.v2_tools import _outlet_summary
+    data = _outlet_summary({"capDA010": 525, "RDA010": 521, "capDA011": 100, "RDA011": 200})
+    assert [r["年需削减量"] for r in data] == [521, 200]
+    assert [r["额外容量缺口"] for r in data] == [0, 100]
+    assert [r["余量"] for r in data] == [4, 0]
+
+
+def test_dont_lose_value_cells_to_header_truncation():
+    from mcp_servers.v2_tools import _quantity_anchors
+    support = [dict(asset_id=f"P_TBL_R01C{n}", quote="表头") for n in range(6)]
+    cell = dict(asset_id="P_TBL_R02C6", quote="0.521")
+    var = dict(label="DA010 removed_kg_y", anchors=support+[cell], unit="kg/年")
+    rows = _quantity_anchors(var, 521)
+    assert len(rows) == 5
+    assert rows[0]["asset_id"] == cell["asset_id"] and rows[0]["raw_unit"] == "t/a"
+    assert all(row["role"] == "context" for row in rows[1:])
+    assert all("role" not in row for row in _quantity_anchors(var, 522))
+
+
+def test_months_are_inverse_to_yearly_changes(sandbox, monkeypatch):
+    monkeypatch.delenv("ECOAUDIT_MCP_PROJECTION", raising=False)
+    plans = sandbox.v2_sandbox(mode="upgrade")["更换安排"]
+    assert {(p["年更换次数"], p["平均换炭间隔月"]) for p in plans} == {(6, 2), (12, 1)}
