@@ -51,12 +51,15 @@ python scripts/verify_samples.py ../validation-only/extra.json
 
 | 验证范围 | 结果 | 复现条件 |
 | --- | --- | --- |
-| 公开仓库全新克隆 | 230 通过，30 跳过 | `python -m pytest -q -rs tests`，跳过项列出所缺原件 |
-| 本地含原件和格式对照文件 | 260 通过 | 另提供原报告、通报、转换文本、Word 夹具及 A、B 原件 |
+| 仅用 Git 跟踪的文件 | 235 通过，30 跳过 | `python -m pytest -q -rs tests`，跳过项列出所缺原件 |
+| 本地含原件和格式对照文件 | 265 通过 | 另提供原报告、通报、转换文本、Word 夹具及 A、B 原件 |
 | 服务连接 | SSE 实测通过 | `python scripts/smoke_mcp.py` 启动临时服务，用 Docker Desktop 的 Host 请求头调用建档、核查、流程图和比对工具。未列出的主机名返回 421。此项在本机执行，不验证容器路由 |
 | 规则生命周期 | 合成案例通过 | `python -m ecoaudit.evolve.demo` 验证正例、适用对照、模拟审批、回查与回滚 |
 | 客户端适配 | 21 个参数结构、11 种实调 | `scripts/check_nexent_client.py` 使用单独的 FastMCP 2.x 客户端和 SmolAgentsAdapter |
-| 平台导入 | 离线检查完成 | [Nexent 2.8.5 配置与调试步骤](Nexent.md)。本轮未完成真实租户的对话验收 |
+| 容器与草稿 | 3 个容器握手成功 | 本机 Nexent 2.8.5 管理服务新建私有草稿，回读 21 个业务工具和 4 份技能，核对平台导出内容。未测试网页登录导入 |
+| 模型自主调用 | 4 轮，33 个工具事件 | [调试问题与口径说明](Nexent.md)和[脱敏轨迹](nexent-trace.json)。在运行容器的评测入口传递上下文，包含读图、比对、复算和拒绝代为确认。输入为合成材料 |
+
+首次联调发现空检索会触发适配器错误，模型也曾把未校准的权重写成出错概率，混淆倍数表述并漏查吸附比例的原文。修正后重新核对了空列表、原文编号、两组试算和拒绝代为确认的行为。最终一组对话未记录工具警告或错误。不同模型和重复运行仍可能选择不同工具，复核人需要查看原件和计算条件。
 
 需要额外材料的测试读取 `NJ_PDF`、`HN_PDF`、`HN_TXT`、`ECOAUDIT_HOLDOUT_A`、`ECOAUDIT_HOLDOUT_B`、`ECOAUDIT_TEST_REPORTS` 和 `ECOAUDIT_TEST_FIXTURES` 等环境变量。最后两项为目录，部分用例需要与源码中命名一致的格式对照文件。仓库不打包真实项目原文。
 

@@ -42,35 +42,39 @@ def compact(r: dict, top_k: int = 3) -> dict:
 def to_markdown(r: dict) -> str:
     L = ["## 账图根因诊断", "",
          f"把报告中的 {r['n_claims']} 处数值填报、{r['n_constraints']} 条守恒关系建成账图，分解为 {r['n_clusters']} 本子账，"
-         f"其中 {r['inconsistent_clusters']} 本不自洽。对每本不自洽的子账，求“改动最少、最可能出错的几处填报”使整本账重新自洽"
-         f"（冲突驱动最小碰集，耗时 {r['elapsed_ms']} ms）。出错概率是按填报位置先验计算的后验，供复核排序参考。", ""]
+         f"其中 {r['inconsistent_clusters']} 本不自洽。程序寻找能解释各项冲突的最小填报项组合"
+         f"（冲突驱动最小碰集，耗时 {r['elapsed_ms']} ms）。候选排序依据预设权重和核算关系，尚未经真实错例校准。", ""]
     if not r["clusters"]:
         L.append("已建立的关系中未定位到矛盾。未能建账的项目仍待复核。")
         return "\n".join(L) + "\n"
     for c in r["clusters"]:
         L.append(f"**{c['name']}**：不成立的关系 {len(c['symptoms'])} 条（" + "；".join(s["label"] for s in c["symptoms"]) + "）")
         L.append("")
-        L.append("| 可能出错的位置 | 报告值 | 由守恒关系推得 | 出错概率 |")
+        L.append("| 待核实的位置 | 报告值 | 由守恒关系推得的候选值 | 候选排序 |")
         L.append("|---|---|---|---|")
         fixes = {f["component"]: f for d in reversed(c["diagnoses"]) for f in d["fixes"]}
-        for fp in c["fault_probability"][:5]:
+        previous = None
+        for position, fp in enumerate(c["fault_probability"][:5], start=1):
             if fp["p"] < 0.1:
                 continue
+            if fp["p"] != previous:
+                rank, previous = position, fp["p"]
             f = fixes.get(fp["component"], {})
             if f.get("type") == "填报":
                 sug = f.get("suggested_value")
                 sug_s = f"{sug:g}" if isinstance(sug, float) else (str(sug) if sug is not None else "—")
                 why = f"（{f['derived_from']}）" if f.get("derived_from") else ""
-                L.append(f"| {f['label']}（第 {_pages(f)} 页） | {f['value']} {f['unit']} | {sug_s}{why} | {fp['p']:.0%} |")
+                L.append(f"| {f['label']}（第 {_pages(f)} 页） | {f['value']} {f['unit']} | {sug_s}{why} | {rank} |")
             elif f.get("type") == "整表":
                 ch = [m for m in f["members"] if m.get("changed")]
                 s = "；".join(f"{m['label']} {m['value']}→{m['suggested_value']:g}" for m in ch[:3] if isinstance(m["suggested_value"], float))
-                L.append(f"| {f['component']}整表（疑似套用或错位） | — | {s or '—'} | {fp['p']:.0%} |")
+                L.append(f"| {f['component']}整表（疑似套用或错位） | — | {s or '—'} | {rank} |")
             else:
-                L.append(f"| {fp['desc']} | — | — | {fp['p']:.0%} |")
+                L.append(f"| {fp['desc']} | — | — | {rank} |")
         nc = c.get("next_check")
         if nc:
             L.append("")
-            L.append(f"建议优先核实：{nc['label']} = {nc['value']}（第 {_pages(nc)} 页），核实后可消除 {nc['gain_bits']:.2f} bit 的不确定性。")
+            L.append(f"为区分这些候选解释，建议核实 {nc['label']} = {nc['value']}（第 {_pages(nc)} 页）。"
+                     f"模型预计可减少 {nc['gain_bits']:.2f} bit 的不确定性。")
         L.append("")
     return "\n".join(L) + "\n"

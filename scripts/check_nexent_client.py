@@ -96,6 +96,8 @@ def exercise(url, schemas):
         require(report["findings"] and report["meta"]["coverage"]["message"] == report["coverage_note"],
                 "Missing findings or inconsistent coverage")
         require(call("parse_report", report=SPEC, project_code="SPEC")["assets"] > 0, "No equipment data")
+        require(call("search_assets", project_code="SPEC", keyword="风量") == [],
+                "Nexent must receive an empty list for an unmatched keyword")
         graph = call("extract_asset_graph", report=REPORT, project_code="DEMO", pages=[1, 2])
         require(graph["summary"]["flow_edges"] == 2, "Synthetic diagram should have two edges")
         cross = call("reconcile_carbon_documents", report_codes=["DEMO", "SPEC"], facility_id="DA001")

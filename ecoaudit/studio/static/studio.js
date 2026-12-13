@@ -317,19 +317,19 @@ function renderRoot(body, R) {
   };
   const leadFx = top && top.fix;
   const lead = leadFx && leadFx.type !== "整表"
-    ? `优先核对第 ${esc(leadFx.pages.join("、"))} 页的${esc(leadFx.label)} <em>${fmt(leadFx.value)}${unit(leadFx.unit)}</em>，候选值为 ${fmt(leadFx.suggested_value)}${unit(leadFx.unit)}`
-    : top ? `优先核对 ${esc(top.desc)}` : "未给出优先核对项";
+    ? `候选首项为第 ${esc(leadFx.pages.join("、"))} 页的${esc(leadFx.label)} <em>${fmt(leadFx.value)}${unit(leadFx.unit)}</em>，候选值为 ${fmt(leadFx.suggested_value)}${unit(leadFx.unit)}`
+    : top ? `候选首项为 ${esc(top.desc)}` : "未找到可排序的候选项";
   const bad = D.clusters.filter(c => !c.consistent);
-  body.innerHTML = `<div class="rc-lead"><div><div class="crumb">按当前参数和约束排列复核顺序</div><h2>${lead}</h2></div>
+  body.innerHTML = `<div class="rc-lead"><div><div class="crumb">按预设权重和核算关系排列候选项</div><h2>${lead}</h2></div>
     <div class="rc-stats num"><div><b>${esc(D.n_claims)}</b>处数值填报</div><div><b>${esc(D.n_constraints)}</b>条守恒关系</div><div><b>${bad.length}/${esc(D.n_clusters)}</b>组核算关系存在冲突</div><div><b>${esc(D.elapsed_ms)}</b>毫秒</div></div></div>
     <div class="rc"><div class="rk">${bad.map((cl, ci) => {
       const rows = (cl.fault_probability || []).filter(x => x.p >= 0.05).slice(0, 7);
       return `<div class="cl"><h4><span>${esc(cl.name)}</span><span class="pill bad">${(cl.symptoms || []).length} 处矛盾</span></h4>
         <div class="sy">${(cl.symptoms || []).map(s => esc(s.label)).join("；")}</div>
-        ${rows.map(x => `<div class="row" data-comp="${esc(x.component)}"><div class="l">${fixOf[x.component] ? fixText(fixOf[x.component]) : esc(x.desc)}</div><div class="pp">${Math.round(x.p * 100)}%</div><div class="pb"><i style="width:${x.p * 100}%"></i></div></div>`).join("")}
-        ${cl.next_check ? `<div class="next" style="margin-top:10px">建议先核实 <b>${esc(cl.next_check.label)}</b>（第 ${esc((cl.next_check.pages || []).join("、"))} 页，报告值 ${fmt(cl.next_check.value)}${unit(cl.next_check.unit)}）：核实这一处可消除约 ${(+cl.next_check.gain_bits).toFixed(2)} bit 不确定性，信息增益最大。</div>` : ""}</div>`;
+        ${rows.map(x => `<div class="row" data-comp="${esc(x.component)}"><div class="l">${fixOf[x.component] ? fixText(fixOf[x.component]) : esc(x.desc)}</div><div class="pp">#${rows.findIndex(y => y.p === x.p) + 1}</div><div class="pb"><i style="width:${x.p * 100}%"></i></div></div>`).join("")}
+        ${cl.next_check ? `<div class="next" style="margin-top:10px">为区分候选解释，建议核实 <b>${esc(cl.next_check.label)}</b>（第 ${esc((cl.next_check.pages || []).join("、"))} 页，报告值 ${fmt(cl.next_check.value)}${unit(cl.next_check.unit)}）。模型预计可减少 ${(+cl.next_check.gain_bits).toFixed(2)} bit 的不确定性。</div>` : ""}</div>`;
     }).join("") || '<div class="cl">本次建图范围内未识别到冲突。</div>'}
-    <p class="disc" style="margin-top:0">百分比由预设权重与核算关系推算，仅表示相对复核优先级，尚未经真实错例校准。箭头后为候选值，请先查原件。</p></div>
+    <p class="disc" style="margin-top:0">各组内的序号表示候选排名，条形长度反映相对权重。权重尚未经真实错例校准。箭头后为候选值，请先查原件。</p></div>
     <div class="gwrap" id="gwrap"><div class="gbar"><div class="gleg"><span><i style="background:var(--redbg);border-color:var(--red)"></i>可能出错的数</span><span><i style="border-style:dashed;border-color:var(--red)"></i>不成立的关系</span><span><i style="background:var(--greenbg);border-color:var(--green)"></i>成立的关系</span><span><i></i>报告中的数</span></div>
     <div class="gtools"><button data-z="1.25" title="放大">+</button><button data-z="0.8" title="缩小">−</button><button data-z="fit" title="看全部子账">⤢</button></div></div>
     <svg id="gsvg" role="img" aria-label="污染物账图"></svg><div class="ginfo" id="ginfo"></div></div></div>`;
@@ -432,7 +432,7 @@ function drawGraph(box, G, D, pOf, fixOf) {
       const fill = hot ? "var(--redbg)" : warm ? "var(--amberbg)" : "var(--bg)";
       out += `<g class="nd" data-i="${i}" style="cursor:pointer"><rect x="${x}" y="${y}" width="${n.w}" height="${n.h}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${hot ? 2 : 1.2}" ${dup && !hot ? 'stroke-dasharray="4 2"' : ""}/>
         <text x="${n.x}" y="${n.y - 4}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${esc(n.l1)}</text>
-        <text x="${n.x}" y="${n.y + 13}" text-anchor="middle" font-size="12.5" fill="${hot ? "var(--red)" : "var(--ink2)"}">${esc(n.l2)}${hot ? `  ${Math.round(n.p * 100)}%` : ""}</text></g>`;
+        <text x="${n.x}" y="${n.y + 13}" text-anchor="middle" font-size="12.5" fill="${hot ? "var(--red)" : "var(--ink2)"}">${esc(n.l2)}</text></g>`;
     }
   });
   svg.innerHTML = out + "</g>";
@@ -468,7 +468,7 @@ function drawGraph(box, G, D, pOf, fixOf) {
   function show(i) {
     const n = nodes[i]; highlight(i);
     if (n.kind === "c") info.innerHTML = `<h5>${esc(n.c.label)}</h5><div class="v"><span>公式</span><span>${esc(n.c.formula)}</span></div><div class="v"><span>状态</span><span>${n.bad ? "不成立" : "成立"}${n.c.soft ? "（经验关系，软约束）" : ""}</span></div><div class="v"><span>出处</span><span>${esc(n.c.source)}</span></div>`;
-    else info.innerHTML = `<h5>${esc(n.v.label)}</h5>${n.cs.map(c => `<div class="v"><span>${fmt(c.value)} ${esc(n.v.unit)}　第 ${esc(c.pages.join("、"))} 页</span><span>${pOf[c.id] ? "优先度 " + Math.round(pOf[c.id] * 100) + "%" : ""}</span></div><div style="font:11px var(--mono);color:var(--ink3);overflow-wrap:anywhere">${esc(c.asset_ids.slice(0, 4).join("  "))}</div>`).join("")}`;
+    else info.innerHTML = `<h5>${esc(n.v.label)}</h5>${n.cs.map(c => `<div class="v"><span>${fmt(c.value)} ${esc(n.v.unit)}　第 ${esc(c.pages.join("、"))} 页</span><span>${pOf[c.id] ? "候选权重 " + fmt(pOf[c.id]) : ""}</span></div><div style="font:11px var(--mono);color:var(--ink3);overflow-wrap:anywhere">${esc(c.asset_ids.slice(0, 4).join("  "))}</div>`).join("")}`;
     info.classList.add("on");
   }
   box.focusComp = comp => {

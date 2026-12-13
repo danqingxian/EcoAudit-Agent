@@ -16,7 +16,7 @@
 | [LangExtract 的原文定位](https://github.com/google/langextract/blob/0c2cd083f42a4ea5a38fdf6b135eca5e405cc271/langextract/resolver.py#L1020-L1054) | 区分精确定位和部分匹配 | 校验完整数字、符号和所引原行。例如原文 1300 kg 不能被引用为 300 kg |
 | [Docling 的来源记录](https://github.com/docling-project/docling-core/blob/3993800191ef10e2d863574fe8217d821bcab2f4/docling_core/types/doc/document.py#L356-L389) | 记录页码与几何位置 | 在已有 PDF 位置基础上加入原件 SHA-256。原件替换后，旧证据不能用于当前版本的人工复算 |
 | [MinerU 的跨页单元格处理](https://github.com/opendatalab/MinerU/blob/c5a9bf07cb160be4a4fec6f8fc772736f6e3ed01/mineru/backend/postprocess/table_merge/llm_cell_merge.py#L54-L94) | 区分表格连续和内容可合并 | 表格取值保留编号格、表头和数值格。正文跨页仅对受到严格版面限制的废炭量续行提供人工候选。通用跨页表格语义仍需复核 |
-| [Ragas 的工具调用评测](https://docs.ragas.io/en/v0.3.6/concepts/metrics/available_metrics/agents/) | 核对实际调用及参数 | 用 Nexent 对应客户端检查 21 个工具的参数结构，脚本实际调用 11 种。尚未取得模型自主调度的评测集，未计算工具调用 F1 |
+| [Ragas 的工具调用评测](https://docs.ragas.io/en/v0.3.6/concepts/metrics/available_metrics/agents/) | 核对实际调用及参数 | 客户端脚本实调 11 种工具。另记录了一组[四轮模型对话](nexent-trace.json)，尚无独立标注的评测集，未计算工具调用 F1 |
 
 ## 独立复核发现的风险
 
@@ -30,4 +30,4 @@
 
 ## 下一轮最值得补的证据
 
-优先取得获准使用的同项目报告、设备清单及修订稿，按设施建立配对标注。请两名复核人独立记录哪些量可比、哪些必须追问、哪些判断会误报。按项目划分开发和评测材料，分别统计字段准确性、错误归属、具备条件时的覆盖率和完成复核所需时间。保留脱敏的 Nexent 对话工具轨迹，确认模型有无跳过建档、擅自填写确认或在缺少证据时给出定论。
+优先取得获准使用的同项目报告、设备清单及修订稿，按设施建立配对标注。请两名复核人独立记录哪些量可比、哪些必须追问、哪些判断会误报。按项目划分开发和评测材料，分别统计字段准确性、错误归属、具备条件时的覆盖率和完成复核所需时间。沿用本轮的轨迹核对方法，增加多设施共用排口、版本不一致及用户要求代填确认的样例，逐次验证模型是否保留了缺证项。

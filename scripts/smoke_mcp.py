@@ -33,6 +33,9 @@ async def exercise(url):
             r = await client.call_tool(op, {"report": name, "project_code": code})
             if op == "audit_report":
                 assert r.data["findings"] and r.data["coverage_note"]
+                assert "候选排序" in r.data["root_cause_md"] and "出错概率" not in r.data["root_cause_md"]
+        empty = await client.call_tool("search_assets", {"project_code": "SPEC", "keyword": "风量"})
+        assert empty.data == [] and len(empty.content) == 1 and empty.content[0].text == "[]"
         graph = await client.call_tool("extract_asset_graph", {"report": "涂装_演示报告.pdf",
                                                                  "project_code": "SMOKE", "pages": [1, 2]})
         assert graph.data["summary"]["flow_edges"] == 2

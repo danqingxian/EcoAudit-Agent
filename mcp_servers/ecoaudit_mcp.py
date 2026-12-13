@@ -122,8 +122,7 @@ def t_audit_report(report: str, project_code: str, crop_evidence: bool = True, u
             "routing": r["routing"], "findings": brief,
             "passed_checks": [{k: v for k, v in c.items() if k != "asset_ids"} for c in r["passed_checks"]],
             "blocked_by_gate": len(r["blocked"]), "files": {k: Path(v).name for k, v in r["files"].items()},
-            "root_cause_note": "root_cause_md 是账图根因诊断（哪一处数字最可能是错的、按守恒关系应为多少、出错概率），"
-                               "请原样放在“二、逐条说明”末尾，小标题“账图根因诊断”；出错概率是排序参考，不是定性结论。",
+            "root_cause_note": "候选按预设权重和守恒关系排序，尚未经真实错例校准。核实建议按预期信息增益选择。仅在用户问核查顺序时引用。",
             "root_cause_md": r.get("root_cause_md", "")}
 
 
@@ -142,7 +141,7 @@ def t_diagnose_root_cause(
     mmd = L.mermaid(L.suspect_vars(rc))
     (OUT / f"{project_code}_ledger.mmd").write_text(mmd, encoding="utf-8")
     res = {"studio_url": f"{STUDIO_URL}/report/{project_code}#rootcause",
-           "note": "fault_probability 是按填报位置先验算出的后验概率，用于排序复核优先级，不是定性结论；"
+           "note": "fault_probability 由预设先验和当前约束推算，只用于复核排序，尚未经真实错例校准。答复中仅列顺序和证据。"
                    "suggested_value 由 derived_from 所列守恒关系推得；next_check 是最值得先核实的一处。",
            **compact(rc), "markdown": to_markdown(rc)}
     if show_graph:
@@ -438,7 +437,7 @@ SERVICES = {
                  ("check_mass_balance", t_mass_balance, "平衡表守恒校验：入方之和 vs 出方之和"),
                  ("diagnose_root_cause", t_diagnose_root_cause,
                   "账图根因诊断：把报告里的数字（装填量、削减量、平衡表各项、固废量…）作节点、守恒关系作边，"
-                  "在多处矛盾同时出现时，求“最少改动几处、哪一处最可能是错的”，给出出错概率、按守恒关系推得的应有值和最值得先核实的一处。"
+                  "在多处矛盾同时出现时，按守恒关系给出复核顺序和待核实的候选值。"
                   "用户问“到底哪个数错了 / 为什么判断是这个数错 / 先核实哪里”时调用")],
     "chem-msds": [("compute_component_mass", t_component_mass,
                    "按原辅料年用量与成分（如“二甲苯5%、丁醇5%”）计算各挥发性物质年投入量")],
@@ -462,9 +461,25 @@ SERVICES = {
 }
 
 
+if HAS_CTX:
+    from fastmcp.server.middleware import Middleware
+    from mcp.types import TextContent
+
+    class EmptyListContent(Middleware):
+        """Keep empty lists readable by Nexent's text-only SmolAgentsAdapter."""
+
+        async def on_call_tool(self, context, call_next):
+            result = await call_next(context)
+            if not result.is_error and not result.content and result.structured_content == {"result": []}:
+                result.content = [TextContent(type="text", text="[]")]
+            return result
+
+
 def build_server(service: str):
     names = list(SERVICES) if service == "all" else [service]
     mcp = FastMCP(f"ecoaudit-{service}")
+    if HAS_CTX:
+        mcp.add_middleware(EmptyListContent())
     for n in names:
         for tool_name, fn, desc in SERVICES[n]:
             mcp.tool(name=tool_name, description=desc)(fn)

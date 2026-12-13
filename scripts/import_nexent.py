@@ -20,8 +20,10 @@ from urllib.request import (HTTPRedirectHandler, HTTPCookieProcessor, ProxyHandl
 from zipfile import ZipFile
 
 if __package__:
+    from . import nexent_health
     from .build_skills import build
 else:
+    import nexent_health
     from build_skills import build
 
 
@@ -195,6 +197,9 @@ def main():
         require(len(sys.argv) == 1, "no_arguments_allowed")
         RESULT.parent.mkdir(exist_ok=True)
         agent, skills = template()
+        report["step"] = "mount_check"
+        report["file_mounts"] = nexent_health.check_file_mounts(nexent_health.get_status())
+        require("missing_or_empty" not in report["file_mounts"].values(), "mount_missing_or_empty")
         print("仅连接本机 Nexent，新增 ecoaudit 服务、四个技能与私有草稿。已有同名配置时停止。")
         report["step"] = "login"
         client.signin()
@@ -202,6 +207,7 @@ def main():
     except Stop as exc:
         report["reason"] = str(exc)
         notices = {
+            "mount_missing_or_empty": "Nexent 挂载文件缺失或为空。请核对 Docker Desktop 的 WSL 挂载和原数据库目录后再登录导入。",
             "agent_exists": "同名智能体已存在。打开现有草稿，核查 21 个工具和四个技能的绑定。",
             "skill_exists": "已有同名技能。请对照仓库的技能文件，确认版本后从平台手工绑定。",
             "tool_or_service_exists": "发现同名服务或工具。请在平台确认服务地址，刷新工具清单后手工绑定。",
@@ -211,7 +217,8 @@ def main():
             "http_409": "平台已有同名资源，已保留原有配置。请按 docs/Nexent.md 检查绑定。",
         }
         if str(exc) in notices:
-            print(notices[str(exc)])
+            report["message"] = notices[str(exc)]
+            print(report["message"])
     except (KeyboardInterrupt, EOFError):
         report["reason"] = "cancelled"
     except getpass.GetPassWarning:
