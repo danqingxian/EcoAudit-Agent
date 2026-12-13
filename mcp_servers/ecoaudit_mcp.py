@@ -402,7 +402,11 @@ def t_equipment(eia_code: str, acceptance_code: str, offset: int = 0, limit: int
         for row in result["rows"] for side in ("eia", "spec")
         if (row.get(side) or {}).get("change_note")
     ]
-    return {"change_notes": changes, "counts": result["counts"], **result}
+    counts = result["counts"]
+    summary = (f"设备清单共 {len(rows)} 行，数量相符 {counts.get('consistent', 0)} 项，"
+               f"数量不同 {counts.get('different', 0)} 项，缺证 {counts.get('insufficient', 0)} 项。"
+               "变更备注属于已有行，不另计。" if rows else "未能比对清单，请核实原件和项目范围。")
+    return {"count_summary": summary, "total": len(rows), "counts": counts, "change_notes": changes, **result}
 
 
 def t_reconcile(report_codes: list[str], facility_id: str) -> dict:

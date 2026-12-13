@@ -12,7 +12,7 @@
 
 首次回答列对了数量，却漏了嵌套备注。把变更摘录放入每页的 change_notes 后，模型报出了喷枪变更。初次引用还只指向设备名列，增加 quantity_id 后用同一问题复测，五处差异均指向双方的数量格。冲床的编号为 AEIA_P016_TBL2-10_R03C6 和 ASPEC_P014_TBL2-4_R03C6。验收备注 ASPEC_P014_TBL2-4_R17C7 与房间数量分开列出。界面显示 12 项相符、5 项不同、1 项缺证。此次指定了工具和文件编码，只验证实际调用与答复内容。
 
-若需翻页，counts 始终表示整张表的统计，每次按 next_offset 读取下一页的 rows 和 change_notes。basis 为 trial_inventory 时仅比较清单记载，须向用户展示 note 中的范围限制。
+一次重复调试中模型将一条备注重复算作第 19 行。现由工具生成 count_summary 并要求逐字报告，备注归属于已有行。若需翻页，counts 始终表示整张表的统计，每次按 next_offset 读取下一页的 rows 和 change_notes。basis 为 trial_inventory 时仅比较清单记载，须向用户展示 note 中的范围限制。
 
 ## 本机实测结果
 

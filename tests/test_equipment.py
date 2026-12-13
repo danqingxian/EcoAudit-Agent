@@ -272,6 +272,8 @@ def test_tool_exposes_per_page_change_notes_and_actual_quantity_id(monkeypatch):
     assert page["rows"][0]["spec"]["quantity_id"] == "ACC_R2C2"
     other = ecoaudit_mcp.t_equipment("EIA", "ACC", offset=page["next_offset"], limit=1)
     assert not other["change_notes"] and other["counts"] == page["counts"]
+    assert page["count_summary"] == other["count_summary"]
+    assert "共 2 行" in page["count_summary"] and "不另计" in page["count_summary"]
 
 
 @pytest.mark.parametrize("owner,ok", [("华东制造有限公司", True), ("华西制造有限公司", False), ("", False)])
