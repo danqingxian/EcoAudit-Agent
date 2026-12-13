@@ -1,0 +1,26 @@
+rules:
+  - id: budget_allocation
+    type: SUM_BALANCE
+    label: 原合同与预留合计核对批复
+    lhs: "contract + reserve"
+    op: eq
+    rhs: "budget"
+    rtol: 0
+    bindings: {contract: contract, reserve: reserve, budget: budget}
+    clause:
+      code: GOV-2601-04
+      stage: 预算批复
+      text: "按同一标段和年度核对，合同金额与预留金额之和应等于批复预算。"
+  - id: settlement_ceiling
+    type: CONDITION_EXCLUSION
+    label: 未批准调整的决算金额上限
+    lhs: "settled"
+    op: le
+    rhs: "contract"
+    rtol: 0
+    exclude: {exempt: 1}
+    bindings: {settled: settled, contract: contract, exempt: exempt}
+    clause:
+      code: GOV-2601-12
+      stage: 采购合同
+      text: "同一年度同一标段中，未经批准调整的决算金额不得超过原合同金额。已批准调整的标段转查补充协议。"

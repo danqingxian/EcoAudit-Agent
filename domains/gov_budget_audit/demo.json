@@ -1,0 +1,15 @@
+{
+  "documents": {
+    "GVAPP": "approval.html",
+    "GVCONT": "contract.html",
+    "GVFINAL": "settlement.html"
+  },
+  "examples": [
+    {"rule_id": "budget_allocation", "subject": "LAMP-01", "expected": "consistent"},
+    {"rule_id": "budget_allocation", "subject": "SENSOR-02", "expected": "conflict"},
+    {"rule_id": "budget_allocation", "subject": "SIGN-03", "expected": "consistent"},
+    {"rule_id": "settlement_ceiling", "subject": "LAMP-01", "expected": "conflict"},
+    {"rule_id": "settlement_ceiling", "subject": "SENSOR-02", "expected": "consistent"},
+    {"rule_id": "settlement_ceiling", "subject": "SIGN-03", "expected": "not_applicable"}
+  ]
+}

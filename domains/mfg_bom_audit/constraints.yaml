@@ -1,0 +1,27 @@
+rules:
+  - id: bom_demand
+    type: RATIO_CAPACITY_BOUND
+    label: 定额与排产量推算的本批需求核对
+    lhs: "quota * qty"
+    op: eq
+    rhs: "demand"
+    rtol: 0
+    bindings: {quota: quota, qty: quantity, demand: demand}
+    clause:
+      code: MFG-2607-03
+      stage: 采购技术协议
+      text: "本批按物料编码核验。理论需求量等于生产BOM中的单件定额乘以排产数量。最终验收的累计到货量较协议采购量短缺达到10%时须复核。"
+  - id: receipt_shortfall
+    type: CROSS_DOC_DRIFT
+    label: 最终累计到货短缺筛查
+    lhs: "actual"
+    op: ge
+    rhs: "baseline"
+    rtol: 0
+    threshold: 0.1
+    direction: decrease
+    bindings: {actual: received, baseline: purchase}
+    clause:
+      code: MFG-2607-03
+      stage: 采购技术协议
+      text: "本批按物料编码核验。理论需求量等于生产BOM中的单件定额乘以排产数量。最终验收的累计到货量较协议采购量短缺达到10%时须复核。"

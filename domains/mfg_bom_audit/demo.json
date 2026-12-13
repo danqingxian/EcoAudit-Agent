@@ -1,0 +1,13 @@
+{
+  "documents": {
+    "MFAGREE": "agreement.html",
+    "MFBOM": "bom.html",
+    "MFRECV": "receipt.html"
+  },
+  "examples": [
+    {"rule_id": "bom_demand", "subject": "AL6061-B12", "expected": "consistent"},
+    {"rule_id": "bom_demand", "subject": "SUS304-C08", "expected": "conflict"},
+    {"rule_id": "receipt_shortfall", "subject": "AL6061-B12", "expected": "conflict"},
+    {"rule_id": "receipt_shortfall", "subject": "SUS304-C08", "expected": "consistent"}
+  ]
+}

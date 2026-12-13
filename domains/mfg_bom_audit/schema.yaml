@@ -1,0 +1,8 @@
+domain_id: mfg_bom_audit
+adapter: table
+fields:
+  demand: {label: 理论需求量, unit: "kg", stage: 采购技术协议}
+  purchase: {label: 采购量, unit: "kg", stage: 采购技术协议}
+  quota: {label: 单件定额, unit: "kg/件", stage: 生产BOM}
+  quantity: {label: 排产数量, unit: "件", stage: 生产BOM}
+  received: {label: 累计到货量, unit: "kg", stage: 到货验收单}

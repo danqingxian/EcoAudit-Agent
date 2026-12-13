@@ -1,0 +1,8 @@
+domain_id: gov_budget_audit
+adapter: table
+fields:
+  budget: {label: 批复预算, unit: "万元", stage: 预算批复}
+  reserve: {label: 预留金额, unit: "万元", stage: 预算批复}
+  contract: {label: 合同金额, unit: "元", stage: 采购合同}
+  settled: {label: 决算金额, unit: "元", stage: 竣工决算表}
+  exempt: {label: 调整已批, unit: "1", stage: 竣工决算表}
