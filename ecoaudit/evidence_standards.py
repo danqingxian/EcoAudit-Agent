@@ -10,6 +10,7 @@ import re
 import unicodedata
 
 from ecoaudit.parser.assets import AssetIndex
+from ecoaudit.ontology.standard_resolver import resolve_standard
 
 LIST_SOURCE = "https://www.mee.gov.cn/xxgk2018/xxgk/xxgk06/202012/t20201216_813415.html"
 LIST_GUIDE = "https://www.mee.gov.cn/xxgk2018/xxgk/xxgk15/202012/t20201230_815443.html"
@@ -146,6 +147,21 @@ def review_clause(reference, context, documents: list[AssetIndex], records: list
         if when < date(2023, 9, 28):
             errors.append("现有企业尚未执行，需另核新建企业环评审批或备案时间")
         result["missing_for_determination"] = ["采样、监测方法与工况证明，其他适用标准和排放速率核查"]
+    # Preserve the source-specific gate; only pass evidence-bound scope to
+    # the common resolver. A general clause match cannot override a mismatch.
+    standard = LIST_TITLE if ref.startswith(LIST_TITLE) else COATING_TITLE
+    criteria = dict(context)
+    if standard == LIST_TITLE:
+        criteria.update(pollution_impact=any("污染影响类" in row[3] for row in evidence))
+    else:
+        criteria.update(pollutant="NMHC", monitor="排气筒")
+    resolved = resolve_standard(criteria, standard)
+    selected = resolved["candidates"]
+    result.update(seed_hash=resolved["seed_hash"], seed_version=resolved["seed_version"],
+                  steps=selected[0]["steps"] if selected else [])
+    if resolved["status"] != "applicable" or not any(
+            clause.startswith(ref[len(standard):]) for clause in selected[0]["clauses"]):
+        errors.append("六步适用性校核未通过或缺少所引条款")
     result["applicable_for_review"] = not errors
     if not errors:
         result["verified_context"] = dict(context)

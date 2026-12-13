@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from html import escape
 from pathlib import Path
+import re
 
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
@@ -72,8 +73,15 @@ def render_timeline(graph: dict, *, interactive: bool = False) -> str:
     lookup = ('<form action="/lifecycle" method="get">' + "".join(inputs) +
               '<button class="btn pri">核验并加载</button></form>') if interactive else ""
     summary = "、".join(present) or "暂无已核验原件"
+    version = data.get("snapshot_version")
+    version_note = ""
+    if version:
+        layers = " · ".join(f"{k} {v}" for k,v in sorted(data["layers"].items()))
+        version_note = (f'<details><summary>图谱快照 {_h(version[:12])} · {_h(layers)}</summary>'
+                        f'<code>{_h(version)}</code>规则版本 {_h(data["kg_version"])}'
+                        f'<code>{_h(data["domain_version"])}</code></details>')
     project = _h(data.get("project") or "项目账本")
-    intro = (f'<h1>四阶段账本 · {project}</h1>{lookup}<p>当前已验证阶段范围　{summary}</p>'
+    intro = (f'<h1>四阶段账本 · {project}</h1>{version_note}{lookup}<p>当前已验证阶段范围　{summary}</p>'
              f'<div class="track">{"".join(slots)}</div>'
              '<p>原件校验仅确认文件版本。阶段归属由录入者指定，转引设计值不能证明建成实测值。'
              '未证实的设施对应关系和缺失阶段需补证，核算一致不代表合规。</p>')
@@ -110,19 +118,29 @@ def render_timeline(graph: dict, *, interactive: bool = False) -> str:
     body += _table("跨阶段关联候选", ("原件", "工序", "排口", "尚需核对", "溯源"),
                    links, "未找到同工序、同排口的跨阶段候选。")
     body += _table("核算检查", ("核算项", "公式", "左值", "右值", "状态"), checks, "尚无可核算关系，请补充同口径证据。")
+    flow_checks = data.get("flow_checks", {})
+    if flow_checks:
+        labels = {"insufficient": "缺少可比路径", "consistent": "可比路径一致", "review": "需复核", "conflict": "连接冲突"}
+        results = [(_h(k), _h(v["nodes"]), _h(v["flow_edges"]), _h(labels.get(v["status"], "需复核")))
+                   for k,v in flow_checks.items()]
+        body += _table("原生流程图与正文", ("原件", "图元", "矢量箭头", "路径核验"), results, "")
     top = pages.topbar({"home": "/", "lifecycle": "/lifecycle"}, "lifecycle") if interactive else ""
     return ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1"><title>环评智核 · 四阶段账本</title>'
             f'<style>{pages.css()}{CSS}</style></head><body>{top}<main class="wrap">{body}</main></body></html>')
 
 
-def _lookup(out_dir, reports_dir, codes):
+def _lookup(out_dir, reports_dir, codes, version=None):
     indexes = {}
     for stage, code in codes.items():
         path = manual.index_path(out_dir, code)
         if path is None:
             return {"error": "找不到原件索引，请核对编码。"}, 404
         indexes[stage], _ = manual._read(path, code, reports_dir)
+    from ecoaudit.ontology.graph_store import workspace, replay
+    store = workspace(out_dir, indexes)
+    if version or store.head():
+        return replay(indexes, store, version).graph(), 200
     return build_lifecycle_ledger(indexes).graph(), 200
 
 
@@ -131,8 +149,10 @@ def register(mcp, out_dir: Path, reports_dir: Path):
 
     async def load(request: Request, api: bool):
         params = request.query_params
-        codes = {key: value for key, value in params.items() if value}
-        if (any(key not in STAGES or len(params.getlist(key)) != 1 for key in params)
+        version = params.get("version")
+        codes = {key: value for key, value in params.items() if value and key != "version"}
+        if (any(key not in {*STAGES, "version"} or len(params.getlist(key)) != 1 for key in params)
+                or (version is not None and (not re.fullmatch("[0-9a-f]{64}", version) or not codes))
                 or any(not CODE_RE.fullmatch(code) for code in codes.values())
                 or len(set(codes.values())) != len(codes) or (api and not codes)):
             graph, status = {"error": "请为各阶段填写不同的有效原件编码，缺少的阶段留空。"}, 400
@@ -140,7 +160,7 @@ def register(mcp, out_dir: Path, reports_dir: Path):
             graph, status = {"lifecycle": {"stages": []}}, 200
         else:
             try:
-                graph, status = await run_in_threadpool(_lookup, out_dir, reports_dir, codes)
+                graph, status = await run_in_threadpool(_lookup, out_dir, reports_dir, codes, version)
             except manual.StaleSource:
                 graph, status = {"error": "原件已变更、缺失或未记录摘要，请重新建档。"}, 409
             except (OSError, TypeError, KeyError, ValueError, AttributeError):

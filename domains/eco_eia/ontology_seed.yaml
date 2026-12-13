@@ -1,0 +1,95 @@
+# 本地校核范围，评估日期使用中国大陆日历。只用于选择复核依据。
+version: "2026-12-13.1"
+standards:
+  - id: DB44/814-2010
+    title: 家具制造行业挥发性有机化合物排放标准
+    source: https://std.samr.gov.cn/db/search/stdDBDetailedCNF?id=91D99E4D0D6D2E24E05397BE0A0A3A10
+    guide: https://gdee.gd.gov.cn/attachment/0/431/431088/3349256.pdf#page=70
+    region: 广东省
+    kind: furniture
+    start: "2010-11-01"
+    clauses:
+      - {id: 排气筒VOCs, scope: 有组织, monitor: 排气筒}
+      - {id: 厂界VOCs, scope: 无组织, monitor: 企业边界}
+    exclusions: [非家具行业不可仅凭喷涂工序套用]
+    note: 仅核对登记信息和广东省家具制造行业VOCs治理指引。数值和分时段条款待查原文。
+  - id: DB32/4439-2022
+    title: 工业涂装工序大气污染物排放标准
+    source: https://www.zjg.gov.cn/zjgszwz/fgw01kpcpuegmqtmtnmv/202306/d9e36bf90775480aad907864cffb77c5/files/04d2040b5a1a4aaa9c2eb4547ec3938a.pdf
+    register: https://std.samr.gov.cn/db/search/stdDBDetailed?id=F35F7B9AAC1FA394E05397BE0A0A1FBB
+    region: 江苏省
+    kind: coating
+    start: "2023-03-28"
+    existing: "2023-09-28"
+    immediate_modes: [无组织]
+    clauses:
+      - {id: 第4.1.1条, scope: 有组织, monitor: 排气筒, table: 表1, nmhc: 50, period: 1h}
+      - {id: 第4.2条, scope: 无组织, monitor: 厂区内厂房外, table: 表3, nmhc: 6, period: 1h}
+      - {id: 第4.2条, scope: 无组织, monitor: 厂区内厂房外, table: 表3, nmhc: 20, period: 单次}
+    exclusions: [家具, 汽车, 工程机械, 钢结构, 船舶]
+    note: 浓度限值不替代速率、处理设施折算和其他项目要求。另核批复和许可证。
+  - id: DB33/2146-2018
+    title: 工业涂装工序大气污染物排放标准
+    source: https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web1756/site/attach/0/5a29517b96674843888d1d651239946c.pdf
+    register: https://std.samr.gov.cn/db/search/stdDBDetailedCNF?id=998D2858B4BD98C7E05397BE0A0A95D8
+    region: 浙江省
+    kind: coating
+    start: "2018-11-01"
+    existing: "2019-10-01"
+    clauses:
+      - {id: 第4.1.1至4.1.2条, scope: 有组织, monitor: 排气筒, table: 表1, nmhc: 80, auto_nmhc: 60, period: 1h, special: false}
+      - {id: 第4.1.3条, scope: 有组织, monitor: 排气筒, table: 表2, nmhc: 60, auto_nmhc: 50, period: 1h, special: true}
+      - {id: 第4.2.4条, scope: 无组织, monitor: 厂区内厂房外, table: 表5, nmhc: 10, period: 1h}
+      - {id: 第4.2.4条, scope: 无组织, monitor: 厂区内厂房外, table: 表5, nmhc: 50, period: 单次}
+      - {id: 第4.2.5条, scope: 无组织, monitor: 企业边界, table: 表6, nmhc: 4, period: 1h}
+    exclusions: [浙江省行业标准另有规定时执行行业标准]
+    displaces: GB 16297-1996
+    note: 须另核特别限值地区及生效时间、去除率、单位涂装面积、批复和许可要求。
+  - id: GB 16297-1996
+    title: 大气污染物综合排放标准
+    source: https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqgdwrywrwpfbz/199701/W020230315434443757856.pdf
+    region: 全国
+    kind: general
+    start: "1997-01-01"
+    clauses:
+      - {id: 第1.2及6条, scope: 有组织, monitor: 排气筒}
+      - {id: 第1.2及9.2条, scope: 无组织, monitor: 企业边界}
+    exclusions: [行业国家标准已覆盖的污染源, 适用地方标准已排除的指标]
+    note: 以环评批准日期等判定表1或表2。另核功能区、排气筒高度、等效排气筒及地区实施决定。
+  - id: GB 37822-2019
+    title: 挥发性有机物无组织排放控制标准
+    source: https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqgdwrywrwpfbz/201906/W020190606587693632696.pdf
+    region: 全国
+    kind: fugitive
+    start: "2019-07-01"
+    existing: "2020-07-01"
+    clauses:
+      - {id: 第4、11.2条及附录A, scope: 无组织, monitor: 厂区内厂房外}
+      - {id: 第10.4条, scope: 无组织, monitor: 收集处理系统}
+    exclusions: [国家行业标准对VOCs无组织排放已有规定, 厂界应核对第11.1条转引标准]
+    note: 附录A为资料性附录，按当地实施要求复核。另核提前实施、重点地区以及安全或特殊工艺等效措施。
+  - id: 国家危险废物名录（2025年版）
+    title: 国家危险废物名录（2025年版）
+    source: https://www.mee.gov.cn/gzk/gz/202411/t20241129_1097688.shtml
+    annex: https://www.mee.gov.cn/gzk/gz/202411/W020241129561744030900.pdf#page=24
+    region: 全国
+    kind: waste
+    start: "2025-01-01"
+    supersedes: 国家危险废物名录（2021年版）
+    clauses:
+      - {id: 附表HW49之900-039-49, scope: 废活性炭}
+      - {id: 第3及8条, scope: 废活性炭}
+    exclusions: [餐饮油烟治理, 有机合成食品添加剂脱色, 900-405-06, 772-005-18, 261-053-29, 265-002-29, 384-003-29, 387-001-29]
+    note: 限定复核废活性炭指定来源。豁免环节、条件及内容须按附录另核。
+  - id: 环办环评函〔2020〕688号
+    title: 污染影响类建设项目重大变动清单（试行）
+    source: https://www.mee.gov.cn/xxgk2018/xxgk/xxgk06/202012/t20201216_813415.html
+    guide: https://www.mee.gov.cn/xxgk2018/xxgk/xxgk15/202012/t20201230_815443.html
+    region: 全国
+    kind: change
+    start: "2020-12-16"
+    clauses:
+      - {id: 第6条, scope: 工艺设备变化及排放后果}
+      - {id: 第8条, scope: 废气废水防治措施变化及排放后果}
+    exclusions: [另有行业清单时按行业清单, 第8条需核无组织改有组织及强化改进除外情形]
+    note: 起点取官网公开日期，落款为2020年12月13日。工程数量差异无法单独证明法定后果。

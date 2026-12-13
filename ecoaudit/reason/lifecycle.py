@@ -215,7 +215,7 @@ def _links(edges):
                        documents=[left["document"], right["document"]], ids=[*left["ids"], *right["ids"]])
 
 
-def add_scoped_carbon(ledger: Ledger, documents):
+def parse_lifecycle(documents):
     items = list(documents.items() if isinstance(documents, Mapping) else documents)
     if not items:
         raise ValueError("至少需要一份原件索引")
@@ -252,24 +252,18 @@ def add_scoped_carbon(ledger: Ledger, documents):
             parts = period_sources(idx, row["ids"], positions)
             row["period"] = statistical_basis(parts)
             row["period_ids"] = [a["asset_id"] for a in parts if a["asset_id"] not in row["ids"]]
-            address = _address(project, idx, stage, row, topology)
-            key = row["var"]
+            _address(project, idx, stage, row, topology)
             subject = row["outlet_or_facility"] or row["scope"]
             metric = LABEL.get(row["field"], row["field"])
-            ledger.var(key, f"{idx.project_code} {subject} {row['nature']} {metric}", row["unit"])
-            ledger.vars[key].address = address
-            for aid in row["ids"]:
-                anchor = idx.get(aid)
-                ledger.observe(key, row["value"], aid, anchor.page,
-                               "param_table" if anchor.kind == "CELL" else "text", anchor.text[:90])
+            row["label"] = f"{idx.project_code} {subject} {row['nature']} {metric}"
             records.append(row)
-    from domains.eco_eia.rules import add_constraints
-    from ecoaudit.core.domain_registry import load_domain
-    domain = load_domain()
-    add_constraints(ledger, records, domain, _key)
-    ledger.lifecycle = dict(domain_id=domain.id, domain_version=domain.version, project=project, project_evidence=anchors, stages=list(slots.values()),
-                            pending=pending, topology=edges, observations=records, links=list(_links(edges)))
-    return ledger
+    return dict(project=project, project_evidence=anchors, stages=list(slots.values()),
+                pending=pending, topology=edges, observations=records, links=list(_links(edges)))
+
+
+def add_scoped_carbon(ledger: Ledger, documents):
+    from ecoaudit.ontology.graph_store import build_graph, compile_ledger
+    return compile_ledger(build_graph(documents), ledger)
 
 
 def build_lifecycle_ledger(documents: Mapping[str, AssetIndex] | list[tuple[str, AssetIndex]]) -> Ledger:

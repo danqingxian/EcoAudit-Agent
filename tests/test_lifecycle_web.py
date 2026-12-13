@@ -62,6 +62,25 @@ def test_only_named_stages_and_local_codes(client):
     assert client.get("/api/lifecycle?permit=absent").status_code == 404
 
 
+def test_read_explicit_pinned_version_after_rollback(client, tmp_path):
+    from ecoaudit.ontology.graph_store import build_graph, workspace, resolve_snapshot
+    docs = {"eia": AssetIndex.from_json(tmp_path/"out"/"E_assets.json")}
+    store = workspace(tmp_path/"out", docs)
+    original = store.save(build_graph(docs))
+    graph = store.load(original)
+    assert len(resolve_snapshot(graph, {})["candidates"]) == 7
+    graph.add_node("preview", layer="L4", kind="OntologyProposal")
+    changed = store.save(graph, parent=original)
+    store.rollback(original, actor="test", reason="演练")
+    latest = client.get("/api/lifecycle?eia=E").json()["lifecycle"]
+    assert latest["snapshot_version"] == original
+    url = f"/lifecycle?eia=E&version={changed}"
+    assert changed in client.get(url).text
+    assert client.get("/api" + url).json()["lifecycle"]["layers"]["L4"] > latest["layers"]["L4"]
+    assert client.get("/api/lifecycle?eia=E&version="+"a"*64).status_code == 409
+    assert client.get("/api/lifecycle?eia=E&version=../").status_code == 400
+
+
 def test_static_view_escapes_evidence_and_separates_quoted_from_measured(client):
     graph = client.get("/api/lifecycle?acceptance=A").json()
     data = graph["lifecycle"]

@@ -1,20 +1,20 @@
 """Bind estimates only within the design, outlet and passage that support them."""
 from collections import defaultdict
 
-from ecoaudit.core.declarative_dsl import compile_rule
 
 SINGLE = {"单箱或单级", "单次更换量", "下限", "产废周期"}
 
 
-def add_constraints(ledger, rows, domain, key_for):
+def bind_constraints(rows, domain, key_for):
     """Bind formulas to an explicit row, source passage or single outlet in one document."""
+    result = []
     def relate(key, args, subject=""):
         if len(set(args)) != len(args):
             return
         rule = dict(domain.rules[key])
         if subject:
             rule["label"] = subject + " " + rule["label"]
-        compile_rule(ledger, rule, dict(zip(rule["bindings"], args, strict=True)), cid=key+"_"+key_for(args))
+        result.append((key+"_"+key_for(args), rule, dict(zip(rule["bindings"], args, strict=True))))
     groups = defaultdict(lambda: defaultdict(set))
     for r in rows:
         addr = r["address"]
@@ -45,3 +45,4 @@ def add_constraints(ledger, rows, domain, key_for):
         single, total = twins("单箱或单级"), twins("合计")
         if len(single) == len(total) == 1:
             relate("boxes", [box["var"], *single, *total])
+    return result
