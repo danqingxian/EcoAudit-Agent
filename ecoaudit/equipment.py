@@ -75,6 +75,17 @@ def _identity(idx: AssetIndex) -> dict[str, list[str]]:
                 title = re.sub(r"(?<=项目)\((?:先行|阶段性|部分|分期)\)$", "", title)
                 if re.fullmatch(r"[^:。;《》]{5,120}项目", title):
                     names[title].extend(t.asset_id for t in cover[:i])
+    # Accept a short cover title only when the full declaration is present
+    # and its exact prefix is independently printed in the owner field.
+    if len(names) == 2:
+        short, full = sorted(names, key=len)
+        owners = {}
+        for a in lines:
+            field = re.fullmatch(r"建设单位(?:\(盖章\))?:([^。:;|]{4,60}公司)", norm(a.text))
+            if field and a.page <= 2:
+                owners[field[1]] = a.asset_id
+        if len(owners) == 1 and next(iter(owners)) + short == full:
+            names[full].extend([*owners.values(), *names.pop(short)])
     return {k: list(dict.fromkeys(v))[:4] for k, v in names.items()}
 
 
@@ -140,9 +151,9 @@ def _tables(idx):
     return {k: v for k, v in tables.items() if k not in invalid}
 
 
-def _continued_rows(tables, header, last, name_col, qty_col, unit_col):
+def _continued_rows(tables, header, last, name_col, qty_col, unit_col, header_unit):
     """Recover a headless continuation inside a page border, without relabelling its source cells."""
-    if not (1 in header and norm(header[1].text) == "序号" and 1 in last and unit_col):
+    if not (1 in header and norm(header[1].text) == "序号" and 1 in last and (unit_col or header_unit)):
         return []
     serial = last[1]
     if not serial.bbox or serial.bbox[3] < 580 or not norm(serial.text).isdecimal():
@@ -156,9 +167,10 @@ def _continued_rows(tables, header, last, name_col, qty_col, unit_col):
         if not first or not first.bbox or first.bbox[1] > 130 or first.page != serial.page + 1:
             continue
         for offset, row in enumerate(rows, 1):
-            if (not {1, name_col, unit_col, qty_col} <= row.keys() or
+            if (not {1, name_col, qty_col} <= row.keys() or
                     norm(row[1].text) != str(int(norm(serial.text)) + offset) or
-                    not re.fullmatch(UNIT, norm(row[unit_col].text)) or not _value(row[qty_col])):
+                    (unit_col and (unit_col not in row or not re.fullmatch(UNIT, norm(row[unit_col].text)))) or
+                    not _value(row[qty_col])):
                 break
             if any(c not in header or not header[c].bbox or not a.bbox or
                    any(abs(a.bbox[j] - header[c].bbox[j]) > 3 for j in (0, 2)) for c, a in row.items()):
@@ -168,7 +180,28 @@ def _continued_rows(tables, header, last, name_col, qty_col, unit_col):
     return candidates[0] if len(candidates) == 1 else []
 
 
-def _inventory(idx, actual):
+def _trial_witness(idx, caption, rows, labels):
+    """Only a trial-period schedule, never infer an as-built count from a bare quantity column."""
+    if not re.fullmatch(r"本项目(?:主要)?(?:生产)?设备统计表", caption):
+        return None
+    if not any(re.fullmatch(r"(?:改建|技改|扩建)后增减量", name) for name in labels.values()):
+        return None
+    if not any(a.kind == "TXT" and a.page <= 4 and
+               re.search(r"竣工(?:环境保护|环保)验收(?:监测|调查)?报告", norm(a.text)) for a in idx.assets):
+        return None
+    last = next(iter(rows[-1].values()))
+    if not last.bbox:
+        return None
+    nearby = [a for a in idx.assets if a.kind == "TXT" and a.page == last.page and a.bbox
+              and 0 <= a.bbox[1] - last.bbox[3] <= 45]
+    if nearby:
+        first = min(nearby, key=lambda a: a.bbox[1])
+        if re.match(r"^(?:根据统计,)?本项(?:目)?设备实际(?:试用|试运行)期情况与环评(?:基本)?(?:保持)?一致[。,:]", norm(first.text)):
+            return first.asset_id
+    return None
+
+
+def _inventory(idx, actual, summary=False):
     tables = _tables(idx)
     captions = {(a.page, a.table): norm(a.table_title or "") for a in idx.assets if a.asset_id.endswith("_CAP")}
     schedules = []
@@ -198,11 +231,18 @@ def _inventory(idx, actual):
                     headers.setdefault(c, []).append(a)
                 start += 1
             labels = {c: "".join(norm(a.text) for a in cells) for c, cells in headers.items()}
+            if summary and not ("设备汇总" in caption and "增减量" in caption):
+                continue
             col = _best(labels, actual)
+            trial = None
+            if actual and not col and not any(PLANNED.search(v) or OBSERVED.search(v) for v in labels.values()):
+                trial = _trial_witness(idx, caption, rows, labels)
+                if trial:
+                    col = _label(labels, re.compile(rf"数量\({UNIT}\)"))
             if not col:
                 continue
             unit_col = _label(labels, re.compile("单位|计量单位"))
-            design_col = _best(labels, False) if actual else None
+            design_col = _best(labels, False) if actual and not trial else None
             delta_col = _label(labels, re.compile(r"(?:本次|本项目)?(?:技改|扩建|改建|新增)?(?:增减|新增)(?:量|数量)?"))
             old_col = _label(labels, re.compile(r"(?:现有工程|现有|原有|技改前|改建前|扩建前)(?:数量)?"))
             spec_col = _label(labels, re.compile("规格|型号|型号规格|规格型号|设备型号|规格/型号|型号/规格|设备型号或设施参数"))
@@ -212,7 +252,7 @@ def _inventory(idx, actual):
             hu = next((v for v in units.groups() if v), "") if units else ""
             items = []
             name_head = header[name_col]
-            continuation = _continued_rows(tables, header, rows[-1], name_col, col, unit_col)
+            continuation = _continued_rows(tables, header, rows[-1], name_col, col, unit_col, hu)
             for row in rows[start:] + continuation:
                 name = row.get(name_col)
                 # A wide name heading can span a room and several devices.
@@ -258,6 +298,9 @@ def _inventory(idx, actual):
                                   ids=identifier + [a.asset_id for a in used if a]))
                 if name.table != table:
                     items[-1]["source_table"] = name.table
+                if trial:
+                    items[-1]["trial_evidence"] = trial
+                    items[-1]["ids"].append(trial)
                 if change_note := _change_note(row.get(note_col)):
                     items[-1]["change_note"] = change_note
             if items:
@@ -343,10 +386,15 @@ def compare_equipment(eia: AssetIndex, spec: AssetIndex) -> dict:
         return dict(result, reason="项目名缺失、存在多义或两个项目名不一致")
     title = next(iter(left))
     result.update(project=title, project_evidence=[left[title], right[title]])
+    right_items = _inventory(spec, True)
+    summary = any(item.get("trial_evidence") for item in right_items)
+    if summary:
+        result.update(basis="trial_inventory", note="两表对照的是汇总清单记载数量。验收表后有试用期说明，"
+                      "未设独立实建列。请核实本次验收范围，不能推断现场实测或所有设备已验收。")
     sides = []
-    for idx, actual in [(eia, False), (spec, True)]:
+    for inventory in (_inventory(eia, False, summary), right_items):
         items = defaultdict(list)
-        for row in _inventory(idx, actual):
+        for row in inventory:
             items[norm(row["name"])].append(row)
         sides.append(items)
     if not all(sides):
@@ -366,6 +414,8 @@ def compare_equipment(eia: AssetIndex, spec: AssetIndex) -> dict:
                 a.update(value=a["scope"]["increment"], column=a["scope"]["column"],
                          quantity_id=a["scope"]["increment_id"])
         status, reason = _check(a, b)
+        if summary and status != "insufficient":
+            reason = ("两份清单数量相符" if status == "consistent" else "两份清单数量不同") + "，仅核对记载值"
         diff = b["value"] - a["value"] if status != "insufficient" else None
         rows.append(dict(name=(a or b)["name"], status=status, reason=reason, eia=a, spec=b, delta=diff,
                          design_conflict=bool(a and b and b["design"] is not None and a["value"] is not None and b["design"] != a["value"])))

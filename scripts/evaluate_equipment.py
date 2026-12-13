@@ -112,7 +112,7 @@ def run(folder, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("folder", type=Path, help="Root containing pairs-dev, pairs-a through pairs-d")
+    parser.add_argument("folder", type=Path, help="Root containing pairs-dev, pairs-a through pairs-e")
     parser.add_argument("--out", type=Path, default=ROOT / "out/equipment")
     args = parser.parse_args()
     sys.exit(0 if run(args.folder, args.out) else 1)

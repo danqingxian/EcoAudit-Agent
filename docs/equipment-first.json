@@ -90,5 +90,33 @@
     "ambiguous": [],
     "extra": [],
     "document_reason": null
+  },
+  "E": {
+    "commit": "218e2ae",
+    "source_sha256": "0c9c739ae9189569bdcc72d195e666c02c27e86c50fc1ec28175e4d7e1fdfa06",
+    "prediction_sha256": "bd3ee28cac4cf04ffb723dbcff94ce1c022867aa1ccfec08f06af9431f1fe55b",
+    "comparable": 10,
+    "covered": 0,
+    "strict": 0,
+    "differences": 0,
+    "detected": 0,
+    "insufficient": 0,
+    "correctly_deferred": 0,
+    "false_alerts": 0,
+    "not_matched": [
+      "15kg生产线设备",
+      "15kg护罩生产线设备",
+      "15kg底座生产线设备",
+      "5kg生产线设备",
+      "50kg生产线设备",
+      "5、50kg护罩生产线设备",
+      "5、50kg底座生产线设备",
+      "辅助设备",
+      "检测设备",
+      "丝网印刷机"
+    ],
+    "ambiguous": [],
+    "extra": [],
+    "document_reason": "项目名缺失、存在多义或两个项目名不一致"
   }
 }

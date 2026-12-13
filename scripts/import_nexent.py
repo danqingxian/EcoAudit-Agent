@@ -98,7 +98,7 @@ def template():
     with ZipFile(io.BytesIO(build(MCP)["EcoAudit-Agent.zip"])) as archive:
         bundle = json.loads(archive.read("agent.json"))
         agent = bundle["agent_info"][str(bundle["agent_id"])]
-        require(agent["name"] == "ecoaudit_agent" and len(agent["tools"]) == 21
+        require(agent["name"] == "ecoaudit_agent" and len(agent["tools"]) == 22
                 and all(t["usage"] == "ecoaudit" for t in agent["tools"]), "unexpected_template")
         skills = {}
         for name in agent["skill_names"]:
@@ -208,7 +208,7 @@ def main():
         report["reason"] = str(exc)
         notices = {
             "mount_missing_or_empty": "Nexent 挂载文件缺失或为空。请核对 Docker Desktop 的 WSL 挂载和原数据库目录后再登录导入。",
-            "agent_exists": "同名智能体已存在。打开现有草稿，核查 21 个工具和四个技能的绑定。",
+            "agent_exists": "同名智能体已存在。打开现有草稿，核查 22 个工具和四个技能的绑定。",
             "skill_exists": "已有同名技能。请对照仓库的技能文件，确认版本后从平台手工绑定。",
             "tool_or_service_exists": "发现同名服务或工具。请在平台确认服务地址，刷新工具清单后手工绑定。",
             "mcp_unreachable": "本机平台未能连接 MCP。请检查容器访问路径以及服务是否仍在运行。",

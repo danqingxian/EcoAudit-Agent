@@ -8,6 +8,18 @@
 
 [**下载离线交互演示**](https://github.com/danqingxian/EcoAudit-Agent/raw/refs/heads/main/deliverables/EcoAudit-Demo.html) · [**开发设计文档（Word）**](deliverables/EcoAudit-Design.docx) · [**Nexent 同机导入包**](deliverables/EcoAudit-Agent.zip) · [**Docker Desktop 导入包**](deliverables/EcoAudit-DockerDesktop.zip) · [**十份公开报告实测**](docs/validation.md) · [**选题复审与开源项目对照**](docs/review.md)
 
+## 核对一个真实项目的设备清单
+
+[下载伟强项目逐行核对页](https://github.com/danqingxian/EcoAudit-Agent/raw/refs/heads/main/deliverables/Equipment-A.html) · [六组环评与验收材料的首次测试和回归](docs/equipment.md) · [环评与采购标书](docs/procurement.md) · [涂装参数复核](docs/coating.md)
+
+台州伟强项目的环评第 16 页列了 20 台冲床，验收第 14 页列了 12 台。两个表都写了 1 个水性漆喷漆房，验收备注却把房内喷枪改成了 1 把。用浏览器打开核对页，选择「变更备注待核」查看原文位置。设备数量变化需结合建设阶段和变更依据复核。
+
+也可以在安装依赖后直接核对自己的两份 PDF，输出为本地可搜索的 HTML 和保留证据编号的 JSON。项目名不明确或缺少对应数量列时会说明原因。
+
+```sh
+python scripts/compare_equipment.py eia.pdf acceptance.pdf --out out/my-case
+```
+
 ## 先看一个复核过程
 
 下载上面的 HTML，用浏览器打开即可。演示中的“海棠涂装示范线”及两份 PDF 都是合成材料。打开「跨文件核对」，查看 DA001 的三条装填量证据。设备清单的 1.08 t 与报告第 1 页的 1,080 kg 相符，第 2 页的 300 kg 仍需核实。
@@ -61,12 +73,12 @@ Windows 上已有 Nexent 的用户可查看[Docker 连接与私有草稿配置](
 | --- | --- | --- |
 | 异构材料识别 | PDF、Word、TXT 共用核查规则，PDF 保留原页、文字行和单元格，识别部分矢量流程图 | [工艺图的节点、箭头与候选关系](docs/asset-graph.md) |
 | 低资源领域知识更新 | 从少量工序、物料、因子和工程参数出发，用通报提出候选规则，要求原报告与适用对照，审核后再回查旧报告 | [领域知识](ecoaudit/knowledge/) · [规则验证与版本记录](ecoaudit/evolve/) |
-| Nexent 编排 | 4 个技能分工建档、核算、溯源、规则更新。一个 MCP 服务提供 21 个模板绑定的业务工具 | [接入与验收对话](docs/Nexent.md) · [智能体模板](nexent_config/agent.json) |
+| Nexent 编排 | 4 个技能分工建档、核算、溯源、规则更新。一个 MCP 服务提供 22 个模板绑定的业务工具 | [接入与验收对话](docs/Nexent.md) · [智能体模板](nexent_config/agent.json) |
 | 跨文档推理与追溯 | 对照同一项目中明确标识的设施或排口，保留各文件原值、换算和复核条件。项目名不唯一时停止合并 | [跨文件比对](ecoaudit/reconcile.py) · [按原文选证复算](docs/supplement.md) |
 
 在 Nexent 中可试问「请核对演示报告和设备清单中的 DA001。哪一个装填量得到附件支持？请保留另一种口径，列出原页、计算过程和需要补充的材料。」
 
-**本机联调结果。** Nexent 2.8.5 的三个容器均连通工作台。私有草稿绑定了 21 个业务工具和 4 个技能。模型通过 Nexent 运行服务完成[四轮评测对话](docs/nexent-trace.json)，在两份合成材料上读图、核对附件、用两组原文证据复算，并在用户要求直接定稿时保留了人工确认。评测入口与[网页导入步骤](docs/Nexent.md)分开验证，本轮未登录网页操作导入。
+**本机联调结果。** Nexent 2.8.5 的三个容器均连通工作台。私有草稿绑定了 22 个业务工具和 4 个技能。模型通过 Nexent 运行服务完成[四轮评测对话](docs/nexent-trace.json)，在两份合成材料上读图、核对附件、用两组原文证据复算，并在用户要求直接定稿时保留了人工确认。另在[网页调试](docs/Nexent.md)中核对真实设备清单，确认数量列及变更备注对应的单元格编号。私有草稿未发布。
 
 ## 验证与复现
 
@@ -77,7 +89,7 @@ python -m ecoaudit.evolve.demo
 python scripts/build_skills.py --check
 ```
 
-公开仓库自带合成测试。需要外部原件的测试会显示跳过。另用十份公开 PDF 验证了实际处理范围，其中淮南报告第 135、137 页分别列出 1 和 2 吨/年的废润滑油。新增的两份迁建报告暴露了跨期误报。在区分原有与迁建工程后，保留了对计量口径的追问。纯扫描件返回未读取到有效文字。[实测记录](docs/validation.md)列出各份报告的原件链接、散列值、页码和结果。程序测试通过数不代表行业检出率。**真实报告核算与合成附件比对分别验证**，尚无成对真实设备清单可评估自动关联的准确率。
+公开仓库自带合成测试。需要外部原件的测试会显示跳过。另用十份公开 PDF 验证了实际处理范围，其中淮南报告第 135、137 页分别列出 1 和 2 吨/年的废润滑油。新增的两份迁建报告暴露了跨期误报。在区分原有与迁建工程后，保留了对计量口径的追问。纯扫描件返回未读取到有效文字。[实测记录](docs/validation.md)列出各份报告的原件链接、散列值、页码和结果。程序测试通过数不代表行业检出率。真实设备表另做[按项目留出的测试](docs/equipment.md)。其中部分首次测试整组未能识别，修复后的回归结果单独列出。
 
 `python scripts/build_preview.py` 生成离线演示，`python scripts/build_skills.py` 生成导入包。安装 `python -m pip install "python-docx>=1.1,<2"` 后可运行 `python scripts/build_design.py` 生成设计文档。新文件都写入 `dist/`，仓库中的 [deliverables](deliverables/) 保留发布时的副本。
 
@@ -86,6 +98,6 @@ python scripts/build_skills.py --check
 - 目前聚焦工业涂装的活性炭治理及关联固废，另有部分物料平衡、危废代码和评价因子检查。所有疑点由专业人员确认。**零疑点不等于整份报告通过。**
 - 扫描件需要先做 OCR。图像中的箭头、复杂折线和缺少设备标识的多设施数据仍需人工核对。Word、TXT 页码可能是估算值。
 - 地方文件和工程参考值有适用条件，不能当作全国统一限值。规则发布和回滚由人在审批台操作，聊天指令不能批准规则。
-- 本地服务默认只监听回环地址。只处理有权使用的文件，勿向公网开放。连接 Nexent 或自行启用模型后，片段可能进入模型服务或日志。原件、运行结果、审批记录和模型密钥均不随仓库分发。
+- 本地服务默认只监听回环地址。只处理有权使用的文件，勿向公网开放。连接 Nexent 或自行启用模型后，片段可能进入模型服务或日志。真实 PDF、私有运行记录、审批记录和模型密钥均不随仓库分发。
 
 源码按 [Apache-2.0](LICENSE) 发布。外部报告及引用文件的权利归相应权利人所有。

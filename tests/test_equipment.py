@@ -272,3 +272,38 @@ def test_tool_exposes_per_page_change_notes_and_actual_quantity_id(monkeypatch):
     assert page["rows"][0]["spec"]["quantity_id"] == "ACC_R2C2"
     other = ecoaudit_mcp.t_equipment("EIA", "ACC", offset=page["next_offset"], limit=1)
     assert not other["change_notes"] and other["counts"] == page["counts"]
+
+
+@pytest.mark.parametrize("owner,ok", [("华东制造有限公司", True), ("华西制造有限公司", False), ("", False)])
+def test_title_prefix_needs_the_same_declared_owner(owner, ok):
+    full = "华东制造有限公司" + PROJECT
+    eia = _eia(headings=[("TXT", "项目名称：" + PROJECT), ("TXT", "建设单位（盖章）：" + owner)])
+    eia.add(Asset("FULL", 4, "ROW", "建设项目名称 " + full, []))
+    result = compare_equipment(eia, _spec(headings=[("TXT", "项目名称：" + full)]))
+    assert bool(result["rows"]) == ok
+
+
+@pytest.mark.parametrize("statement,top,ok", [
+    ("本项目设备实际试运行期情况与环评一致。", 410, True),
+    ("本项目设备实际试运行期情况与环评一致。", 110, False),
+    ("本项目设备实际试运行期情况与环评一致。", 530, False),
+    ("本项目设备实际试运行期情况与环评不一致。", 410, False),
+    ("计划本项目设备实际试运行期情况与环评一致。", 410, False),
+    ("本项目设备实际试运行期情况与环评一致性待核实。", 410, False)])
+def test_bare_trial_counts_are_only_records_and_need_local_evidence(statement, top, ok):
+    header = ["序号", "设备名称", "数量（台套）", "备注", "技改后增减量"]
+    data = [1, "整机生产线", 3, "现有", 0]
+    eia = _document("EIA", header, data, caption="主要设备汇总及技改后增减量")
+    spec = _document("ACC", header, data, caption="本项目主要设备统计表",
+                     headings=[("TXT", PROJECT + "竣工环境保护验收监测报告表")])
+    for cell in spec.assets:
+        if cell.kind == "CELL":
+            cell.bbox = [30*cell.col, 360, 30*(cell.col+1), 395]
+    spec.add(Asset("WITNESS", 6, "TXT", statement, [10, top, 430, top+12]))
+    result = compare_equipment(eia, spec)
+    assert bool(result["rows"]) == ok
+    if ok:
+        assert result["basis"] == "trial_inventory" and "未设独立实建列" in result["note"]
+        assert result["rows"][0]["spec"]["design"] is None
+        assert "WITNESS" in result["rows"][0]["spec"]["ids"]
+        assert not compare_equipment(_eia(), spec)["rows"]

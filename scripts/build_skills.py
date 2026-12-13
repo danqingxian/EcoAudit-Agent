@@ -43,7 +43,7 @@ def build(mcp_url: str | None = None) -> dict[str, bytes]:
     tools = agent["tools"]
     names = {tool["name"] for tool in tools}
     if (len(names) != len(tools) or not {"audit_report", "review_carbon_balance",
-            "extract_asset_graph", "reconcile_carbon_documents"} <= names):
+            "extract_asset_graph", "reconcile_carbon_documents", "compare_equipment_inventory"} <= names):
         raise ValueError("Duplicate or missing core MCP tools")
     for tool in tools:
         if (tool["source"] != "mcp" or tool["usage"] != server["mcp_server_name"]

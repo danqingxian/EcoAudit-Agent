@@ -1,7 +1,7 @@
 """Build the Chinese competition brief. Optional dependency: python -m pip install 'python-docx>=1.1,<2'.
 
 Run python scripts/build_design.py. No project files, original reports, browser login or model API are needed.
-The published counts below are a fixed, anonymized acceptance run. They are not calculated from a user's uploads.
+Published counts describe fixed public and synthetic examples. They are not derived from users' uploads.
 """
 from pathlib import Path
 import json
@@ -24,7 +24,8 @@ FONT = "微软雅黑"
 WIDTH = 17.0
 TOOLS = [
     ("建档与图表", ["list_reports", "parse_report", "search_assets", "get_table", "extract_asset_graph"]),
-    ("整份与跨文档核查", ["audit_report", "reconcile_carbon_documents", "review_carbon_balance"]),
+    ("整份与跨文档核查", ["audit_report", "reconcile_carbon_documents", "review_carbon_balance",
+                         "compare_equipment_inventory"]),
     ("工程核算与诊断", ["audit_activated_carbon", "check_replacement_cycle", "check_mass_balance", "diagnose_root_cause"]),
     ("物料与行业知识", ["compute_component_mass", "query_standard", "screen_tvoc", "match_hazwaste_code"]),
     ("证据复核", ["verify_finding", "crop_evidence"]),
@@ -97,7 +98,8 @@ footer = fmt(sec.footer.paragraphs[0], 15)
 footer.alignment = WD_ALIGN_PARAGRAPH.RIGHT
 run(footer, "工业涂装项目环评送审前复核      /      ", 9, SUB)
 footer._p.append(tag("fldSimple", instr="PAGE"))
-run(footer, "   /   6", 9, SUB)
+run(footer, "   /   ", 9, SUB)
+footer._p.append(tag("fldSimple", instr="NUMPAGES"))
 
 # Conservative vertical budget for environments without a Word renderer.
 heights = []
@@ -187,7 +189,7 @@ grid([("复核项目","按公式取值","按参数表取值"),
 para("试算假设每次更换整套活性炭。两种取值会改变判断。请对照设备清单和更换计划，核实 300 kg 指单箱、单级还是整套装置。程序保留两个原值。")
 h("工程师收到的复核结果")
 para("每条疑点附上原文片段、来源页和复算依据。工程师可以追问原文来自哪里、改用另一组参数会怎样，以及还缺哪一份材料。资料不足时，工作台会说明未覆盖的范围。复核人负责确认实际工况、修订报告并决定是否送审。")
-para("首版聚焦活性炭治理及关联固废，兼查物料平衡、危废代码和部分评价因子。")
+para("核对设备数量时，还要考虑建设阶段。温州某迁建项目的环评列出了 2 号喷漆房，先行验收时这间喷漆房尚未建设。第 6 页展示复核人怎样查证差异及其原因。")
 
 
 page("Nexent 如何组织核查")
@@ -198,10 +200,10 @@ grid([("技能","何时调用","交给下一步的内容"),
       ("工程核算","需要比对参数或计算差值","列出候选值、单位、公式和假设，标明缺项"),
       ("溯源复核","需要解释某条疑点","核对证据编号与引文，提供原页截图和待核实事项"),
       ("通报学习","新增通报或查询规则状态","生成候选和验证记录，由人工审核后再复查旧报告")], [3.1, 5.2, 8.7])
-h("智能体模板绑定的 21 个业务工具")
+h(f"智能体模板绑定的 {sum(len(group) for _, group in TOOLS)} 个业务工具")
 grid([("功能","MCP 工具名")]+[(name, "   ".join(group)) for name, group in TOOLS], [4.2, 12.8], 1)
 h("一次请求的执行路径")
-para("整份核查由 audit_report 统一完成建档和初筛。追问装置归属时，智能体再检索工艺图和参数表。用户补充设备清单后，系统给清单分配独立编码，比较同一项目中具有明确标识的设施。模型负责调度和解释，质量与单位换算由程序完成。")
+para("智能体用 audit_report 为主报告建档和初筛，再用 parse_report 为附件单独建档。对比设备数量时，它用两份文件的编码调用设备清单工具。复算废炭量时，它改用同一设施的原文证据。模型负责选用工具和解释结果，程序负责计算。")
 para("默认离线核算不调用外部模型。连接 Nexent 对话模型前，需要确认允许哪些材料离开本地环境。审批口令仅在审批台使用，智能体没有批准和回滚工具。")
 
 
@@ -210,7 +212,7 @@ para("先确定数字属于哪份文件和哪套设施，再比较数值。每�
 h("将正文和跨页表还原为同一组事实")
 para("PDF 解析同时保留物理页、坐标、版面行和单元格。页首续表只有在前表接近页底、列数相同且左右边界接近时才接续。程序再把同一框线行内的换行内容合并为逻辑行，避免把代码、数值和相邻行错配。Word 依据文档分页信息标注来源，无法定位时说明估算方式。")
 para("程序沿矢量图中的直线识别箭头和文字。南京样本第 49 页图 4-1 有 7 条连线被识别。两条喷漆支路经不同预处理后汇合。图表间的候选关联留给复核人确认。")
-h("跨文档比对与守恒核算")
+h("活性炭参数比对与守恒核算")
 grid([("步骤","判断条件和处理方法"),
       ("确认可比性","同批比较 2 至 8 份材料。项目名必须唯一且一致，记录须包含目标设备或排口编号。一个排口可能对应多台设备。"),
       ("统一计量口径","保留原文数字与单位，质量统一为千克。单套用量乘以套数，整组总量只计一次。缺失量不得当成零。"),
@@ -250,10 +252,34 @@ grid([("编号","页数","范围","疑点","自洽通过","复核观察"),
       ("SCAN","153","无文字层","0","0","扫描件未能自动读取第 104 页的数据")],
      [1.6, 1.4, 2.3, 1.5, 2.3, 7.9])
 para("V1 和 V2 首次核查时各有一处误报，原因是把迁建前后的固废数据放在一起比较。修复后保留 V2 的活性炭口径提示。自洽通过只统计实际执行且相符的检查，零疑点不代表整份报告合格。")
-h("让复核人确认原文，再比较结果")
+h("复核人如何确认跨页证据")
 para("V2 第 75 页提到每批 4 吨、每年 4 批，另有年吸附量 2.27 吨。年废炭量的字段名和数字分在两页。复核人查看两页原文并确认整批报废、无再生和库存变化后，工作台按 4 × 4 + 2.27 复算，得到 18.27 吨，与填报量相符。")
 h("目前能验证到哪一步")
-para("十份材料均为单份报告，未取得同项目配套的真实设备清单。跨文件核对使用合成材料。样本已经用于修复，缺少独立专家标注，尚不能估计行业准确率或节省工时。")
+para("上表只统计单份报告核查。样本已用于修复，缺少独立专家标注，尚不能估计行业准确率或节省工时。下一页另用同一项目的两份公开文件核对设备数量。")
+
+
+page("环评与先行验收的设备数量核对")
+para("温州市单意电器股份有限公司年产 100 万套发夹迁建项目在先行验收时的年产能为 65 万套。程序逐行核对两份公开文件中的 18 项设备，发现 15 项数量相符，3 项存在差异。复核人需要先查清这次验收涵盖哪些工序。", True)
+h("如何选取两张表中的可比数据")
+para("2023 年 10 月的环评报告表在 PDF 第 19 页表 2-6 区分迁建前、迁建后和变化量。2024 年 10 月的先行验收报告在 PDF 第 17 页表 2-3 同时列出环评设计数量和实际数量。下表对比环评的“迁建后”列和验收的“实际数量”列，另列烘道作为对照。")
+grid([("设备","迁建后规划","验收实际","实际减规划","验收报告中的线索"),
+      ("喷砂机","1 台","0 台","−1 台","外购铝片无需喷砂"),
+      ("抛光机","2 台","0 台","−2 台","外购铝片无需抛光"),
+      ("2 号喷漆房","1 个","0 个","−1 个","先行验收时尚未建设"),
+      ("烘道","3 条","3 条","0 条","数量相符，用于喷涂后烘干")],
+     [3.0, 2.7, 2.5, 2.7, 6.1])
+h("为何喷砂机少了 1 台")
+para("环评记录迁建前有 4 台喷砂机，迁建后计划保留 1 台，原表变化量为减少 3 台。本次比较的是计划的 1 台与实建的 0 台。验收表下注明，外购铝片无需喷砂和抛光。复核时应对照原料采购要求和工艺路线，确认相关产尘工序是否取消。")
+h("还需要向项目方核实什么")
+para("对照验收范围和后续建设计划，确认 2 号喷漆房何时建设、对应的废气收集设施是否同步配置。仅凭先行验收数量少于规划，不能认定违规。设备数量相符时，仍需另查型号、处理能力和运行时间。")
+para("本项目的两份公开文件用于开发和回归测试，验证范围限于设备数量。第 7 页另用合成材料验证跨文件装填量比对与废炭量复算。")
+p = fmt(doc.add_paragraph(), 17, before=2)
+link(p, "环评原表第 19 页", "https://sthjt.zj.gov.cn/cms_files/jcms1/web1756/site/attach/0/8c40ed91e5744cf088d0a189d544cd41.pdf#page=19")
+run(p, "      ")
+link(p, "验收清单第 17 页", "https://24979111.s21i.faiusr.com/61/ABUIABA9GAAg0cbWuAYozPC6lgI.pdf#page=17")
+run(p, "      ")
+link(p, "设备数量比对与复现步骤", "https://github.com/danqingxian/EcoAudit-Agent/blob/main/docs/equipment.md")
+heights[-1] += 19
 
 
 page("本地复现与查证")
@@ -267,10 +293,10 @@ grid([("操作","命令"),
       ("生成导入包","python scripts/build_skills.py"),
       ("启动本机服务","python mcp_servers/ecoaudit_mcp.py --port 8900")],
      [5.3, 11.7], 1)
-para("在 Nexent 2.8.5 中注册名为 ecoaudit 的服务，同机地址为 http://127.0.0.1:8900/sse。导入 dist/EcoAudit-Agent.zip，选择对话模型，检查 21 个工具和 4 个技能的绑定。若后端位于容器中，请按部署指南配置可访问的宿主机地址。")
+para("在 Nexent 2.8.5 中注册名为 ecoaudit 的服务，同机地址为 http://127.0.0.1:8900/sse。导入 dist/EcoAudit-Agent.zip，选择模型，检查 22 个工具和 4 个技能的绑定。容器部署请按接入说明配置宿主机地址。")
 h("验收对话与当前边界")
 para("将合成主报告和设备清单分别建档为 DEMO 和 SPEC，要求智能体核对 DA001。清单中的 1.08 t 应与正文的 1080 kg 匹配，同时保留表内 300 kg。按两个候选装填量分别复算，合成报告的年废炭量差额应为 0 kg 和 3120 kg。检查工具执行记录及引用页。")
-para("本机 Nexent 2.8.5 的三个容器均连通核查服务。私有草稿绑定 21 个工具和 4 个技能。模型在平台评测入口完成四轮对话，核对工艺图、比对附件、复算两种取值，并拒绝代替复核人定稿。网页导入流程仍需单独验证。")
+para("此前绑定 21 个工具的私有草稿完成了四轮评测，涵盖读图、比对附件、复算和拒绝代为定稿。合成样例也通过了 Nexent 网页调试。复现新增的设备数量核对时，向 compare_equipment_inventory 传入环评与验收报告的建档编码。")
 h("参考资料与复现入口")
 for name, target, note in [
     ("项目源码与操作说明", "https://github.com/danqingxian/EcoAudit-Agent", "含示例、测试和人工选证参数"),
@@ -289,12 +315,12 @@ doc.save(OUT)
 with ZipFile(OUT) as archive:
     assert archive.testzip() is None
     xml = archive.read("word/document.xml")
-    assert xml.count(b"<w:pageBreakBefore") == 5
-    assert xml.count(b"<w:hyperlink ") == 5
-    assert xml.count(b"<w:tbl>") == 7
+    assert xml.count(b"<w:pageBreakBefore") == 6
+    assert xml.count(b"<w:hyperlink ") == 8
+    assert xml.count(b"<w:tbl>") == 8
 assert max(heights) < (sec.page_height-sec.top_margin-sec.bottom_margin) / 12700
 review = Document(OUT)
-assert len(review.sections) == 1 and len(review.tables) == 7
+assert len(review.sections) == 1 and len(review.tables) == 8
 assert all(len(row.cells) == len(t.columns) for t in review.tables for row in t.rows)
 print(OUT.name, "Estimated points per page:", [round(h) for h in heights],
       "Available:", round((sec.page_height-sec.top_margin-sec.bottom_margin) / 12700))

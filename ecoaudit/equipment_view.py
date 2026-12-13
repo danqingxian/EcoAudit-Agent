@@ -101,7 +101,7 @@ def _entry(row, urls, number):
     for i, key in enumerate(("eia", "spec")):
         item = row.get(key)
         candidates = (row.get("candidates") or [[], []])[i]
-        cells.append(_cell(item, candidates, ("环评", "实建")[i]))
+        cells.append(_cell(item, candidates, ("环评", "验收清单")[i]))
         evidence = "".join(_evidence(x, urls[i]) for x in ([item] if item else candidates))
         sides.append(f'<section><h3>{_SIDES[i]}</h3>{evidence or "未取得可对应的设备行"}</section>')
     flag = '<small class="flag">设计列待核</small>' if conflict else ""
@@ -147,9 +147,9 @@ def render_html(result: dict, sources: list[str] | None = None) -> str:
     content = f"""
 <div class="tools"><div role="group" aria-label="按核对状态筛选">{buttons}</div>
 <label><span aria-hidden="true"></span><input type="search" aria-label="检索设备名称" placeholder="检索设备名称"></label></div>
-<div class="caption"><span>差额 = 实建数量 − 环评数量　·　页码从 PDF 首页起算</span>
+<div class="caption"><span>差额 = 验收清单数量 − 环评数量　·　页码从 PDF 首页起算</span>
 <span aria-live="polite" id="count">显示 {len(rows)} 项</span></div>
-<div class="sheet"><div class="head grid"><span>序号　设备名称</span><span>环评数量</span><span>实建数量</span>
+<div class="sheet"><div class="head grid"><span>序号　设备名称</span><span>环评数量</span><span>验收清单数量</span>
 <span>差额</span><span>核对结果</span><span>原文</span></div>
 {''.join(_entry(row, urls, i) for i, row in enumerate(rows, 1))}
 <p id="empty" hidden>没有匹配的设备，请切换筛选条件或清空检索词。</p></div>""" if rows else (

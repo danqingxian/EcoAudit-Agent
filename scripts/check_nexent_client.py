@@ -47,7 +47,7 @@ def bindings(url):
             with ZipFile(io.BytesIO(archive.read(f"skills/{skill}.zip"))) as nested:
                 require(nested.read(f"{skill}/SKILL.md"), f"Missing skill: {skill}")
     names = {item["class_name"] for item in agent["tools"]}
-    require(len(names) == 21, f"Expected 21 business tools, found {len(names)}")
+    require(len(names) == 22, f"Expected 22 business tools, found {len(names)}")
     return names
 
 
@@ -102,6 +102,9 @@ def exercise(url, schemas):
         require(graph["summary"]["flow_edges"] == 2, "Synthetic diagram should have two edges")
         cross = call("reconcile_carbon_documents", report_codes=["DEMO", "SPEC"], facility_id="DA001")
         require(cross["status"] == "review", "Missed cross-document discrepancy")
+        guard = call("compare_equipment_inventory", eia_code="DEMO", acceptance_code="SPEC")
+        require(guard["status"] == "insufficient" and not guard["rows"],
+                "A carbon specification is not an acceptance inventory")
         rows = [r for r in cross["evidence"] if r["document"] == "DEMO"]
 
         def pick(field, page=1):

@@ -53,7 +53,7 @@ class FakeNexent:
         if path == "/agent/update":
             assert "agent_id" not in payload and payload["version_no"] == 0
             assert payload["ingroup_permission"] == "PRIVATE" and "model_ids" not in payload
-            assert payload["enabled_tool_ids"] == list(range(100, 121))
+            assert payload["enabled_tool_ids"] == list(range(100, 122))
             assert payload["enabled_skill_ids"] == list(range(200, 204))
             self.draft = dict(payload, agent_id=42, tools=self.tools)
             return {"agent_id": 42}
@@ -74,7 +74,7 @@ def test_new_private_draft_only():
     api, report = FakeNexent(), {}
     imp.create_draft(api, report, *imp.template())
     assert report["status"] == "verified"
-    assert (report["verified_tools"], report["verified_skills"]) == (21, 4)
+    assert (report["verified_tools"], report["verified_skills"]) == (22, 4)
     assert api.calls.count("/agent/update") == api.calls.count("/mcp/add") == 1
     assert api.calls.count("/skills") == 4
 
