@@ -69,6 +69,32 @@ def test_model_mismatch_preserves_acceptance_change_without_joining():
     assert row["status"] == "insufficient" and row["delta"] is None and "+1 台" in row["reason"]
 
 
+@pytest.mark.parametrize("serial,shift,missing,expected", [(1, 0, False, 2), (2, 0, False, 0),
+                                                          (1, 6, False, 0), (1, 0, True, 0)])
+def test_header_alone_at_page_foot(serial, shift, missing, expected):
+    eia = _document("EIA", ["序号", "设备名称", "型号", "数量（台/套）"])
+    for c in eia.assets:
+        if c.kind == "CELL":
+            c.bbox = [c.col*30, 730, c.col*30+30, 748]
+    for r, name in enumerate(["折边机", "卷板机"], 1):
+        for col, text in enumerate([str(serial+r-1), name, "/", "3"], 1):
+            if missing and col == 3:
+                continue
+            x = col*30+shift
+            eia.add(Asset(f"EIA_P009_R{r}C{col}", 9, "CELL", text, [x, 50+20*r, x+30, 70+20*r],
+                          "p9-1", row=r, col=col))
+    acc = _document("ACC", ["序号", "设备名称", "环评数量(台)", "实际数量(台)"],
+                    [1, "折边机", 3, 2], [2, "卷板机", 3, 3],
+                    ["序号", "原料名称", "环评用量", "现场耗量"], [1, "钢材", 200, 220],
+                    headings=[("TXT", "项目名称：" + PROJECT + "（先行）")])
+    result = compare_equipment(eia, acc)
+    assert len(result["rows"]) == expected
+    if expected:
+        assert result["counts"] == {"different": 1, "consistent": 1} and "部分建设阶段" in result["note"]
+        assert all(row["eia"]["page"] == 9 for row in result["rows"])
+        assert {"EIA_R1C4", "EIA_P009_R1C4"} <= set(result["rows"][0]["eia"]["ids"])
+
+
 @pytest.mark.parametrize("headings", [
     [("TXT", PROJECT + "竣工环境保护验收监测报告表")],
     [("TXT", "青云机电"), ("TXT", "设备制造项目"), ("TXT", "竣工环境保护验收监测报告表")],

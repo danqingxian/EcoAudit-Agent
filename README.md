@@ -8,21 +8,29 @@
 
 [**下载离线交互演示**](https://github.com/danqingxian/EcoAudit-Agent/raw/refs/heads/main/deliverables/EcoAudit-Demo.html) · [**开发设计文档（Word）**](deliverables/EcoAudit-Design.docx) · [**Nexent 同机导入包**](deliverables/EcoAudit-Agent.zip) · [**Docker Desktop 导入包**](deliverables/EcoAudit-DockerDesktop.zip) · [**十份公开报告实测**](docs/validation.md) · [**选题复审与开源项目对照**](docs/review.md)
 
-## 核对一个真实项目的设备清单
+## 核对同一项目的设备清单和活性炭参数
 
 [下载伟强项目逐行核对页](https://github.com/danqingxian/EcoAudit-Agent/raw/refs/heads/main/deliverables/Equipment-A.html) · [六组环评与验收材料的首次测试和回归](docs/equipment.md) · [环评与采购标书](docs/procurement.md) · [涂装参数复核](docs/coating.md)
 
 台州伟强项目的环评第 16 页列了 20 台冲床，验收第 14 页列了 12 台。两个表都写了 1 个水性漆喷漆房，验收备注却把房内喷枪改成了 1 把。用浏览器打开核对页，选择「变更备注待核」查看原文位置。设备数量变化需结合建设阶段和变更依据复核。
 
-也可以在安装依赖后直接核对自己的两份 PDF，输出为本地可搜索的 HTML 和保留证据编号的 JSON。项目名不明确或缺少对应数量列时会说明原因。
+[下载伟强项目活性炭核对页](https://github.com/danqingxian/EcoAudit-Agent/raw/refs/heads/main/deliverables/Carbon-A.html) · [新项目首次测试、修复与回归](docs/paired.md)
+
+同一项目环评第 34 页写明单箱约 900 kg、三箱共 2,700 kg。验收第 59 页脚注引用的设计值为 4,332 kg。两份文件记载的总量相差 1,632 kg，现场装填量仍需查运行台账。
+
+六组新项目分四轮首次测试，设备严格命中 0/159，活性炭证据覆盖 6/31。修复跨页表头、合并单元格、项目名称和计量口径后，原样本复测分别为 156/159、31/31。设备数量差异检出 12/14，剩余两行因型号冲突待核。新格式仍需人工检查漏表情况，具体见[逐项结果与原件](docs/paired.md)和[Nexent 网页实测](docs/Nexent.md)。
+
+安装依赖后，依次传入完整环评和验收 PDF，无需指定页码、排口或数值。
 
 ```sh
 python scripts/compare_equipment.py eia.pdf acceptance.pdf --out out/my-case
 ```
 
+打开 `out/my-case/comparison.html` 看设备数量和变更备注，打开 `carbon.html` 看装填量、换炭间隔、频次和年废炭量。两份同名 JSON 保留原件指纹及证据编号。项目名无法唯一匹配时停止比对。缺少共同设施编号时，参数差异仅供项目层面复核。
+
 ## 先看一个复核过程
 
-下载上面的 HTML，用浏览器打开即可。演示中的“海棠涂装示范线”及两份 PDF 都是合成材料。打开「跨文件核对」，查看 DA001 的三条装填量证据。设备清单的 1.08 t 与报告第 1 页的 1,080 kg 相符，第 2 页的 300 kg 仍需核实。
+下载页首的离线交互演示，用浏览器打开即可。演示中的“海棠涂装示范线”及两份 PDF 都是合成材料。打开「跨文件核对」，查看 DA001 的三条装填量证据。设备清单的 1.08 t 与报告第 1 页的 1,080 kg 相符，第 2 页的 300 kg 仍需核实。
 
 假设每批整套更换，全年使用 4 批，吸附比例按报告的 15% 取值，需吸附的有机物为 527.4 kg/年。
 
@@ -73,12 +81,12 @@ Windows 上已有 Nexent 的用户可查看[Docker 连接与私有草稿配置](
 | --- | --- | --- |
 | 异构材料识别 | PDF、Word、TXT 共用核查规则，PDF 保留原页、文字行和单元格，识别部分矢量流程图 | [工艺图的节点、箭头与候选关系](docs/asset-graph.md) |
 | 低资源领域知识更新 | 从少量工序、物料、因子和工程参数出发，用通报提出候选规则，要求原报告与适用对照，审核后再回查旧报告 | [领域知识](ecoaudit/knowledge/) · [规则验证与版本记录](ecoaudit/evolve/) |
-| Nexent 编排 | 4 个技能分工建档、核算、溯源、规则更新。一个 MCP 服务提供 22 个模板绑定的业务工具 | [接入与验收对话](docs/Nexent.md) · [智能体模板](nexent_config/agent.json) |
-| 跨文档推理与追溯 | 对照同一项目中明确标识的设施或排口，保留各文件原值、换算和复核条件。项目名不唯一时停止合并 | [跨文件比对](ecoaudit/reconcile.py) · [按原文选证复算](docs/supplement.md) |
+| Nexent 编排 | 4 个技能分工建档、核算、溯源、规则更新。MCP 服务可见 24 个工具，模板绑定其中 23 个业务工具 | [接入与验收对话](docs/Nexent.md) · [智能体模板](nexent_config/agent.json) |
+| 跨文档推理与追溯 | 自动核对环评与验收中的设备数量和活性炭参数。已知设施编号时可按编号核对附件，保留原值、换算和复核条件 | [整份文件核对](docs/paired.md) · [按设施编号比对](ecoaudit/reconcile.py) · [按原文选证复算](docs/supplement.md) |
 
 在 Nexent 中可试问「请核对演示报告和设备清单中的 DA001。哪一个装填量得到附件支持？请保留另一种口径，列出原页、计算过程和需要补充的材料。」
 
-**本机联调结果。** Nexent 2.8.5 的三个容器均连通工作台。私有草稿绑定了 22 个业务工具和 4 个技能。模型通过 Nexent 运行服务完成[四轮评测对话](docs/nexent-trace.json)，在两份合成材料上读图、核对附件、用两组原文证据复算，并在用户要求直接定稿时保留了人工确认。另在[网页调试](docs/Nexent.md)中核对真实设备清单，确认数量列及变更备注对应的单元格编号。私有草稿未发布。
+**本机联调结果。** Nexent 2.8.5 的三个容器均连通工作台。私有草稿绑定了 23 个业务工具和 4 个技能。早期版本通过 Nexent 运行服务完成[四轮评测对话](docs/nexent-trace.json)，在两份合成材料上读图、核对附件、用两组原文证据复算，并在用户要求直接定稿时保留了人工确认。另在[网页调试](docs/Nexent.md)中核对真实设备清单，确认数量列及变更备注对应的单元格编号。私有草稿未发布。
 
 ## 验证与复现
 

@@ -473,5 +473,42 @@
       "outlet_expected": 0,
       "outlet_matched": 0
     }
+  },
+  "K": {
+    "commit": "eda7e76",
+    "prediction_sha256": "fd4f4b61be26fec406d7dce9f83d4e0360a77872c68943fad5c9872180892045",
+    "equipment": {
+      "comparable": 9,
+      "covered": 0,
+      "strict": 0,
+      "differences": 7,
+      "detected": 0,
+      "insufficient": 1,
+      "correctly_deferred": 0,
+      "false_alerts": 0,
+      "not_matched": [
+        "注塑机",
+        "吹塑机",
+        "塑料焊接机",
+        "钻床",
+        "数控车床",
+        "气泵",
+        "搅拌机",
+        "破碎机",
+        "试水机",
+        "台钻"
+      ],
+      "ambiguous": [],
+      "extra": [],
+      "document_reason": "未同时识别环评数量列和验收实际数量列，需复核表头或扫描件"
+    },
+    "carbon": {
+      "expected": 0,
+      "matched": 0,
+      "missing": [],
+      "additional": [],
+      "outlet_expected": 0,
+      "outlet_matched": 0
+    }
   }
 }

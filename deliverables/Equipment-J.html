@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-V4Q28fpu3vwx/Hq07pQFdsjVWcPOqymXQ6bNaAekeM0='; base-uri 'none'; form-action 'none'">
+<title>设备清单核对 · 台州市椒江马庄五金塑料厂年产1200吨塑料泡沫的技术改造项目</title><style>
+*{box-sizing:border-box;min-width:0}
+:root{--ink:#17313d;--muted:#526873;--accent:#006a61;--line:#dde5e7;--soft:#eff6f5}
+body{margin:0;color:var(--ink);background:#f6f8f9;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div,main{max-width:1180px;width:92%;margin:auto}
+header>div,.heading,.tools,.caption,.name,.tools>div,label,.ids{display:flex;align-items:center;gap:12px}
+header>div{height:64px}
+.logo{font-weight:750;font-size:18px;color:var(--accent);letter-spacing:.05em;display:flex;align-items:center;gap:12px}
+.logo:before{content:"";width:22px;height:24px;background:linear-gradient(to top,var(--accent) 40%,transparent 40%) left,
+linear-gradient(to top,var(--accent) 70%,transparent 70%) center,linear-gradient(to top,var(--accent) 100%,transparent 100%) right;background-size:25% 100%;background-repeat:no-repeat}
+.sub{border-left:1px solid var(--line);padding-left:14px;font-size:13px;color:var(--muted)}
+main{padding:34px 0}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,3vw,31px);line-height:1.3;letter-spacing:.02em}
+.heading span{color:var(--muted);border:1px solid #bfced1;border-radius:5px;padding:2px 10px;font-size:13px}
+.project{margin:8px 0 17px;font-size:17px;font-weight:550}
+.notice,.empty{background:var(--soft);border-left:3px solid var(--accent);padding:12px 16px;color:#37535a;font-size:14px}
+.empty{background:#fff5e6;border-color:#a1580d;margin:24px 0}
+.tools,.caption{justify-content:space-between;flex-wrap:wrap}
+.tools{margin-top:25px}
+.tools>div{gap:5px;flex-wrap:wrap}
+button,input{font:inherit;color:inherit;background:transparent;border:none}
+button,summary{cursor:pointer}
+button{padding:8px 13px;border-radius:7px;font-size:14px;font-weight:550}
+button:hover,summary:hover{background:#e8f3f1}
+:focus-visible{outline:3px solid #128885;outline-offset:2px}
+button b{margin-left:4px;font-size:13px;opacity:.9}
+button[aria-pressed=true]{background:#125d59;color:white}
+#print{margin-left:auto;border:1px solid #b8c9cb;padding:6px 15px}
+label{border:1px solid #c8d6da;border-radius:7px;background:white;padding:0 13px;gap:14px}
+label span{width:13px;height:13px;border:1.7px solid var(--muted);border-radius:50%;position:relative}
+label span:after{content:"";position:absolute;width:6px;height:1.6px;background:var(--muted);transform:rotate(45deg);top:11px;left:9px}
+input{padding:8px 0;font-size:14px;width:190px}
+.caption,footer,.ids,small,.expand,.item p,.docs p,.mobile{color:var(--muted);font-size:13px}
+.caption{margin:13px 0 9px}
+.sheet,.docs{background:white;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.grid{display:grid;grid-template-columns:minmax(180px,2.1fr) repeat(2,minmax(96px,1fr)) .65fr minmax(100px,1fr) 70px;align-items:center;gap:12px;text-align:center;padding:12px 20px}
+.head{background:#223f4c;color:white;font-size:14px}
+.head :first-child,.name{text-align:left}
+.entry+.entry,.detail{border-top:1px solid var(--line)}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+.entry[open] summary{background:#f0f7f6}
+.name i{color:#69808a;font:13px Consolas,monospace;flex:none}
+.name strong{font-weight:600}
+.amount>b,.delta{font-size:17px;font-weight:600}
+.amount>small,.flag{display:block;font-size:12px}
+.amount b small{font-weight:400}
+.consistent{--tone:#116857;--fill:#e7f5ef}
+.different{--tone:#ac351c;--fill:#fff0e9}
+.insufficient{--tone:#935807;--fill:#fff6dc}
+.different .delta,.flag{color:#a73721}
+.badge{font-size:13px;color:var(--tone);background:var(--fill);padding:4px 10px;border-radius:5px;display:inline-block;font-weight:600}
+.expand,a{color:var(--accent)}
+.expand:after,.docs summary:after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);vertical-align:3px;margin-left:9px}
+details[open]>summary .expand:after,.docs[open] summary:after{transform:rotate(225deg);vertical-align:0}
+.detail,.docs summary,.docs .pair{padding:14px 20px}
+.detail{background:#f8fafb}
+.detail>p{margin-bottom:10px;color:var(--tone);font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+section{background:white;padding:13px 16px;border:1px solid var(--line);border-radius:7px;font-size:14px}
+h3{font-size:14px;color:var(--muted);margin-bottom:5px}
+.item+.item{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.item p,.docs p{margin:6px 0}
+.ids{gap:4px;flex-wrap:wrap}
+code{font:12px/1.5 Consolas,monospace;overflow-wrap:anywhere}
+.ids code{background:#f2f5f6;padding:1px 5px;border-radius:3px}
+a{font-size:13px;text-underline-offset:3px;margin-left:8px}
+.docs{margin:18px 0}
+.docs summary{color:var(--accent);font-size:14px}
+.docs .pair{padding-top:0}
+footer{margin-top:22px}
+#empty{padding:32px;text-align:center;color:var(--muted)}
+.mobile,[hidden]{display:none!important}
+@media screen and (max-width:780px){
+  .head{display:none}
+  .grid{grid-template-columns:1fr 1fr .7fr auto;grid-template-rows:auto auto;padding:15px 12px;gap:10px 6px}
+  .name{grid-column:1/4;gap:6px}
+  .state{grid-area:1/4}
+  .mobile{display:block!important;font-size:12px;font-weight:400}
+  .delta{align-self:start}
+  .pair{grid-template-columns:1fr}
+  .detail,.docs summary,.docs .pair{padding:12px}
+  main{padding:22px 0}
+  button{padding:6px 8px;font-size:13px}
+  .tools{margin-top:18px}
+  label,input{width:100%}
+  .sub{display:none}
+  .caption{gap:4px;font-size:12px}
+  .badge{padding:3px 7px}
+}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:white;font-size:10pt}
+  header>div,main{width:100%;padding:0}
+  header>div{height:36px;margin-bottom:16px}
+  #print,.tools,.expand,.head :last-child,a{display:none}
+  .grid{grid-template-columns:2fr 1fr 1fr .6fr 1fr;gap:4px;padding:6px}
+  .head{background:white;color:var(--ink);border-bottom:1px solid #777}
+  .caption{margin-top:12px}
+  .sheet,.docs{overflow:visible}
+  details,section{break-inside:avoid}
+  .detail,.docs .pair,section{padding:7px}
+  .ids code,code{font-size:8pt}
+  .amount>b,.delta,.badge,.item p,h3{font-size:10pt}
+}
+</style></head>
+<body><header><div><span class="logo">环评智核</span><span class="sub">工程复核</span>
+<button id="print">打印报告</button></div></header>
+<main><div class="heading"><h1>设备清单核对</h1><span>有待核实项</span></div>
+<p class="project">台州市椒江马庄五金塑料厂年产1200吨塑料泡沫的技术改造项目</p>
+<p class="notice">仅比较可识别的设备数量。差异需核实建设阶段、统计范围及变更依据，相同数量不能证明型号、工况或治理能力相同。缺行不作零台处理。</p>
+
+<div class="tools"><div role="group" aria-label="按核对状态筛选"><button data-filter="all" aria-pressed="true">全部 <b>6</b></button><button data-filter="different" aria-pressed="false">数量差异 <b>2</b></button><button data-filter="insufficient" aria-pressed="false">待补证 <b>1</b></button><button data-filter="consistent" aria-pressed="false">数量相符 <b>3</b></button></div>
+<label><span aria-hidden="true"></span><input type="search" aria-label="检索设备名称" placeholder="检索设备名称"></label></div>
+<div class="caption"><span>差额 = 验收清单数量 − 环评数量　·　页码从 PDF 首页起算</span>
+<span aria-live="polite" id="count">显示 6 项</span></div>
+<div class="sheet"><div class="head grid"><span>序号　设备名称</span><span>环评数量</span><span>验收清单数量</span>
+<span>差额</span><span>核对结果</span><span>原文</span></div>
+<details class="entry consistent" data-status="consistent" data-conflict="0" data-change="0">
+<summary class="grid"><span class="name"><i>01</i><strong>EPS预发机</strong></span>
+<span class="amount"><span class="mobile">环评</span><b>1 <small>台/套</small></b><small>第 5 页</small></span><span class="amount"><span class="mobile">验收清单</span><b>1 <small>台套</small></b><small>第 8 页</small></span><span class="delta"><span class="mobile">差额</span>0</span>
+<span class="state"><span class="badge">数量相符</span></span>
+<span class="expand">证据</span></summary>
+<div class="detail"><p>台/套与台套合列，环评与验收设计列数量一致，保留各自原单位。</p><div class="pair"><section><h3>环评报告</h3><div class="item"><strong>EPS预发机　1 <small>台/套</small></strong> <a rel="noopener noreferrer" target="_blank" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2432/site/attach/0/ae27f61d26ec4fdfb8bcb8e94d37fbd3.pdf#page=5">查第 5 页 ↗</a><p>第 5 页 · 表 1-3 · 第 2 行 · 数量列「数量(台/套)」 · 数量单元格 <code>JEIA_P005_TBL1-3_R02C4</code> · 型号 1100型</p><div class="ids"><code>JEIA_P005_TBL1-3_R01C2</code><code>JEIA_P005_TBL1-3_R02C2</code><code>JEIA_P005_TBL1-3_R01C4</code><code>JEIA_P005_TBL1-3_R02C4</code><code>JEIA_P005_TBL1-3_R02C3</code></div></div></section><section><h3>验收清单</h3><div class="item"><strong>EPS预发机　1 <small>台套</small></strong> <a rel="noopener noreferrer" target="_blank" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2432/site/attach/0/e38ae69e23f3487bbe70acac65671458.pdf#page=8">查第 8 页 ↗</a><p>第 8 页 · 表 2.1-2 · 第 2 行 · 数量列「实际数量(台套)」 · 数量单元格 <code>JSPEC_P008_TBL2.1-2_R02C7</code> · 型号 1100型 · 清单中的设计数量 1</p><div class="ids"><code>JSPEC_P008_TBL2.1-2_R01C2</code><code>JSPEC_P008_TBL2.1-2_R02C2</code><code>JSPEC_P008_TBL2.1-2_R01C7</code><code>JSPEC_P008_TBL2.1-2_R02C7</code><code>JSPEC_P008_TBL2.1-2_R02C4</code><code>JSPEC_P008_TBL2.1-2_R01C5</code><code>JSPEC_P008_TBL2.1-2_R02C5</code></div></div></section></div></div></details><details class="entry different" data-status="different" data-conflict="0" data-change="0">
+<summary class="grid"><span class="name"><i>02</i><strong>EPS自动成型机</strong></span>
+<span class="amount"><span class="mobile">环评</span><b>27 <small>台/套</small></b><small>第 5 页</small></span><span class="amount"><span class="mobile">验收清单</span><b>25 <small>台套</small></b><small>第 8 页</small></span><span class="delta"><span class="mobile">差额</span>-2</span>
+<span class="state"><span class="badge">数量差异</span></span>
+<span class="expand">证据</span></summary>
+<div class="detail"><p>台/套与台套合列，环评与验收设计列数量一致，保留各自原单位。</p><div class="pair"><section><h3>环评报告</h3><div class="item"><strong>EPS自动成型机　27 <small>台/套</small></strong> <a rel="noopener noreferrer" target="_blank" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2432/site/attach/0/ae27f61d26ec4fdfb8bcb8e94d37fbd3.pdf#page=5">查第 5 页 ↗</a><p>第 5 页 · 表 1-3 · 第 3 行 · 数量列「数量(台/套)」 · 数量单元格 <code>JEIA_P005_TBL1-3_R03C4</code> · 型号 1000/1400/1700型</p><div class="ids"><code>JEIA_P005_TBL1-3_R01C2</code><code>JEIA_P005_TBL1-3_R03C2</code><code>JEIA_P005_TBL1-3_R01C4</code><code>JEIA_P005_TBL1-3_R03C4</code><code>JEIA_P005_TBL1-3_R03C3</code></div></div></section><section><h3>验收清单</h3><div class="item"><strong>EPS自动成型机　25 <small>台套</small></strong> <a rel="noopener noreferrer" target="_blank" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2432/site/attach/0/e38ae69e23f3487bbe70acac65671458.pdf#page=8">查第 8 页 ↗</a><p>第 8 页 · 表 2.1-2 · 第 3 行 · 数量列「实际数量(台套)」 · 数量单元格 <code>JSPEC_P008_TBL2.1-2_R03C7</code> · 型号 1000/1400/1700型 · 清单中的设计数量 27</p><div class="ids"><code>JSPEC_P008_TBL2.1-2_R01C2</code><code>JSPEC_P008_TBL2.1-2_R03C2</code><code>JSPEC_P008_TBL2.1-2_R01C7</code><code>JSPEC_P008_TBL2.1-2_R03C7</code><code>JSPEC_P008_TBL2.1-2_R03C4</code><code>JSPEC_P008_TBL2.1-2_R01C5</code><code>JSPEC_P008_TBL2.1-2_R03C5</code></div></div></section></div></div></details><details class="entry different" data-status="different" data-conflict="0" data-change="0">
+<summary class="grid"><span class="name"><i>03</i><strong>EPP成型机</strong></span>
+<span class="amount"><span class="mobile">环评</span><b>2 <small>台/套</small></b><small>第 5 页</small></span><span class="amount"><span class="mobile">验收清单</span><b>1 <small>台套</small></b><small>第 8 页</small></span><span class="delta"><span class="mobile">差额</span>-1</span>
+<span class="state"><span class="badge">数量差异</span></span>
+<span class="expand">证据</span></summary>
+<div class="detail"><p>台/套与台套合列，环评与验收设计列数量一致，保留各自原单位。</p><div class="pair"><section><h3>环评报告</h3><div class="item"><strong>EPP成型机　2 <small>台/套</small></strong> <a rel="noopener noreferrer" target="_blank" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2432/site/attach/0/ae27f61d26ec4fdfb8bcb8e94d37fbd3.pdf#page=5">查第 5 页 ↗</a><p>第 5 页 · 表 1-3 · 第 4 行 · 数量列「数量(台/套)」 · 数量单元格 <code>JEIA_P005_TBL1-3_R04C4</code> · 型号 1400型</p><div class="ids"><code>JEIA_P005_TBL1-3_R01C2</code><code>JEIA_P005_TBL1-3_R04C2</code><code>JEIA_P005_TBL1-3_R01C4</code><code>JEIA_P005_TBL1-3_R04C4</code><code>JEIA_P005_TBL1-3_R04C3</code></div></div></section><section><h3>验收清单</h3><div class="item"><strong>EPP成型机　1 <small>台套</small></strong> <a rel="noopener noreferrer" target="_blank" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2432/site/attach/0/e38ae69e23f3487bbe70acac65671458.pdf#page=8">查第 8 页 ↗</a><p>第 8 页 · 表 2.1-2 · 第 4 行 · 数量列「实际数量(台套)」 · 数量单元格 <code>JSPEC_P008_TBL2.1-2_R04C7</code> · 型号 1400型 · 清单中的设计数量 2</p><div class="ids"><code>JSPEC_P008_TBL2.1-2_R01C2</code><code>JSPEC_P008_TBL2.1-2_R04C2</code><code>JSPEC_P008_TBL2.1-2_R01C7</code><code>JSPEC_P008_TBL2.1-2_R04C7</code><code>JSPEC_P008_TBL2.1-2_R04C4</code><code>JSPEC_P008_TBL2.1-2_R01C5</code><code>JSPEC_P008_TBL2.1-2_R04C5</code></div></div></section></div></div></details><details class="entry consistent" data-status="consistent" data-conflict="0" data-change="0">
+<summary class="grid"><span class="name"><i>04</i><strong>线切割机</strong></span>
+<span class="amount"><span class="mobile">环评</span><b>1 <small>台/套</small></b><small>第 5 页</small></span><span class="amount"><span class="mobile">验收清单</span><b>1 <small>台套</small></b><small>第 8 页</small></span><span class="delta"><span class="mobile">差额</span>0</span>
+<span class="state"><span class="badge">数量相符</span></span>
+<span class="expand">证据</span></summary>
+<div class="detail"><p>台/套与台套合列，环评与验收设计列数量一致，保留各自原单位。</p><div class="pair"><section><h3>环评报告</h3><div class="item"><strong>线切割机　1 <small>台/套</small></strong> <a rel="noopener noreferrer" target="_blank" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2432/site/attach/0/ae27f61d26ec4fdfb8bcb8e94d37fbd3.pdf#page=5">查第 5 页 ↗</a><p>第 5 页 · 表 1-3 · 第 5 行 · 数量列「数量(台/套)」 · 数量单元格 <code>JEIA_P005_TBL1-3_R05C4</code></p><div class="ids"><code>JEIA_P005_TBL1-3_R01C2</code><code>JEIA_P005_TBL1-3_R05C2</code><code>JEIA_P005_TBL1-3_R01C4</code><code>JEIA_P005_TBL1-3_R05C4</code><code>JEIA_P005_TBL1-3_R05C3</code></div></div></section><section><h3>验收清单</h3><div class="item"><strong>线切割机　1 <small>台套</small></strong> <a rel="noopener noreferrer" target="_blank" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2432/site/attach/0/e38ae69e23f3487bbe70acac65671458.pdf#page=8">查第 8 页 ↗</a><p>第 8 页 · 表 2.1-2 · 第 5 行 · 数量列「实际数量(台套)」 · 数量单元格 <code>JSPEC_P008_TBL2.1-2_R05C7</code> · 清单中的设计数量 1</p><div class="ids"><code>JSPEC_P008_TBL2.1-2_R01C2</code><code>JSPEC_P008_TBL2.1-2_R05C2</code><code>JSPEC_P008_TBL2.1-2_R01C7</code><code>JSPEC_P008_TBL2.1-2_R05C7</code><code>JSPEC_P008_TBL2.1-2_R05C4</code><code>JSPEC_P008_TBL2.1-2_R01C5</code><code>JSPEC_P008_TBL2.1-2_R05C5</code></div></div></section></div></div></details><details class="entry consistent" data-status="consistent" data-conflict="0" data-change="0">
+<summary class="grid"><span class="name"><i>05</i><strong>燃气锅炉</strong></span>
+<span class="amount"><span class="mobile">环评</span><b>2 <small>台/套</small></b><small>第 5 页</small></span><span class="amount"><span class="mobile">验收清单</span><b>2 <small>台套</small></b><small>第 8 页</small></span><span class="delta"><span class="mobile">差额</span>0</span>
+<span class="state"><span class="badge">数量相符</span></span>
+<span class="expand">证据</span></summary>
+<div class="detail"><p>台/套与台套合列，环评与验收设计列数量一致，保留各自原单位。同一名称跨行，按不同规格合计，含表中列出的备用设备</p><div class="pair"><section><h3>环评报告</h3><div class="item"><strong>燃气锅炉　2 <small>台/套</small></strong> <a rel="noopener noreferrer" target="_blank" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2432/site/attach/0/ae27f61d26ec4fdfb8bcb8e94d37fbd3.pdf#page=5">查第 5 页 ↗</a><p>第 5 页 · 表 1-3 · 第 6 行 · 数量列「数量(台/套)」 · 数量单元格 <code>JEIA_P005_TBL1-3_R06C4</code> · 型号 4t/h、1t/h</p><div class="ids"><code>JEIA_P005_TBL1-3_R01C2</code><code>JEIA_P005_TBL1-3_R06C2</code><code>JEIA_P005_TBL1-3_R01C4</code><code>JEIA_P005_TBL1-3_R06C4</code><code>JEIA_P005_TBL1-3_R06C3</code></div></div></section><section><h3>验收清单</h3><div class="item"><strong>燃气锅炉　2 <small>台套</small></strong> <a rel="noopener noreferrer" target="_blank" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2432/site/attach/0/e38ae69e23f3487bbe70acac65671458.pdf#page=8">查第 8 页 ↗</a><p>第 8 页 · 表 2.1-2 · 第 6 行 · 数量列「实际数量(台套)」 · 同一名称跨行，按不同规格合计，含表中列出的备用设备 · 数量单元格 <code>JSPEC_P008_TBL2.1-2_R06C7</code><code>JSPEC_P008_TBL2.1-2_R07C7</code> · 型号 4t/h、1t/h · 清单中的设计数量 2</p><div class="ids"><code>JSPEC_P008_TBL2.1-2_R01C2</code><code>JSPEC_P008_TBL2.1-2_R06C2</code><code>JSPEC_P008_TBL2.1-2_R01C7</code><code>JSPEC_P008_TBL2.1-2_R06C7</code><code>JSPEC_P008_TBL2.1-2_R06C4</code><code>JSPEC_P008_TBL2.1-2_R01C5</code><code>JSPEC_P008_TBL2.1-2_R06C5</code><code>JSPEC_P008_TBL2.1-2_R06C8</code><code>JSPEC_P008_TBL2.1-2_R07C4</code><code>JSPEC_P008_TBL2.1-2_R07C5</code><code>JSPEC_P008_TBL2.1-2_R07C7</code><code>JSPEC_P008_TBL2.1-2_R07C8</code></div></div></section></div></div></details><details class="entry insufficient" data-status="insufficient" data-conflict="0" data-change="0">
+<summary class="grid"><span class="name"><i>06</i><strong>水泵</strong></span>
+<span class="amount"><span class="mobile">环评</span><b>1 <small>台/套</small></b><small>第 5 页</small></span><span class="amount"><span class="mobile">验收清单</span><b>—</b><small>无匹配行</small></span><span class="delta"><span class="mobile">差额</span>—</span>
+<span class="state"><span class="badge">待补证</span></span>
+<span class="expand">证据</span></summary>
+<div class="detail"><p>另一侧未唯一匹配，缺行不能视为零</p><div class="pair"><section><h3>环评报告</h3><div class="item"><strong>水泵　1 <small>台/套</small></strong> <a rel="noopener noreferrer" target="_blank" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2432/site/attach/0/ae27f61d26ec4fdfb8bcb8e94d37fbd3.pdf#page=5">查第 5 页 ↗</a><p>第 5 页 · 表 1-3 · 第 7 行 · 数量列「数量(台/套)」 · 数量单元格 <code>JEIA_P005_TBL1-3_R07C4</code> · 型号 50m/³h</p><div class="ids"><code>JEIA_P005_TBL1-3_R01C2</code><code>JEIA_P005_TBL1-3_R07C2</code><code>JEIA_P005_TBL1-3_R01C4</code><code>JEIA_P005_TBL1-3_R07C4</code><code>JEIA_P005_TBL1-3_R07C3</code></div></div></section><section><h3>验收清单</h3>未取得可对应的设备行</section></div></div></details>
+<p id="empty" hidden>没有匹配的设备，请切换筛选条件或清空检索词。</p></div><details class="docs"><summary>查看原件与项目名称证据</summary><div class="pair"><section><h3>环评报告 · JEIA <a rel="noopener noreferrer" target="_blank" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2432/site/attach/0/ae27f61d26ec4fdfb8bcb8e94d37fbd3.pdf">查看原件 ↗</a></h3>
+<p>文件指纹 SHA-256</p><code>7e60bdc11fb2f7967ce5b84b19706fe6c75647850f22f586c06da69db91c4a44</code>
+<p>项目名称证据</p><div class="ids"><code>JEIA_P003_TBLp3-1_ROW01</code><code>JEIA_P001_TXT_L002</code><code>JEIA_P001_TXT_L003</code></div></section><section><h3>验收清单 · JSPEC <a rel="noopener noreferrer" target="_blank" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2432/site/attach/0/e38ae69e23f3487bbe70acac65671458.pdf">查看原件 ↗</a></h3>
+<p>文件指纹 SHA-256</p><code>47ff4a6eda12e5d699672929cb0062da84043e15a0113b2366e071145198f603</code>
+<p>项目名称证据</p><div class="ids"><code>JSPEC_P006_TBLp6-1_ROW01</code><code>JSPEC_P008_TBL2.1-1_ROW01</code></div></section></div></details>
+<footer>环评智核　/　设备数量复核　·　请结合工程阶段、计量单位和设计变更记录核实。</footer>
+</main><script>
+const entries = Array.from(document.querySelectorAll('.entry'));
+const search = document.querySelector('input');
+const buttons = Array.from(document.querySelectorAll('[data-filter]'));
+let filter = 'all';
+const norm = value => value.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+function update() {
+  const word = norm(search.value);
+  let count = 0;
+  for (const entry of entries) {
+    const match = filter === 'all' || filter === entry.dataset.status ||
+                  (filter === 'conflict' && entry.dataset.conflict === '1') ||
+                  (filter === 'change' && entry.dataset.change === '1');
+    entry.hidden = !match || !norm(entry.querySelector('.name strong').textContent).includes(word);
+    if (!entry.hidden) count++;
+  }
+  document.getElementById('count').textContent = '显示 ' + count + ' / ' + entries.length + ' 项';
+  document.getElementById('empty').hidden = count > 0;
+}
+buttons.forEach(button => button.addEventListener('click', () => {
+  filter = button.dataset.filter;
+  buttons.forEach(b => b.setAttribute('aria-pressed', b === button));
+  update();
+}));
+if (search) search.addEventListener('input', update);
+document.getElementById('print').addEventListener('click', () => window.print());
+const opened = new Set();
+window.addEventListener('beforeprint', () => {
+  document.querySelectorAll('details:not([hidden]):not([open])').forEach(d => {
+    opened.add(d);
+    d.open = true;
+  });
+});
+window.addEventListener('afterprint', () => {
+  opened.forEach(d => d.open = false);
+  opened.clear();
+});
+</script></body></html>

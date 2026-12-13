@@ -2,6 +2,8 @@
 
 先看台州伟强的两张设备表。环评列了 20 台冲床，验收列了 12 台。水性漆喷漆房都是 1 个，但验收型号仍写 3 把喷枪，备注改成了 1 把。打开下表 A 的 HTML，切到「变更备注待核」展开原文位置。主设备数量和配套设备变更分开看。
 
+本页保留首批六组真实项目的设备评测。后续新增的设备表格式、活性炭参数与错配对照见[新项目联合评测](paired.md)。
+
 ## 公开原件与可交互结果
 
 每组使用两份完整、独立的 PDF。前一份为环评文件，后一份为同一项目的验收报告，设备清单在验收报告里。页码从 PDF 第一页起算。下载 HTML 后可离线筛选、查看证据和打印。打开原始 PDF 链接需要联网。
@@ -15,7 +17,7 @@
 | D · 台州德丰 · 风机技改 | [登记表 20–21 页](https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3114/site/attach/0/2539b9033c9f4650a7b70f250be208b3.pdf#page=20) | [验收 15 页](https://21572384.s21i.faiusr.com/61/ABUIABA9GAAgj_OwvQYo24bj6AE.pdf#page=15) | [下载逐行核对页](https://github.com/danqingxian/EcoAudit-Agent/raw/refs/heads/main/deliverables/Equipment-D.html) |
 | E · 浙江民泰 · 丝网印刷工序 | [环评 35–36 页](https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3095/site/attach/0/752d3e7a5c054c389fc3fdcd02363cd3.pdf#page=35) | [验收 18 页](https://www.metaldrives.com/download/20230721qfjjry.pdf#page=18) | [下载逐行核对页](https://github.com/danqingxian/EcoAudit-Agent/raw/refs/heads/main/deliverables/Equipment-E.html) |
 
-第七组是[东莞市虎门宁洲污水处理厂三期工程](procurement.md)。配套文件为八个工程的联合采购标书。先选定工程和子系统再复核，16 项数量中 6 项相符、10 项待补证，8 项规格中 4 项相符、2 项不同、2 项待补证。采购数量不能替代实际安装数量。另有[台州伟强的活性炭装填量、换炭间隔和喷枪数](coating.md)复核。两个专项均依赖人工选证，均未并入自动评测。
+另有[东莞市虎门宁洲污水处理厂三期工程](procurement.md)。配套文件为八个工程的联合采购标书。先选定工程和子系统再复核，16 项数量中 6 项相符、10 项待补证，8 项规格中 4 项相符、2 项不同、2 项待补证。采购数量不能替代实际安装数量。[台州伟强的三项人工复核](coating.md)和采购专项均未并入本页设备评测。现可另查[台州伟强活性炭自动核对页](../deliverables/Carbon-A.html)。
 
 ## 按项目留出，先记首次表现
 
@@ -55,7 +57,9 @@
 python scripts/compare_equipment.py eia.pdf acceptance.pdf --out out/my-case
 ```
 
-复现实测时，从上表下载原件，按下列文件名放入一个目录。评测脚本先核对文件指纹，按两份原件分别建档。设备名、页码、数量与标注不参与预测。原件被网站替换时停止计分。
+上述命令在同一目录生成设备数量核对页 `comparison.html` 和活性炭参数核对页 `carbon.html`，各有一份同名 JSON 保留证据编号。
+
+复现首批六组设备评测时，从上表下载原件，按下列文件名放入一个目录。评测脚本先核对文件指纹，按两份原件分别建档。设备名、页码、数量与标注不参与预测。原件被网站替换时停止计分。
 
 ```text
 samples/pairs-dev/   WZ-EIA.pdf   WZ-ACC.pdf

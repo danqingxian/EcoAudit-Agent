@@ -248,5 +248,28 @@
       {"side": "spec", "field": "waste_kg_y", "value": 857, "page": 16, "derived": false, "scope": "正文及表格预计达产年废活性炭，调试期5至6月为零。"},
       {"side": "spec", "field": "waste_kg_y", "value": 490, "page": 43, "derived": true, "scope": "三同时登记表本期工程产生量，按表下方单位换算。与正文达产估计不一，需核实口径，不能相加。"}
     ]
+  },
+  {
+    "code": "K",
+    "project": "浙江三骐科技有限公司年产40万台喷雾器、20万台柱塞泵技改项目",
+    "annotation_sha256": "8451077f411e0d560a0f640bfaff9a332d738fbafaabc413c5c12477829d81f4",
+    "first_commit": "eda7e76",
+    "eia": {"url": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2792/site/attach/0/8baee6722b8f42648d9612311901c2da.pdf", "file": "K1.pdf", "sha256": "42a38db642bd25f77d11f6b58562efc177fd63cdb6495c1fddebb628464e4800"},
+    "spec": {"url": "https://8829618.s21i.faiusr.com/61/ABUIABA9GAAg6MfzwgYoieihlQE.pdf", "file": "K2.pdf", "sha256": "8af1e5aa5d642e163c4aae4e593389d34bae3e79ceba16dfec46ac79424d71bc"},
+    "labels": [
+      {"name": "注塑机", "expected": "different", "eia": [23, "台/套", 16], "spec": [19, "台", 13]},
+      {"name": "吹塑机", "expected": "different", "eia": [5, "台/套", 16], "spec": [4, "台", 13]},
+      {"name": "塑料焊接机", "expected": "different", "eia": [22, "台/套", 16], "spec": [5, "台", 13]},
+      {"name": "钻床", "expected": "different", "eia": [15, "台/套", 16], "spec": [14, "台", 13]},
+      {"name": "数控车床", "expected": "different", "eia": [20, "台/套", 16], "spec": [16, "台", 13]},
+      {"name": "气泵", "expected": "consistent", "eia": [2, "台/套", 16], "spec": [2, "台", 13]},
+      {"name": "搅拌机", "expected": "consistent", "eia": [7, "台/套", 16], "spec": [7, "台", 13]},
+      {"name": "破碎机", "expected": "different", "eia": [5, "台/套", 16], "spec": [3, "台", 13]},
+      {"name": "试水机", "expected": "different", "eia": [3, "台/套", 16], "spec": [1, "台", 13]},
+      {"name": "台钻", "expected": "insufficient", "eia": null, "spec": [14, "台", 13]}
+    ],
+    "carbon": [
+
+    ]
   }
 ]

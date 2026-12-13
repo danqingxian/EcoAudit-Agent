@@ -210,6 +210,30 @@
         "outlet_expected": 0,
         "outlet_matched": 0
       }
+    },
+    "K": {
+      "equipment": {
+        "comparable": 9,
+        "covered": 9,
+        "strict": 9,
+        "differences": 7,
+        "detected": 7,
+        "insufficient": 1,
+        "correctly_deferred": 1,
+        "false_alerts": 0,
+        "not_matched": [],
+        "ambiguous": [],
+        "extra": [],
+        "document_reason": null
+      },
+      "carbon": {
+        "expected": 0,
+        "matched": 0,
+        "missing": [],
+        "additional": [],
+        "outlet_expected": 0,
+        "outlet_matched": 0
+      }
     }
   },
   "mismatched_projects_rejected": {
@@ -217,21 +241,31 @@
     "F/H": true,
     "F/I": true,
     "F/J": true,
+    "F/K": true,
     "G/F": true,
     "G/H": true,
     "G/I": true,
     "G/J": true,
+    "G/K": true,
     "H/F": true,
     "H/G": true,
     "H/I": true,
     "H/J": true,
+    "H/K": true,
     "I/F": true,
     "I/G": true,
     "I/H": true,
     "I/J": true,
+    "I/K": true,
     "J/F": true,
     "J/G": true,
     "J/H": true,
-    "J/I": true
+    "J/I": true,
+    "J/K": true,
+    "K/F": true,
+    "K/G": true,
+    "K/H": true,
+    "K/I": true,
+    "K/J": true
   }
 }

@@ -190,8 +190,10 @@ def _continued_rows(tables, header, last, name_col, qty_col, unit_col, header_un
     if not (1 in header and norm(header[1].text) == "序号" and 1 in last and (unit_col or header_unit)):
         return []
     serial = last[1]
-    if not serial.bbox or serial.bbox[3] < 580 or not norm(serial.text).isdecimal():
+    header_only = last is header
+    if not serial.bbox or serial.bbox[3] < 580 or not (header_only or norm(serial.text).isdecimal()):
         return []
+    previous = 0 if header_only else int(norm(serial.text))
     candidates = []
     for key, group in tables.items():
         if not re.fullmatch(rf"p{serial.page + 1}-\d+", key):
@@ -200,9 +202,11 @@ def _continued_rows(tables, header, last, name_col, qty_col, unit_col, header_un
         first = rows[0].get(1)
         if not first or not first.bbox or first.bbox[1] > 130 or first.page != serial.page + 1:
             continue
+        if header_only and (len(rows) < 2 or any(row.keys() != header.keys() for row in rows)):
+            continue
         for offset, row in enumerate(rows, 1):
             if (not {1, name_col, qty_col} <= row.keys() or
-                    norm(row[1].text) != str(int(norm(serial.text)) + offset) or
+                    norm(row[1].text) != str(previous + offset) or
                     (unit_col and (unit_col not in row or not re.fullmatch(UNIT, norm(row[unit_col].text)))) or
                     not _value(row[qty_col])):
                 break
@@ -395,6 +399,10 @@ def _inventory(idx, actual, summary=False):
             continuation = _continued_rows(tables, header, rows[-1], name_col, col, unit_col, hu)
             body = rows[start:] + continuation
             for pos, row in enumerate(body):
+                if (1 in row and norm(row[1].text) in {"序号", "编号"} and any(
+                        re.search(r"原料名称|原辅料|材料名称|用量|耗量|消耗量|监测项目|污染物名称", norm(c.text))
+                        for c in row.values())):
+                    break
                 name = row.get(name_col)
                 # A wide name heading can span a room and several devices.
                 # Use the rightmost child only when its box is inside that heading.
@@ -564,6 +572,11 @@ def compare_equipment(eia: AssetIndex, spec: AssetIndex) -> dict:
         sides.append(items)
     if not all(sides):
         return dict(result, reason="未同时识别环评数量列和验收实际数量列，需复核表头或扫描件")
+    stage = next((a for a in spec.assets if a.page <= 2 and a.kind == "TXT" and
+                  re.search(r"项目\((?:先行|阶段性|部分|分期)(?:验收)?\)", norm(a.text))), None)
+    if stage:
+        result["stage_evidence"] = [stage.asset_id]
+        result["note"] = "验收仅覆盖部分建设阶段，应逐项核对本次范围，不能推断最终建成数量。" + result["note"]
     rows = result["rows"]
     for key in dict.fromkeys([*sides[0], *sides[1]]):
         ll, rr = (s.get(key, []) for s in sides)

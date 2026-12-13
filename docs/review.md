@@ -16,11 +16,11 @@
 | [LangExtract 的原文定位](https://github.com/google/langextract/blob/0c2cd083f42a4ea5a38fdf6b135eca5e405cc271/langextract/resolver.py#L1020-L1054) | 区分精确定位和部分匹配 | 校验完整数字、符号和所引原行。例如原文 1300 kg 不能被引用为 300 kg |
 | [Docling 的来源记录](https://github.com/docling-project/docling-core/blob/3993800191ef10e2d863574fe8217d821bcab2f4/docling_core/types/doc/document.py#L356-L389) | 记录页码与几何位置 | 在已有 PDF 位置基础上加入原件 SHA-256。原件替换后，旧证据不能用于当前版本的人工复算 |
 | [MinerU 的跨页单元格处理](https://github.com/opendatalab/MinerU/blob/c5a9bf07cb160be4a4fec6f8fc772736f6e3ed01/mineru/backend/postprocess/table_merge/llm_cell_merge.py#L54-L94) | 区分表格连续和内容可合并 | 表格取值保留编号格、表头和数值格。正文跨页仅对受到严格版面限制的废炭量续行提供人工候选。通用跨页表格语义仍需复核 |
-| [Ragas 的工具调用评测](https://docs.ragas.io/en/v0.3.6/concepts/metrics/available_metrics/agents/) | 核对实际调用及参数 | 客户端脚本实调 12 种工具。另记录了一组[四轮模型对话](nexent-trace.json)，尚无独立标注的评测集，未计算工具调用 F1 |
+| [Ragas 的工具调用评测](https://docs.ragas.io/en/v0.3.6/concepts/metrics/available_metrics/agents/) | 核对实际调用及参数 | 客户端脚本实调 13 种工具。另记录了一组[四轮模型对话](nexent-trace.json)，尚无独立标注的工具调度评测集，未计算工具调用 F1 |
 
 ## 独立复核发现的风险
 
-**跨文件能力依赖数据条件。** 已知七份主报告缺少能由现有规则安全归属到设施编号的参数。它们没有成对的真实设备清单，无法给出真实项目配对准确率。程序只对项目名称、标识与字段均明确的材料自动核对。后续另收集[六组同项目环评和验收材料](equipment.md)，逐行评测设备数量核对。另有[联合采购标书](procurement.md)需要预先指定工程和子系统。自动设备核对的成绩不能外推到活性炭设施关联。
+**跨文件能力依赖数据条件。** 首批七份主报告缺少可安全归属到设施编号的参数。后续先用[六组同项目环评和验收材料](equipment.md)逐行评测设备数量，再用[新项目联合评测](paired.md)分别检查设备数量和活性炭证据。自动提取到同一项目的装填量、换炭间隔或年废炭量，仍需确认设施和统计口径。证据覆盖率不能衡量设施配对准确率。[联合采购标书](procurement.md)还需预先指定工程和子系统。
 
 **失效证据会误导复核。** 系统会忽略明显的原项目描述，拦截不同年份、不同分期以及重复来源。跨章节的固废正文比对只在表头页和此前五页内找候选，距离太远时可能漏检。人工和自动复算均会检查证据行及同页紧邻的明确工程标题，对更远的标题仍需读原件。名称、编号相同也无法自动证明两份文件来自同一方案修订版。人工复核仍需查看原文上下文和统计年度。
 

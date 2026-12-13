@@ -2,7 +2,9 @@
 
 台州伟强智能家居有限公司年产 10 万套休闲用品技改项目，两份设备表的水性漆喷漆房数量都为 1 个。逐行看备注，房内喷枪少了 2 把。再查固废表的脚注，验收报告引用的废气设计方案还给出了另一组装填量和换炭间隔。
 
-**这是解盲后人工选证的回归案例。** 页码、表格、脚注和字段已由复核者指定。三项数值单独报告，不计入设备清单的独立评测，不能据此估计自动发现差异的能力。
+**下表是解盲后人工选证的回归案例。** 页码、表格、脚注和字段已由复核者指定。三项数值单独报告，不计入设备清单的独立评测。
+
+现可直接把两份全本 PDF 交给程序自动查找装填量、换炭间隔和年废炭量，见[自动核对页](../deliverables/Carbon-A.html)。该项目已用于开发，陌生格式的首次表现见[新项目联合评测](paired.md)。
 
 ## 两份材料分别给出了什么
 
@@ -22,9 +24,10 @@
 
 ## 用原件复现
 
-下载上表两份 PDF，在已安装项目依赖的仓库根目录执行，路径可替换。
+下载上表两份 PDF，在已安装依赖的仓库根目录运行。第一条命令自动生成设备核对页 `comparison.html` 和活性炭核对页 `carbon.html`，第二条复查上表预先选定的三项证据。路径可替换。
 
 ```sh
+python scripts/compare_equipment.py ../validation-only/pairs-a/A_EIA.pdf ../validation-only/pairs-a/A_SPEC.pdf --out out/auto-A
 python scripts/verify_coating.py ../validation-only/pairs-a/A_EIA.pdf ../validation-only/pairs-a/A_SPEC.pdf
 ```
 
