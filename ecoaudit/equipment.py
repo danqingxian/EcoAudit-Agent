@@ -1,0 +1,226 @@
+"""Compare the EIA equipment schedule with a separate as-built inventory.
+
+Only ruled tables and explicit quantities are used. No fuzzy project joins,
+implicit zeroes, or substitution of the acceptance report's design column.
+"""
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+import re
+import unicodedata
+
+from ecoaudit.parser.assets import Asset, AssetIndex
+
+NAME = re.compile(r"^(?:主要|生产|主要生产|主要工艺)?(?:设备|生产设施|机械设备|设备设施|设施|机器)(?:名称|名|名称及型号)?$|^名称$")
+UNIT = r"(?:台|套|个|条|组|座|间|只|把|辆|支|线|台套|批|部|根|块|台/套)"
+COUNT = re.compile(rf"^(\d{{1,6}})(?:\.0+)?({UNIT})?$")
+HEADER_UNIT = re.compile(rf"[(（]({UNIT})[)）]|/({UNIT})$")
+AFTER = re.compile(r"(?:(?:迁|改|扩|新|搬|技改|实施|投产|建成|改造|建设|技改完成|项目完成|调整|达产|项目实施|改扩)建?后|全厂合计|全厂总|本项目建成)")
+BEFORE = re.compile(r"现有|原有|原环评|原项目|原审批|原核定|原工程|原厂|已建|[建改造施产]前|迁建前")
+DELTA = re.compile(r"变化|变动|增减|差值|差异|增量|削减|淘汰|减少|替代|拆除")
+OBSERVED = re.compile(r"实际|实建|验收|建成数量|实际配备")
+PLANNED = re.compile(r"环评|设计|批复|审批|批准|计划|拟建|规划")
+SKIP = re.compile(r"监测仪器|检测仪器|噪声源|源强|声功率|排放|原辅材料|治理效率|监测设备")
+NOTICE = ("仅比较可识别的设备数量。差异需核实建设阶段、统计范围及变更依据，"
+          "相同数量不能证明型号、工况或治理能力相同。缺行不作零台处理。")
+
+
+def norm(s: str) -> str:
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", s)).replace("×", "*").casefold()
+
+
+def _identity(idx: AssetIndex) -> dict[str, list[str]]:
+    """Use declared title fields or document headings, never a cited project in prose."""
+    names = defaultdict(list)
+    lines = [a for a in idx.assets if a.kind in {"TXT", "TBL"} and a.page <= 16]
+    for i, a in enumerate(lines):
+        value = norm(a.text)
+        m = re.match(r"^(?:建设)?项目名称[:：]?(.*)", value)
+        if m and a.page <= 8:
+            name = re.split(r"建设单位|项目代码|[|。;]", m[1])[0]
+            ids = [a.asset_id]
+            for b in lines[i+1:i+4]:
+                if name.endswith("项目") or a.page != b.page or re.match(r"建设单位|编制|项目代码|法定|联系人|地址", norm(b.text)):
+                    break
+                name += norm(b.text)
+                ids.append(b.asset_id)
+            if 5 <= len(name) <= 120 and name.endswith("项目"):
+                names[name].extend(ids)
+        # Acceptance title frequently reappears at the top of each page.
+        head = re.fullmatch(r"([^。:《》]{5,115}项目)(?:[（(]?(?:先行|阶段性|分期|部分|一期|二期)[）)]?)?"
+                            r"(?:竣工)?(?:环境保护|环保)?验收(?:监测|调查)?报告(?:书|表)?", value)
+        if head and (not a.bbox or a.bbox[1] < 130):
+            names[head[1]].append(a.asset_id)
+    return {k: list(dict.fromkeys(v))[:4] for k, v in names.items()}
+
+
+def _column_score(label: str, actual: bool) -> int:
+    if DELTA.search(label) or BEFORE.search(label) or re.search(r"备注|规格|型号|能力|功率|规模|参数|工序|名称|序号|设备编号|设施编号|位置", label):
+        return 0
+    if actual:
+        return 5 if OBSERVED.search(label) and not PLANNED.search(label) else 0
+    if OBSERVED.search(label):
+        return 0
+    if AFTER.search(label):
+        return 5
+    if PLANNED.search(label):
+        return 4
+    if "本项目" in label and "新增" not in label:
+        return 3
+    if re.fullmatch(rf"(?:设备|生产设备)?(?:数量|台数|合计|总数|总量)(?:\({UNIT}\)|/{UNIT})?", label):
+        return 2
+    return 0
+
+
+def _best(headers, actual):
+    scored = {col: _column_score(label, actual) for col, label in headers.items()}
+    best = max(scored.values(), default=0)
+    cols = [c for c, score in scored.items() if score == best and best]
+    return cols[0] if len(cols) == 1 else None
+
+
+def _label(cells, pattern):
+    cols = [i for i, s in cells.items() if pattern.fullmatch(s)]
+    return cols[0] if len(cols) == 1 else None
+
+
+def _value(cell):
+    if cell:
+        return COUNT.fullmatch(unicodedata.normalize("NFKC", cell.text).strip().replace(" 台", "台"))
+    return None
+
+
+def _tables(idx):
+    tables = defaultdict(lambda: defaultdict(dict))
+    for a in idx.assets:
+        if a.kind == "CELL" and a.table and a.row and a.col:
+            tables[a.table][a.row][a.col] = a
+    return tables
+
+
+def _inventory(idx, actual):
+    tables = _tables(idx)
+    captions = {(a.page, a.table): norm(a.table_title or "") for a in idx.assets if a.asset_id.endswith("_CAP")}
+    schedules = []
+    for table, grouped in tables.items():
+        rows = [grouped[n] for n in sorted(grouped)]
+        for i, header in enumerate(rows):
+            head = {c: norm(a.text) for c, a in header.items()}
+            name_col = _label(head, NAME)
+            if not name_col:
+                continue
+            page = header[name_col].page
+            caption = captions.get((page, table), "")
+            if SKIP.search(caption) or BEFORE.search(caption) and not AFTER.search(caption):
+                continue
+            if "设备" not in caption + "".join(head.values()) and "设施" not in head[name_col]:
+                continue
+            # Secondary headings below a merged 数量 cell identify engineering phases.
+            start = i + 1
+            headers = {c: [a] for c, a in header.items()}
+            for more in rows[start:start+2]:
+                if name_col in more or any(_value(c) for c in more.values()):
+                    break
+                words = "".join(norm(a.text) for a in more.values())
+                if not re.search(r"数量|环评|设计|实际|验收|建前|建后|技改|现有|增减|变化|新增|全厂|迁建|本项目|原有", words):
+                    break
+                for c, a in more.items():
+                    headers.setdefault(c, []).append(a)
+                start += 1
+            labels = {c: "".join(norm(a.text) for a in cells) for c, cells in headers.items()}
+            col = _best(labels, actual)
+            if not col:
+                continue
+            unit_col = _label(labels, re.compile("单位|计量单位"))
+            design_col = _best(labels, False) if actual else None
+            spec_col = _label(labels, re.compile("规格|型号|型号规格|规格型号|设备型号|规格/型号|型号/规格"))
+            score = _column_score(labels[col], actual)
+            units = HEADER_UNIT.search(labels[col])
+            hu = next((v for v in units.groups() if v), "") if units else ""
+            items = []
+            for row in rows[start:]:
+                name = row.get(name_col)
+                if not name:
+                    continue
+                text = norm(name.text)
+                if NAME.fullmatch(text) or text in {"合计", "总计", "小计"} or text.startswith(("注:", "备注:")):
+                    break
+                if len(text) < 2 or len(text) > 95 or text.isdigit() or "设备名称" in text:
+                    continue
+                amount = _value(row.get(col))
+                unit_cell = row.get(unit_col)
+                unit = norm(unit_cell.text) if unit_cell else ""
+                units = {v for v in (unit, hu, amount and amount[2]) if v}
+                identifier = [header[name_col].asset_id, name.asset_id]
+                used = [*headers[col], row.get(col), unit_cell, row.get(spec_col)]
+                design = _value(row.get(design_col))
+                if design:
+                    used.extend([*headers[design_col], row[design_col]])
+                items.append(dict(name=name.text.strip(), model=row[spec_col].text if spec_col in row else "",
+                                  value=int(amount[1]) if amount else None,
+                                  unit=next(iter(units)) if len(units) == 1 else "冲突" if units else "",
+                                  design=int(design[1]) if design else None,
+                                  page=name.page, table=table, row=name.row, column=labels[col],
+                                  ids=identifier + [a.asset_id for a in used if a]))
+            if items:
+                schedules.append((score, items))
+    if not schedules:
+        return []
+    top = max(s for s, _ in schedules)
+    return [row for s, block in schedules if s == top for row in block]
+
+
+def _check(a, b):
+    if not a or not b:
+        return "insufficient", "另一侧未唯一匹配，缺行不能视为零"
+    if a["value"] is None or b["value"] is None:
+        return "insufficient", "原表数量空缺或格式不明确"
+    if a["model"] and b["model"] and norm(a["model"]) != norm(b["model"]):
+        return "insufficient", "设备规格或型号不同"
+    if any(r["unit"] and not re.fullmatch(UNIT, r["unit"]) for r in (a, b)):
+        return "insufficient", "单位冲突或无法识别"
+    if a["unit"] != b["unit"] and not (not a["unit"] and a["value"] == 0 and b["unit"]):
+        return "insufficient", "计量单位不一致或缺失"
+    if not a["unit"] and not b["unit"]:
+        return "insufficient", "缺少明确的计量单位"
+    if a["value"] != b["value"]:
+        return "different", "实建与环评数量不同，需核对工程阶段"
+    return "consistent", "两侧数量相符"
+
+
+def compare_equipment(eia: AssetIndex, spec: AssetIndex) -> dict:
+    """Return traceable count comparisons for one EIA and a separate acceptance inventory."""
+    result = dict(status="insufficient", note=NOTICE, rows=[], counts={},
+                  documents=[dict(code=d.project_code, sha256=d.source_sha256) for d in (eia, spec)])
+    if not eia.source_sha256 or not spec.source_sha256 or eia.source_sha256 == spec.source_sha256 or eia.project_code == spec.project_code:
+        return dict(result, reason="需要两份独立建档且指纹不同的原件")
+    left, right = _identity(eia), _identity(spec)
+    if len(left) != 1 or left.keys() != right.keys():
+        return dict(result, reason="项目名缺失、存在多义或两个项目名不一致")
+    title = next(iter(left))
+    result.update(project=title, project_evidence=[left[title], right[title]])
+    sides = []
+    for idx, actual in [(eia, False), (spec, True)]:
+        items = defaultdict(list)
+        for row in _inventory(idx, actual):
+            items[norm(row["name"])].append(row)
+        sides.append(items)
+    if not all(sides):
+        return dict(result, reason="未同时识别环评数量列和验收实际数量列，需复核表头或扫描件")
+    rows = result["rows"]
+    for key in dict.fromkeys([*sides[0], *sides[1]]):
+        ll, rr = (s.get(key, []) for s in sides)
+        if len(ll) > 1 or len(rr) > 1:
+            rows.append(dict(name=(ll or rr)[0]["name"], status="insufficient", reason="同名设备有多行，需核实型号与生产线",
+                             eia=None, spec=None, candidates=[ll, rr]))
+            continue
+        a, b = (s[0] if s else None for s in (ll, rr))
+        status, reason = _check(a, b)
+        diff = b["value"] - a["value"] if status != "insufficient" else None
+        rows.append(dict(name=(a or b)["name"], status=status, reason=reason, eia=a, spec=b, delta=diff,
+                         design_conflict=bool(a and b and b["design"] is not None and a["value"] is not None and b["design"] != a["value"])))
+    counts = dict(Counter(r["status"] for r in rows))
+    result["counts"] = counts
+    review = counts.get("different") or any(r.get("design_conflict") for r in rows)
+    result["status"] = "review" if review else "partial" if counts.get("insufficient") else "consistent"
+    return result
