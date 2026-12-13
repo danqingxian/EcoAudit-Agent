@@ -23,6 +23,13 @@ PLANNED = re.compile(r"环评|设计|批复|审批|批准|计划|拟建|规划")
 SKIP = re.compile(r"监测仪器|检测仪器|噪声源|源强|声功率|排放|原辅材料|治理效率|监测设备|监测期间|监测工况|检测期间")
 NOTICE = ("仅比较可识别的设备数量。差异需核实建设阶段、统计范围及变更依据，"
           "相同数量不能证明型号、工况或治理能力相同。缺行不作零台处理。")
+# Notes can include contact details. Only expose complete clauses composed of
+# known equipment terms and changes, never free text from the rest of the cell.
+CHANGE_CLAUSE = re.compile(
+    r"(?:配套设备|附属设备|设备|装置|生产线|喷枪|喷头|风机|喷台|烘箱|喷漆房|吸附箱|活性炭箱)?"
+    rf"(?:(?:数量)?(?:由[0-9]{{1,4}}{UNIT})?(?:减少至?|增加至?|减至|增至|改为|调整为|新增)[0-9]{{1,4}}{UNIT}"
+    r"|(?:已)?(?:取消|拆除)|(?:暂未|尚未|未)建(?:设|成)?|改为外协)"
+)
 
 
 def norm(s: str) -> str:
@@ -112,6 +119,16 @@ def _value(cell):
     return None
 
 
+def _change_note(cell):
+    if cell:
+        for clause in re.split(r"[,。;、\n]", unicodedata.normalize("NFKC", cell.text)):
+            excerpt = norm(clause)
+            if CHANGE_CLAUSE.fullmatch(excerpt):
+                return dict(excerpt=excerpt, id=cell.asset_id,
+                            reminder="请对照变更备注核实实际配置，主设备数量不能说明配套设备是否变化。")
+    return None
+
+
 def _tables(idx):
     tables = defaultdict(lambda: defaultdict(dict))
     invalid = set()
@@ -121,6 +138,34 @@ def _tables(idx):
                 invalid.add(a.table)
             tables[a.table][a.row][a.col] = a
     return {k: v for k, v in tables.items() if k not in invalid}
+
+
+def _continued_rows(tables, header, last, name_col, qty_col, unit_col):
+    """Recover a headless continuation inside a page border, without relabelling its source cells."""
+    if not (1 in header and norm(header[1].text) == "序号" and 1 in last and unit_col):
+        return []
+    serial = last[1]
+    if not serial.bbox or serial.bbox[3] < 580 or not norm(serial.text).isdecimal():
+        return []
+    candidates = []
+    for key, group in tables.items():
+        if not re.fullmatch(rf"p{serial.page + 1}-\d+", key):
+            continue
+        rows = [group[k] for k in sorted(group)]
+        first = rows[0].get(1)
+        if not first or not first.bbox or first.bbox[1] > 130 or first.page != serial.page + 1:
+            continue
+        for offset, row in enumerate(rows, 1):
+            if (not {1, name_col, unit_col, qty_col} <= row.keys() or
+                    norm(row[1].text) != str(int(norm(serial.text)) + offset) or
+                    not re.fullmatch(UNIT, norm(row[unit_col].text)) or not _value(row[qty_col])):
+                break
+            if any(c not in header or not header[c].bbox or not a.bbox or
+                   any(abs(a.bbox[j] - header[c].bbox[j]) > 3 for j in (0, 2)) for c, a in row.items()):
+                break
+        else:
+            candidates.append(rows)
+    return candidates[0] if len(candidates) == 1 else []
 
 
 def _inventory(idx, actual):
@@ -161,12 +206,14 @@ def _inventory(idx, actual):
             delta_col = _label(labels, re.compile(r"(?:本次|本项目)?(?:技改|扩建|改建|新增)?(?:增减|新增)(?:量|数量)?"))
             old_col = _label(labels, re.compile(r"(?:现有工程|现有|原有|技改前|改建前|扩建前)(?:数量)?"))
             spec_col = _label(labels, re.compile("规格|型号|型号规格|规格型号|设备型号|规格/型号|型号/规格|设备型号或设施参数"))
+            note_col = _label(labels, re.compile("备注|变更说明|变化说明|变动说明"))
             score = _column_score(labels[col], actual)
             units = HEADER_UNIT.search(labels[col])
             hu = next((v for v in units.groups() if v), "") if units else ""
             items = []
             name_head = header[name_col]
-            for row in rows[start:]:
+            continuation = _continued_rows(tables, header, rows[-1], name_col, col, unit_col)
+            for row in rows[start:] + continuation:
                 name = row.get(name_col)
                 # A wide name heading can span a room and several devices.
                 # Use the rightmost child only when its box is inside that heading.
@@ -198,7 +245,8 @@ def _inventory(idx, actual):
                     delta = re.fullmatch(r"[+-]?\d{1,6}", norm(change.text)) if change else None
                     if old and delta and int(old[1]) + int(delta[0]) == int(amount[1]):
                         scope = dict(existing=int(old[1]), increment=int(delta[0]), total=int(amount[1]),
-                                     column=labels[delta_col])
+                                     column=labels[delta_col], increment_id=change.asset_id,
+                                     total_id=row[col].asset_id)
                         used.extend([*headers[delta_col], *headers[old_col], row[old_col], change])
                 model = row[spec_col].text if spec_col in row else ""
                 items.append(dict(name=name.text.strip(), model="" if norm(model) in ("/", "-", "—", "--") else model,
@@ -206,7 +254,12 @@ def _inventory(idx, actual):
                                   unit=next(iter(units)) if len(units) == 1 else "冲突" if units else "",
                                   design=int(design[1]) if design else None,
                                   page=name.page, table=table, row=name.row, column=labels[col], scope=scope,
+                                  quantity_id=row[col].asset_id if amount else None,
                                   ids=identifier + [a.asset_id for a in used if a]))
+                if name.table != table:
+                    items[-1]["source_table"] = name.table
+                if change_note := _change_note(row.get(note_col)):
+                    items[-1]["change_note"] = change_note
             if items:
                 schedules.append((score, items))
     if not schedules:
@@ -310,7 +363,8 @@ def compare_equipment(eia: AssetIndex, spec: AssetIndex) -> dict:
             ids = _phase_evidence(a, b, spec)
             if ids:
                 b.update(scope_ids=ids, ids=b["ids"] + ids)
-                a.update(value=a["scope"]["increment"], column=a["scope"]["column"])
+                a.update(value=a["scope"]["increment"], column=a["scope"]["column"],
+                         quantity_id=a["scope"]["increment_id"])
         status, reason = _check(a, b)
         diff = b["value"] - a["value"] if status != "insufficient" else None
         rows.append(dict(name=(a or b)["name"], status=status, reason=reason, eia=a, spec=b, delta=diff,

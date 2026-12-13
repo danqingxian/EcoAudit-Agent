@@ -90,6 +90,26 @@ def test_planned_after_move_and_observed_zero_take_precedence():
         assert all(doc.exists(aid) for aid in item["ids"])
 
 
+def test_change_clause_keeps_separate_evidence_and_does_not_rescore_the_row():
+    spec = _document("ACC", ["设备名称", "型号", "实际数量", "备注"],
+                     ["磨床", "配备4台风机", "3台", "与环评基本一致，风机数量减少至 ２ 台。联系人张某，12345678900"])
+    result = compare_equipment(_eia(), spec)
+    row, = result["rows"]
+    note = row["spec"].pop("change_note")
+    assert note["excerpt"] == "风机数量减少至2台" and "核实" in note["reminder"]
+    assert note["id"] == "ACC_R2C4" and note["id"] not in row["spec"]["ids"]
+    assert "张某" not in str(note) and "12345678900" not in str(note)
+    assert result["counts"] == {"consistent": 1} and row["delta"] == 0
+    spec.get(note["id"]).text = "一致"
+    assert result == compare_equipment(_eia(), spec)
+
+
+@pytest.mark.parametrize("note", ["未减少至2台", "计划新增2台", "联系人张某改为1台", "新增12345678台", "与环评一致"])
+def test_unconfirmed_or_personal_notes_are_not_copied(note):
+    spec = _document("ACC", ["设备名称", "实际数量", "备注"], ["磨床", "3台", note])
+    assert "change_note" not in _only(_eia(), spec)["spec"]
+
+
 def test_acceptance_design_conflict_needs_review_even_if_actual_matches():
     spec = _document("ACC", ["设备名称", "设计数量", "实际数量"], ["磨床", 9, "3台"])
     result = compare_equipment(_eia(), spec)
@@ -175,6 +195,8 @@ def test_new_equipment_requires_a_positive_scope_witness():
     row = _phase(["本次新增2套风机。"])
     assert row["status"] == "consistent" and row["delta"] == 0
     assert row["eia"]["value"] == 2 and row["eia"]["scope"]["total"] == 7
+    assert row["eia"]["quantity_id"] == row["eia"]["scope"]["increment_id"]
+    assert row["eia"]["quantity_id"] != row["eia"]["scope"]["total_id"]
     assert row["spec"]["scope_ids"] == ["ACC_NOTE_0"]
     assert {"EIA_R2C3", "EIA_R2C4", "EIA_R2C5"} <= set(row["eia"]["ids"])
 
@@ -218,3 +240,35 @@ def test_full_row_beats_midline_title_label():
     eia = _eia(headings=[("TXT", "青云机电"), ("TXT", "项目名称"), ("TXT", "设备制造项目"),
                          ("ROW", "项目名称 " + PROJECT)])
     assert _only(eia, _spec())["status"] == "consistent"
+
+
+@pytest.mark.parametrize("serial,shift,unit,count", [(2, 0, "台", 2), (1, 0, "台", 1),
+                                                     (2, 15, "台", 1), (2, 0, "吨", 1)])
+def test_only_numbered_matching_page_continuation(serial, shift, unit, count):
+    idx = _document("EIA", ["序号", "设备名称", "单位", "数量"], [1, "磨床", "台", 3])
+    for cell in idx.assets:
+        if cell.kind == "CELL":
+            cell.bbox = [30*cell.col, 640, 30*(cell.col+1), 705]
+    for col, value in enumerate([serial, "风机", unit, 2], 1):
+        idx.add(Asset(f"EIA_P009_C{col}", 9, "CELL", str(value),
+                      [30*col + shift, 80, 30*(col+1) + shift, 100], "p9-2", row=1, col=col))
+    result = compare_equipment(idx, _spec())
+    assert len(result["rows"]) == count
+    if count == 2:
+        assert result["rows"][1]["eia"]["source_table"] == "p9-2"
+        item = result["rows"][1]["eia"]
+        assert item["page"] == 9 and {"EIA_R1C4", "EIA_P009_C4"} <= set(item["ids"])
+        assert item["quantity_id"] == "EIA_P009_C4"
+
+
+def test_tool_exposes_per_page_change_notes_and_actual_quantity_id(monkeypatch):
+    from mcp_servers import ecoaudit_mcp
+    spec = _document("ACC", ["设备名称", "实际数量", "备注"],
+                     ["磨床", "3台", "风机数量减少至2台"], ["水泵", "2台", ""])
+    monkeypatch.setattr(ecoaudit_mcp, "_index", {"EIA": _eia(), "ACC": spec}.__getitem__)
+    page = ecoaudit_mcp.t_equipment("EIA", "ACC", limit=1)
+    note, = page["change_notes"]
+    assert note["excerpt"] == "风机数量减少至2台" and note["id"] == "ACC_R2C3"
+    assert page["rows"][0]["spec"]["quantity_id"] == "ACC_R2C2"
+    other = ecoaudit_mcp.t_equipment("EIA", "ACC", offset=page["next_offset"], limit=1)
+    assert not other["change_notes"] and other["counts"] == page["counts"]

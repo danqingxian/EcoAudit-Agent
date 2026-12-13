@@ -41,6 +41,23 @@ def test_ambiguous_candidates_show_evidence_without_an_inferred_difference():
     assert "0 <small>间" not in html and "href=" not in html
 
 
+def test_change_note_has_an_independent_filter_and_traceable_escaped_excerpt():
+    note = dict(excerpt="风机减少至2台", reminder="核实配置", id="SPEC_R4C7")
+    spec = _item("SPEC", 2, 18, change_note=note)
+    result = _result(name="喷房", status="consistent", eia=_item("EIA", 2, 6), spec=spec, delta=0)
+    html = render_html(result)
+    for label in ('data-filter="change"', 'data-change="1"', "变更备注待核", "数量相符",
+                  "风机减少至2台", "核实配置", "SPEC_R4C7"):
+        assert label in html
+    assert 'data-filter="conflict"' not in html
+    note.update(excerpt="<b>变动</b>", reminder="<b>提醒</b>", id="<b>ID</b>")
+    result = _result(name="喷房", status="insufficient", candidates=[[], [spec]])
+    html = render_html(result)
+    assert 'data-change="1"' in html
+    for value in ("变动", "提醒", "ID"):
+        assert f"&lt;b&gt;{value}&lt;/b&gt;" in html
+
+
 def test_rejected_pair_does_not_show_a_passing_result():
     html = render_html(dict(status="insufficient", reason="文件指纹相同", rows=[]))
     assert "暂时无法比对" in html and "文件指纹相同" in html

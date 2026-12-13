@@ -59,6 +59,8 @@ def _cell(item, candidates, label):
 
 def _evidence(item, url):
     extra = ""
+    if item.get("quantity_id"):
+        extra += f' · 数量单元格 <code>{_text(item["quantity_id"])}</code>'
     if item.get("model"):
         extra += f' · 型号 {_text(item["model"])}'
     if item.get("design") is not None:
@@ -69,14 +71,25 @@ def _evidence(item, url):
                   f'技改后合计 {_text(scope["total"])}')
     if item.get("scope_ids"):
         extra += ' · 验收正文另有本次新增数量依据'
+    change = ""
+    if note := item.get("change_note"):
+        change = (f'<p><strong class="flag">变更备注「{_text(note.get("excerpt"))}」</strong>'
+                  f'{_text(note.get("reminder"))}</p>'
+                  f'<div class="ids">备注来源 <code>{_text(note.get("id"))}</code></div>')
     return (f'<div class="item"><strong>{_text(item.get("name"))}　{_amount(item)}</strong>'
             f' {_link(url, item.get("page"))}<p>第 {_text(item.get("page"))} 页 · 表 {_text(item.get("table"))}'
-            f' · 第 {_text(item.get("row"))} 行 · 数量列「{_text(item.get("column"))}」{extra}</p>'
-            f'<div class="ids">{_ids(item.get("ids"))}</div></div>')
+            f' · {"续页局部" if item.get("source_table") else ""}第 {_text(item.get("row"))} 行'
+            f' · 数量列「{_text(item.get("column"))}」{extra}</p>'
+            f'<div class="ids">{_ids(item.get("ids"))}</div>{change}</div>')
 
 
 def _status(row):
     return row["status"] if row.get("status") in _STATUS else "insufficient"
+
+
+def _has_note(row):
+    return (any((row.get(side) or {}).get("change_note") for side in ("eia", "spec")) or
+            any(item.get("change_note") for group in row.get("candidates") or [] for item in group))
 
 
 def _entry(row, urls, number):
@@ -92,7 +105,10 @@ def _entry(row, urls, number):
         evidence = "".join(_evidence(x, urls[i]) for x in ([item] if item else candidates))
         sides.append(f'<section><h3>{_SIDES[i]}</h3>{evidence or "未取得可对应的设备行"}</section>')
     flag = '<small class="flag">设计列待核</small>' if conflict else ""
-    return f"""<details class="entry {status}" data-status="{status}" data-conflict="{int(conflict)}">
+    changed = _has_note(row)
+    if changed:
+        flag += '<small class="flag">变更备注待核</small>'
+    return f"""<details class="entry {status}" data-status="{status}" data-conflict="{int(conflict)}" data-change="{int(changed)}">
 <summary class="grid"><span class="name"><i>{number:02}</i><strong>{_text(row.get("name"))}</strong></span>
 {''.join(cells)}<span class="delta"><span class="mobile">差额</span>{sign}{_text(delta)}</span>
 <span class="state"><span class="badge">{_STATUS[status]}</span>{flag}</span>
@@ -124,6 +140,8 @@ def render_html(result: dict, sources: list[str] | None = None) -> str:
     filters = [("all", "全部", len(rows)), *((s, label, counts[s]) for s, label in _STATUS.items())]
     if conflicts:
         filters.append(("conflict", "设计列待核", conflicts))
+    if changes := sum(_has_note(row) for row in rows):
+        filters.append(("change", "变更备注待核", changes))
     buttons = "".join(f'<button data-filter="{s}" aria-pressed="{str(s == "all").lower()}">'
                       f'{label} <b>{count}</b></button>' for s, label, count in filters)
     content = f"""
@@ -164,7 +182,8 @@ function update() {
   let count = 0;
   for (const entry of entries) {
     const match = filter === 'all' || filter === entry.dataset.status ||
-                  (filter === 'conflict' && entry.dataset.conflict === '1');
+                  (filter === 'conflict' && entry.dataset.conflict === '1') ||
+                  (filter === 'change' && entry.dataset.change === '1');
     entry.hidden = !match || !norm(entry.querySelector('.name strong').textContent).includes(word);
     if (!entry.hidden) count++;
   }

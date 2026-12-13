@@ -388,6 +388,23 @@ def t_graph(report: str, project_code: str, pages: list[int] | None = None) -> d
     return extract_asset_graph(path, project_code, pages)
 
 
+def t_equipment(eia_code: str, acceptance_code: str, offset: int = 0, limit: int = 20) -> dict:
+    """Use full asset indexes, returning bounded rows with traceable original cell IDs."""
+    from ecoaudit.equipment import compare_equipment
+    result = compare_equipment(_index(eia_code), _index(acceptance_code))
+    if not 1 <= limit <= 30 or offset < 0:
+        raise ValueError("请使用非负 offset 及 1 至 30 的 limit。")
+    rows = result["rows"]
+    result.update(total=len(rows), offset=offset, rows=rows[offset:offset + limit],
+                  next_offset=offset + limit if offset + limit < len(rows) else None)
+    changes = [
+        dict(equipment=row["name"], side=side, page=row[side]["page"], **row[side]["change_note"])
+        for row in result["rows"] for side in ("eia", "spec")
+        if (row.get(side) or {}).get("change_note")
+    ]
+    return {"change_notes": changes, "counts": result["counts"], **result}
+
+
 def t_reconcile(report_codes: list[str], facility_id: str) -> dict:
     from ecoaudit.reconcile import reconcile
     indices = [_index(c) for c in report_codes]
@@ -425,6 +442,7 @@ def t_backscan() -> dict:
 # ============ 按策划书 3.3 组织成 5 个服务 ============
 SERVICES = {
     "eia-parser": [("extract_asset_graph", t_graph, "按指定 PDF 物理页提取工艺图节点、连线和正文、表格的证据。候选关系需要确认。"),
+                   ("compare_equipment_inventory", t_equipment, "核对同项目环评与竣工验收设备数量。eia_code 传环评编码，acceptance_code 传验收编码。每页先读取 change_notes 变更备注。counts 为全表统计，按 next_offset 翻页。"),
                    ("reconcile_carbon_documents", t_reconcile, "先独立建档，在项目名称和设施编号明确匹配时跨文件比较活性炭参数。"),
                    ("review_carbon_balance", t_review, "用同一文档的装填量、年更换次数、年吸附量、废炭量四条证据编号重新核算。无编号时可提供 selection 原文补证，仅可由复核人明确确认后使用。"),
                    ("list_reports", t_list_reports, "列出可核查的报告文件名（支持 PDF、Word .doc/.docx、RTF、文本）"),
