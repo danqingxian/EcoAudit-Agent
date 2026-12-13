@@ -1,0 +1,237 @@
+{
+  "regression": {
+    "F": {
+      "equipment": {
+        "comparable": 7,
+        "covered": 4,
+        "strict": 4,
+        "differences": 3,
+        "detected": 1,
+        "insufficient": 2,
+        "correctly_deferred": 2,
+        "false_alerts": 0,
+        "not_matched": [
+          "拌料机",
+          "塑料机",
+          "全自动包装机"
+        ],
+        "ambiguous": [],
+        "extra": [
+          "搅拌机"
+        ],
+        "document_reason": null
+      },
+      "carbon": {
+        "expected": 5,
+        "matched": 5,
+        "missing": [],
+        "additional": [
+          [
+            "eia",
+            "waste_kg_y",
+            550.0,
+            38
+          ],
+          [
+            "eia",
+            "waste_kg_y",
+            550.0,
+            63
+          ]
+        ],
+        "outlet_expected": 0,
+        "outlet_matched": 0
+      }
+    },
+    "G": {
+      "equipment": {
+        "comparable": 101,
+        "covered": 101,
+        "strict": 101,
+        "differences": 0,
+        "detected": 0,
+        "insufficient": 4,
+        "correctly_deferred": 4,
+        "false_alerts": 0,
+        "not_matched": [],
+        "ambiguous": [],
+        "extra": [],
+        "document_reason": null
+      },
+      "carbon": {
+        "expected": 6,
+        "matched": 6,
+        "missing": [],
+        "additional": [],
+        "outlet_expected": 4,
+        "outlet_matched": 4
+      }
+    },
+    "H": {
+      "equipment": {
+        "comparable": 4,
+        "covered": 4,
+        "strict": 4,
+        "differences": 0,
+        "detected": 0,
+        "insufficient": 0,
+        "correctly_deferred": 0,
+        "false_alerts": 0,
+        "not_matched": [],
+        "ambiguous": [],
+        "extra": [],
+        "document_reason": null
+      },
+      "carbon": {
+        "expected": 6,
+        "matched": 6,
+        "missing": [],
+        "additional": [
+          [
+            "eia",
+            "cycle_days",
+            90.0,
+            68
+          ],
+          [
+            "eia",
+            "times_per_year",
+            4.0,
+            68
+          ],
+          [
+            "eia",
+            "waste_kg_y",
+            7300.0,
+            80
+          ]
+        ],
+        "outlet_expected": 0,
+        "outlet_matched": 0
+      }
+    },
+    "I": {
+      "equipment": {
+        "comparable": 33,
+        "covered": 33,
+        "strict": 33,
+        "differences": 2,
+        "detected": 2,
+        "insufficient": 0,
+        "correctly_deferred": 0,
+        "false_alerts": 0,
+        "not_matched": [],
+        "ambiguous": [],
+        "extra": [
+          "废气处理设施",
+          "废水处理设施"
+        ],
+        "document_reason": null
+      },
+      "carbon": {
+        "expected": 6,
+        "matched": 6,
+        "missing": [],
+        "additional": [
+          [
+            "eia",
+            "waste_kg_y",
+            1870.0,
+            34
+          ],
+          [
+            "eia",
+            "waste_kg_y",
+            1870.0,
+            36
+          ],
+          [
+            "spec",
+            "waste_kg_y",
+            1870.0,
+            21
+          ]
+        ],
+        "outlet_expected": 0,
+        "outlet_matched": 0
+      }
+    },
+    "J": {
+      "equipment": {
+        "comparable": 5,
+        "covered": 5,
+        "strict": 5,
+        "differences": 2,
+        "detected": 2,
+        "insufficient": 1,
+        "correctly_deferred": 1,
+        "false_alerts": 0,
+        "not_matched": [],
+        "ambiguous": [],
+        "extra": [],
+        "document_reason": null
+      },
+      "carbon": {
+        "expected": 8,
+        "matched": 8,
+        "missing": [],
+        "additional": [
+          [
+            "eia",
+            "waste_kg_y",
+            1030.0,
+            31
+          ],
+          [
+            "eia",
+            "waste_kg_y",
+            1030.0,
+            35
+          ],
+          [
+            "eia",
+            "waste_kg_y",
+            1030.0,
+            36
+          ],
+          [
+            "eia",
+            "waste_kg_y",
+            1030.0,
+            59
+          ],
+          [
+            "spec",
+            "waste_kg_y",
+            1030.0,
+            19
+          ]
+        ],
+        "outlet_expected": 0,
+        "outlet_matched": 0
+      }
+    }
+  },
+  "mismatched_projects_rejected": {
+    "F/G": true,
+    "F/H": true,
+    "F/I": true,
+    "F/J": true,
+    "G/F": true,
+    "G/H": true,
+    "G/I": true,
+    "G/J": true,
+    "H/F": true,
+    "H/G": true,
+    "H/I": true,
+    "H/J": true,
+    "I/F": true,
+    "I/G": true,
+    "I/H": true,
+    "I/J": true,
+    "J/F": true,
+    "J/G": true,
+    "J/H": true,
+    "J/I": true
+  }
+}

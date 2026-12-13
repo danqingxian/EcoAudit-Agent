@@ -39,6 +39,36 @@ def _only(eia, spec):
     return row
 
 
+@pytest.mark.parametrize("owner", ["蓝湖通用机械厂", "其他通用机械厂", ""])
+def test_exact_factory_prefix(owner):
+    eia = _eia(headings=[("TXT", "项目名称：" + PROJECT), ("ROW", "建设单位 " + owner)])
+    spec = _spec(headings=[("TXT", "项目名称：蓝湖通用机械厂" + PROJECT), ("TXT", "建设单位：蓝湖通用机械厂")])
+    assert bool(compare_equipment(eia, spec)["rows"]) == (owner == "蓝湖通用机械厂")
+
+
+@pytest.mark.parametrize("second,expected", [("M2", "consistent"), ("M1", "insufficient"), ("合计", "insufficient")])
+def test_vertically_merged_name_needs_distinct_model_subrows_and_unit_witness(second, expected):
+    eia = _document("EIA", ["设备名称", "型号", "数量(台/套)"], ["循环泵", "M1、M2", 3])
+    acc = _document("ACC", ["设备名称", "设备型号/规格", "环评数量(台套)", "实际数量(台套)"],
+                    ["循环泵", "M1", 1, 1], [None, second, 2, 2])
+    for cell in acc.assets:
+        if cell.kind == "CELL":
+            cell.bbox = [cell.col*10, cell.row*10, cell.col*10+10, 40 if cell.text == "循环泵" else cell.row*10+10]
+    row = _only(eia, acc)
+    assert row["status"] == expected
+    if expected == "consistent":
+        assert row["spec"]["value"] == 3 and row["spec"]["quantity_ids"] == ["ACC_R2C4", "ACC_R3C4"]
+    else:
+        assert row["spec"]["value"] is None
+
+
+def test_model_mismatch_preserves_acceptance_change_without_joining():
+    eia = _document("EIA", ["设备名称", "型号", "数量(台)"], ["折边机", "M1", 2])
+    acc = _document("ACC", ["设备名称", "型号", "环评数量", "实际数量(台)", "备注"], ["折边机", "M2", 2, 3, "多1台"])
+    row = _only(eia, acc)
+    assert row["status"] == "insufficient" and row["delta"] is None and "+1 台" in row["reason"]
+
+
 @pytest.mark.parametrize("headings", [
     [("TXT", PROJECT + "竣工环境保护验收监测报告表")],
     [("TXT", "青云机电"), ("TXT", "设备制造项目"), ("TXT", "竣工环境保护验收监测报告表")],

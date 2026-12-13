@@ -25,7 +25,7 @@ INTERVAL = re.compile(r"(?<![\d.~到至\-—–一二两三四五六七八九十
                       r"(?:进行|需|约|整体|统一|定期|全部|一次性|予以|应|就){0,4}(?:更换|换炭)(?:活性炭)?(?:一次|1次)?", re.I)
 PERIOD = re.compile(r"(?:更换|换炭)(?:周期|间隔|频率|频次)" + LINK + r"(?:每)?"
                     r"(?P<n>\d{1,5}(?:\.\d{1,2})?|半|一|两|二|三|四|五|六|八|十|十二)"
-                    r"(?P<u>个月|月|年|日|天|周|季度|小时|h)(?:/次)?", re.I)
+                    r"(?P<u>个月|月|年|日|天|周|季度|小时|h)(?:/次|[1一]次)?", re.I)
 INVERSE = re.compile(r"(?:更换|换炭)(?:频次|周期)?(?:为)?(?:1|一)次/(?P<n>\d{1,4}|半)(?P<u>个月|月|年|天|日|小时|h)")
 LOWER = re.compile(r"活性炭(?:装填|填装|填充)量(?:不应小于|不小于|不得低于|不低于)"
                    r"(\d+(?:\.\d+)?)(kg|t|吨|千克)(?:和(\d+(?:\.\d+)?)(kg|t|吨|千克))?(?![a-z/])", re.I)
@@ -48,7 +48,9 @@ def _num(value):
 
 
 def _mass(n, unit):
-    return round(float(n) * (1000 if unit.lower() in {"吨", "t"} else 1), 6)
+    scale = {"万吨": 10_000_000, "千吨": 1_000_000, "吨": 1000, "t": 1000,
+             "kg": 1, "千克": 1, "公斤": 1}
+    return round(float(n) * scale[unit.lower()], 6)
 
 
 def _nearby(asset_list):
@@ -110,7 +112,7 @@ def _prose(idx, acceptance):
                 lead = local.split(",")[-1]
                 if (HISTORICAL.search(local) or UNSAFE.search(lead + m[0]) or
                         re.search(r"未设置|不采用|不涉及|取消|未采用|无需", local) or
-                        re.match(r"^(?:左右)?(?:[~±—–\-到至×*]|或\d|以上|以下|以内|不等|[、,]\d|每年)", tail)):
+                        re.match(r"^(?:左右)?(?:[~±—–\-到至×*]|(?:[、,]|和|与|及|或)\d|以上|以下|以内|不等|每年)", tail)):
                     continue
                 if re.search(r"[\d~至到.\-]$", lead) and field == "cycle_days":
                     continue
@@ -144,13 +146,15 @@ def _prose(idx, acceptance):
                     scope = "单箱或单级"
                 elif re.search(r"总装填|总填装|共计|合计|总量|整套|整体更换|总计", lead + m[0]):
                     scope = "合计"
+                elif field == "fill_kg" and "更换" in m[0]:
+                    scope = "单次更换量"
                 elif field == "waste_kg_y":
                     scope = "年产生量"
                 role = "验收记载" if acceptance else "环评记载"
-                if acceptance and re.search(r"设计方案|根据设计|设计值|设计单位|预计|估算", local):
-                    role = "设计估算"
-                elif acceptance and re.search(r"环评(?:中|报告|值|要求|阶段|预测|设计)|(?:根据|参考|按照|引用|按)环评", local):
+                if acceptance and re.search(r"环评(?:中|报告|值|要求|阶段|预测|设计)|(?:根据|参考|按照|引用|按)环评", local):
                     role = "环评转引"
+                elif acceptance and re.search(r"设计方案|根据设计|设计值|设计单位|预计|估算", local):
+                    role = "设计估算"
                 meta = {}
                 category = field
                 if field == "cycle_days":
@@ -174,7 +178,7 @@ def _prose(idx, acceptance):
                 excerpt = (lead[-18:] + m[0]) if "活性炭" not in m[0] else m[0]
                 yield _record(idx, category, value, excerpt, used, scope, role, facility, **meta)
                 if (category == "cycle_days" and meta.get("months") and 12 % meta["months"] == 0 and
-                        (pattern == INVERSE or re.search(r"换(?:活性炭)?[1一]次", m[0]))):
+                        (pattern == INVERSE or re.search(r"(?:换(?:活性炭)?|月|年|季度)[1一]次", m[0]))):
                     yield _record(idx, "times_per_year", 12 / meta["months"], excerpt, used, scope,
                                   role, facility, derived=True, formula=f"12个月 ÷ {meta['months']:g}个月")
 
@@ -196,6 +200,39 @@ def _split_outlet(lines, row):
     return prefix + last, nearby
 
 
+def _register(idx, rows):
+    """A three-simultaneities register gives units in a separate page note."""
+    for j, header in enumerate(rows):
+        columns = [c for c, a in header.items() if re.fullmatch(r"本期工程产生量\(4\)", _text(a.text))]
+        if len(columns) != 1 or not any("本期工程实际排放量" in _text(a.text) for a in header.values()):
+            continue
+        col = columns[0]
+        heading = header[col]
+        for lines in _nearby(a for a in idx.assets if a.page == heading.page and a.kind == "TXT"):
+            body = "".join(_text(a.text) for a in lines)
+            unit = re.search(r"工业固体废物(?:排放|产生)量[—:一-]+(万吨|千吨|吨|千克|kg|t)/年", body)
+            if not unit:
+                continue
+            start, notes = 0, []
+            for a in lines:
+                end = start + len(_text(a.text))
+                if end > unit.start() and start < unit.end():
+                    notes.append(a)
+                start = end
+            for row in rows[j+1:]:
+                if any("本期工程" in a.text for a in row.values()):
+                    break
+                waste = [a for a in row.values() if _text(a.text) == "废活性炭"]
+                amount = row.get(col)
+                if (len(waste) != 1 or not amount or amount.page != heading.page or
+                        not re.fullmatch(r"\d+(?:\.\d+)?", amount.text.strip())):
+                    continue
+                yield _record(idx, "waste_kg_y", _mass(amount.text, unit[1]),
+                              f"废活性炭 本期工程产生量(4) {amount.text} {unit[0]}",
+                              [heading, *waste, *notes, amount], "本期工程登记量", "登记表，需核实期间和单位",
+                              formula=f"{amount.text} × {_mass(1, unit[1]):g} kg/{unit[1]}")
+
+
 def _tabular(idx, acceptance):
     """Require a unique value with its own header or cell unit and row identity."""
     by_table = defaultdict(list)
@@ -206,6 +243,8 @@ def _tabular(idx, acceptance):
         rows = [table[k] for k in sorted(table)]
         if len(rows) < 2:
             continue
+        if acceptance:
+            yield from _register(idx, rows)
         head = rows[0]
         labels = {c: _text(cell.text) for c, cell in head.items()}
         headers = {c: [v] for c, v in head.items()}
@@ -223,7 +262,7 @@ def _tabular(idx, acceptance):
                 headers[c] = [caption, head[c], rows[1][c]]
                 labels[c] += "产生量(" + unit[1] + "/a)"
                 start = 2
-        if any(v in {"本项目", "指南要求", "核算"} or v.startswith("折算全年") for v in second.values()):
+        if any(v in {"本项目", "指南要求", "核算"} or v.startswith(("折算全年", "预计达产时产生量")) for v in second.values()):
             start = 2
             for c, sub in second.items():
                 parent = max((k for k in head if k <= c), default=None)
@@ -231,7 +270,8 @@ def _tabular(idx, acceptance):
                     continue
                 headers[c] = [head[parent], rows[1][c]]
                 title = _text(head[parent].text)
-                labels[c] = title + sub if sub in {"本项目", "实际"} or sub.startswith("折算全年") else ""
+                projected = title in {"实际", "验收", "实际情况"} and sub.startswith("预计达产时产生量")
+                labels[c] = title + sub if projected or sub in {"本项目", "实际"} or sub.startswith("折算全年") else ""
         for row in rows[start:]:
             # A circled footnote must never turn 6.591③ into 6.5913 via NFKC.
             text = {c: _text(re.sub(r"[①-⑳]", "#", a.text)) for c, a in row.items()}
@@ -263,9 +303,9 @@ def _tabular(idx, acceptance):
                 if c not in text or HISTORICAL.search(name) or UNSAFE.search(name):
                     continue
                 if len(waste) == 1 and name == "产废周期":
-                    cycle = re.fullmatch(r"([1-9]\d?)(?:个)?月/次", text[c])
+                    cycle = re.fullmatch(r"([1-9]\d?)(?:个)?月/次|半年(?:/次)?", text[c])
                     if cycle:
-                        months = int(cycle[1])
+                        months = int(cycle[1] or 6)
                         src = [head[c], *waste, row[c]]
                         yield _record(idx, "cycle_days", months*30, "产废周期 " + text[c], src,
                                       "产废周期", "产废记录，非实际换炭", months=months)
@@ -293,7 +333,9 @@ def _tabular(idx, acceptance):
                 amount = re.fullmatch(r"(\d{1,7}(?:\.\d+)?)(kg|千克|公斤|t|吨)?(?:/a|/年)?[#*①②③④]?", text[c], re.I)
                 if not amount:
                     continue
-                units = re.findall(r"kg|千克|公斤|吨|t", name, re.I)
+                if re.search(r"亿吨|百万吨|万t|千t|百吨|万吨级", name, re.I):
+                    continue
+                units = re.findall(r"万吨|千吨|kg|千克|公斤|吨|t", name, re.I)
                 if amount[2]:
                     units.append(amount[2])
                 factors = {_mass(1, u) for u in units}
@@ -314,16 +356,27 @@ def extract(idx, acceptance):
     if acceptance:
         for a in idx.assets:
             if a.kind == "TXT" and re.search(r"参照环评|参考环评|沿用环评|采用环评量", _text(a.text)):
-                if any(b.page == a.page and "废活性炭" in b.text for b in idx.assets):
+                if any("废活性炭" in sentence and re.search(r"参照环评|参考环评|沿用环评|采用环评量", sentence)
+                       for sentence in re.split(r"[。;!?]", _text(a.text))):
                     copied.append(a)
+    sections = [a for a in idx.assets if acceptance and a.kind == "TXT" and
+                re.fullmatch(r"(\d+(?:\.\d+)*)[、.]?(?:建设项目)?环境影响报告[表书]主要结论", _text(a.text))]
     for r in [*_prose(idx, acceptance), *_tabular(idx, acceptance)]:
         if r["field"] == "waste_kg_y":
+            for heading in sections:
+                chapter = _text(heading.text).split(".")[0]
+                if (0 <= r["page"] - heading.page <= 1 and any(
+                        f"_TBL{chapter}." in key for key in r["ids"])):
+                    r["role"] = "环评转引"
+                    r["ids"].append(heading.asset_id)
+                    break
             for note in copied:
                 if 0 <= r["page"] - note.page <= 1:
                     r["role"] = "环评转引"
                     r["ids"].append(note.asset_id)
                     break
-        key = (r["field"], r["page"], r["value"], r["facility"], r["role"], r["scope"])
+        key = (r["field"], r["page"], r["value"], r["facility"], r["role"], r["scope"],
+               r.get("months"), bool(r.get("derived")))
         unique.setdefault(key, r)
     records = list(unique.values())
     for r in records:
@@ -334,7 +387,7 @@ def extract(idx, acceptance):
 
 def _choose(records, field):
     rows = [r for r in records if r["field"] == field and r["role"] != "环评转引"
-            and r["scope"] not in ("单箱或单级", "下限", "产废周期") and not r.get("derived")]
+            and r["scope"] not in ("单箱或单级", "单次更换量", "下限", "产废周期") and not r.get("derived")]
     if field == "fill_kg" and any(r["scope"] == "合计" for r in rows):
         rows = [r for r in rows if r["scope"] == "合计"]
     if len({(r["value"], r.get("months"), r["facility"]) for r in rows}) == 1:
@@ -360,10 +413,10 @@ def compare_carbon(eia: AssetIndex, acceptance: AssetIndex):
     for field, label in NAMES.items():
         a, b = _choose(left, field), _choose(right, field)
         item = dict(field=field, label=label, eia=a, acceptance=b, status="insufficient", delta=None,
-                    reason="缺证或口径不明。单箱、设计下限、转引、产废周期及换算频次不能代作独立实测。")
+                    reason="缺证或口径不明。单箱、单次更换量、设计下限、转引、产废周期及换算频次不能代作独立实测。")
         for records, selected in [(left, a), (right, b)]:
             candidates = [r for r in records if r["field"] == field and not r.get("derived") and
-                          r["scope"] not in {"下限", "单箱或单级", "产废周期"} and r["role"] != "环评转引"]
+                          r["scope"] not in {"下限", "单箱或单级", "单次更换量", "产废周期"} and r["role"] != "环评转引"]
             if not selected and len({(r["value"], r["facility"]) for r in candidates}) > 1:
                 item["reason"] = "同一文件存在多种数值或多个设施，已保留各处证据，未合计或选取其中一个。"
                 result["conflicts"].append(dict(field=field, document=candidates[0]["document"],

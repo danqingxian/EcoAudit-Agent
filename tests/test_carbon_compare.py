@@ -111,3 +111,61 @@ def test_mcp_pagination_keeps_comparisons(monkeypatch):
     assert second["next_offset"] is None and second["evidence_total"] == 2
     assert first["comparisons"] == second["comparisons"] and field(first, "fill_kg")["delta"] == -500
     assert first["evidence"] != second["evidence"]
+
+
+def test_distinct_calendar_and_observed_count_evidence():
+    acc = doc("S", "活性炭每3个月更换一次。另有活性炭每90天更换一次。活性炭年更换4次。")
+    result = compare_carbon(doc("E", "活性炭每3个月更换一次。活性炭年更换4次。"), acc)
+    assert field(result, "cycle_days")["delta"] is None
+    assert field(result, "times_per_year")["delta"] == 0
+    assert not field(result, "times_per_year")["acceptance"].get("derived")
+
+
+def test_only_count_one_change_per_period_and_distinguish_replacement_mass():
+    acc = doc("S", "活性炭更换周期为4个月1次，每次更换量为0.2t。")
+    result = compare_carbon(doc("E", "活性炭装填量1吨。活性炭每半年更换一次。"), acc)
+    assert field(result, "fill_kg")["delta"] is None
+    assert field(result, "cycle_days")["delta"] == -2
+    assert any(r["value"] == 3 and r.get("derived") for r in result["evidence"])
+    assert not extract(doc("S", "活性炭更换周期为4个月2次。"), True)
+
+
+def test_reference_priority_separate_material_and_multiple_quantities():
+    eia = doc("E", "活性炭装填量1吨。废活性炭年产生量为1t。")
+    for text in ["根据环评估算，活性炭装填量200kg。", "活性炭装填量200kg与400kg。"]:
+        assert field(compare_carbon(eia, doc("S", text)), "fill_kg")["delta"] is None
+    acc = doc("S", "废活性炭年产生量为1t。废滤棉年产生量参照环评量。")
+    assert field(compare_carbon(eia, acc), "waste_kg_y")["delta"] == 0
+
+
+def _waste_table(idx, rows, key="2-1"):
+    for r, row in enumerate(rows, 1):
+        for c, text in enumerate(row, 1):
+            if text:
+                idx.add(Asset(f"{idx.project_code}_TBL{key}_{r}_{c}", 6, "CELL", text, [], key, row=r, col=c))
+
+
+def test_register_requires_solid_waste_note_and_correct_column():
+    for notes, value in [(("废水排放量——万吨/年。",), None), (("工业固体废物排", "放量——万吨/年。"), 570)]:
+        acc = doc("S", *notes)
+        _waste_table(acc, [["登记表"], ["污染物", "本期工程产生量(4)", "本期工程实际排放量(6)"],
+                           ["废活性炭", "0.000057", "0"]])
+        records = extract(acc, True)
+        if value is None:
+            assert not records
+        else:
+            assert records[0]["value"] == value and {"S0", "S1"} <= set(records[0]["ids"])
+
+
+def test_projection_and_register_disagree_do_not_choose():
+    acc = doc("S")
+    _waste_table(acc, [["名称", "环评", "实际"], [None, "年产生量(t/a)", "试车期产生量(t)", "预计达产时产生量(t/a)"],
+                       ["废活性炭", "1", "0", "0.75"]])
+    _waste_table(acc, [["名称", "产生量(万吨/年)"], ["废活性炭", "0.000055"]], "2-2")
+    eia = doc("E")
+    _waste_table(eia, [["名称", "产生量(t/a)", "产废周期"], ["废活性炭", "1", "半年"]])
+    result = compare_carbon(eia, acc)
+    assert field(result, "waste_kg_y")["delta"] is None
+    assert {e["value"] for e in result["conflicts"][0]["evidence"]} == {750, 550}
+    assert field(result, "cycle_days")["eia"] is None
+    assert any(r.get("months") == 6 and r["scope"] == "产废周期" for r in result["evidence"])

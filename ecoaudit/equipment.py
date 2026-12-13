@@ -27,7 +27,7 @@ NOTICE = ("仅比较可识别的设备数量。差异需核实建设阶段、统
 # known equipment terms and changes, never free text from the rest of the cell.
 CHANGE_CLAUSE = re.compile(
     r"(?:配套设备|附属设备|设备|装置|生产线|喷枪|喷头|风机|喷台|烘箱|喷漆房|吸附箱|活性炭箱)?"
-    rf"(?:(?:数量)?(?:由[0-9]{{1,4}}{UNIT})?(?:减少至?|增加至?|减至|增至|改为|调整为|新增)[0-9]{{1,4}}{UNIT}"
+    rf"(?:(?:数量)?(?:由[0-9]{{1,4}}{UNIT})?(?:减少至?|增加至?|减至|增至|改为|调整为|新增|多|少)[0-9]{{1,4}}{UNIT}"
     r"|(?:已)?(?:取消|拆除)|(?:暂未|尚未|未)建(?:设|成)?|改为外协)"
 )
 
@@ -86,7 +86,7 @@ def _identity(idx: AssetIndex) -> dict[str, list[str]]:
         short, full = sorted(names, key=len)
         owners = {}
         for a in lines:
-            field = re.fullmatch(r"建设单位(?:\(盖章\))?:([^。:;|]{4,60}公司)", norm(a.text))
+            field = re.fullmatch(r"建设单位(?:\(盖章\))?:([^。:;|]{4,60}(?:公司|厂))", norm(a.text))
             if field and a.page <= 2:
                 owners[field[1]] = a.asset_id
         if len(owners) == 1 and next(iter(owners)) + short == full:
@@ -105,11 +105,11 @@ def paired_titles(eia, spec):
         for a in doc.assets:
             if a.kind not in {"TXT", "ROW"} or a.page > 6:
                 continue
-            m = re.fullmatch(r"建设单位(?:名称|/编制单位)?(?:\(盖章\))?:?([\u4e00-\u9fffA-Za-z0-9()·]{4,65}公司)", norm(a.text))
+            m = re.fullmatch(r"建设单位(?:名称|/编制单位)?(?:\(盖章\))?:?([\u4e00-\u9fffA-Za-z0-9()·]{4,65}(?:公司|厂))", norm(a.text))
             if m:
                 found.setdefault(m[1], a.asset_id)
         owners.append(found)
-    if owners[0] and owners[1] and owners[0].keys() != owners[1].keys():
+    if any(len(o) > 1 for o in owners) or (owners[0] and owners[1] and owners[0].keys() != owners[1].keys()):
         return [{}, {}]
     if titles[0].keys() != titles[1].keys():
         for i, declared in enumerate(owners):
@@ -282,6 +282,44 @@ def norm_parts(text):
     return [norm(part) for part in text.split()]
 
 
+def _merged_models(item, name, following, model_col, actual_col, plan_col, note_col):
+    """Only sum distinct variants that tile a single vertically merged name cell."""
+    if not (name.bbox and following and actual_col in following[0] and following[0][actual_col].bbox):
+        return
+    if name.bbox[3] <= following[0][actual_col].bbox[3] + 1:
+        return
+    # A partial first row is not a valid device total if any check fails.
+    item.update(value=None, design=None, quantity_id=None)
+    cursor = name.bbox[1]
+    models, sources, ids, quantities = [], [], [], []
+    for row in following:
+        cells = [row.get(k) for k in (model_col, plan_col, actual_col)]
+        if not all(c and c.bbox and c.page == name.page and c.table == name.table for c in cells):
+            return
+        model, plan, installed = cells
+        if any(abs(c.bbox[1] - cursor) > 1 or abs(c.bbox[3] - installed.bbox[3]) > 1 for c in cells):
+            return
+        if not norm(model.text) or norm(model.text) in models or re.search(r"小计|合计|总计|^[-/—]$", norm(model.text)):
+            return
+        if not all(re.fullmatch(r"\d{1,6}", norm(c.text)) for c in (plan, installed)):
+            return
+        models.append(norm(model.text))
+        quantities.append((int(norm(plan.text)), int(norm(installed.text))))
+        sources.extend(c.asset_id for c in cells)
+        ids.append(installed.asset_id)
+        if note_col in row:
+            sources.append(row[note_col].asset_id)
+        cursor = installed.bbox[3]
+        if abs(cursor - name.bbox[3]) <= 1:
+            item.update(model="、".join(models), design=sum(n for n, _ in quantities),
+                        value=sum(n for _, n in quantities), quantity_ids=ids,
+                        ids=list(dict.fromkeys(item["ids"] + sources)),
+                        aggregation="同一名称跨行，按不同规格合计，含表中列出的备用设备")
+            return
+        if cursor > name.bbox[3]:
+            return
+
+
 def _inventory(idx, actual, summary=False):
     from ecoaudit.equipment_pages import paged_inventory
     if not summary:
@@ -347,7 +385,7 @@ def _inventory(idx, actual, summary=False):
             design_col = _best(labels, False) if actual and not trial else None
             delta_col = _label(labels, re.compile(r"(?:本次|本项目)?(?:技改|扩建|改建|新增)?(?:增减|新增)(?:量|数量)?"))
             old_col = _label(labels, re.compile(r"(?:现有工程|现有|原有|技改前|改建前|扩建前)(?:数量)?"))
-            spec_col = _label(labels, re.compile("规格|型号|型号规格|规格型号|设备型号|规格/型号|型号/规格|设备型号或设施参数"))
+            spec_col = _label(labels, re.compile("规格|型号|型号规格|规格型号|设备型号|规格/型号|(?:设备)?型号/规格|设备型号或设施参数"))
             note_col = _label(labels, re.compile("备注|变更说明|变化说明|变动说明"))
             score = _column_score(labels[col], actual)
             units = HEADER_UNIT.search(labels[col])
@@ -355,7 +393,8 @@ def _inventory(idx, actual, summary=False):
             items = []
             name_head = headers[name_col][-1]
             continuation = _continued_rows(tables, header, rows[-1], name_col, col, unit_col, hu)
-            for row in rows[start:] + continuation:
+            body = rows[start:] + continuation
+            for pos, row in enumerate(body):
                 name = row.get(name_col)
                 # A wide name heading can span a room and several devices.
                 # Use the rightmost child only when its box is inside that heading.
@@ -407,6 +446,8 @@ def _inventory(idx, actual, summary=False):
                     items[-1]["ids"].append(trial)
                 if change_note := _change_note(row.get(note_col)):
                     items[-1]["change_note"] = change_note
+                if actual and not unit_col and hu and spec_col and design_col and not paired_name:
+                    _merged_models(items[-1], name, body[pos:pos+32], spec_col, col, design_col, note_col)
             if items:
                 schedules.append((score, items))
     if not schedules:
@@ -460,11 +501,20 @@ def _check(a, b):
     if norm(a.get("process") or "") != norm(b.get("process") or ""):
         return "insufficient", "工序不一致，需核实归属"
     if a["model"] and b["model"] and norm(a["model"]) != norm(b["model"]):
+        if (a["value"] == b["design"] and a["value"] != b["value"] and
+                a["unit"] == b["unit"] and re.fullmatch(UNIT, a["unit"] or "")):
+            delta = b["value"] - b["design"]
+            note = (b.get("change_note") or {}).get("excerpt")
+            if note == ("多" if delta > 0 else "少") + str(abs(delta)) + b["unit"]:
+                return "insufficient", f"型号不同，需补证。验收表内设计与实际数量相差 {delta:+d} {b['unit']}，与该表备注吻合。"
         return "insufficient", "设备规格或型号不同"
     if any(r["unit"] and not re.fullmatch(UNIT, r["unit"]) for r in (a, b)):
         return "insufficient", "单位冲突或无法识别"
     if a.get("scope") and a["scope"]["existing"] and a["scope"]["increment"] == b["design"] and not b.get("scope_ids"):
         return "insufficient", "验收设计列疑似为增量，缺同范围建设依据"
+    if ({a["unit"], b["unit"]} == {"台/套", "台套"} and a["value"] == b["design"]):
+        return ("different" if a["value"] != b["value"] else "consistent",
+                "台/套与台套合列，环评与验收设计列数量一致，保留各自原单位。" + b.get("aggregation", ""))
     if a["unit"] == "台/套" and b["unit"] in ("台", "套") and a["value"] == b["design"]:
         return ("different" if a["value"] != b["value"] else "consistent",
                 "环评以台/套合列，验收设计列与环评数量相同。按验收列单位对照数量，请另核实成套范围")

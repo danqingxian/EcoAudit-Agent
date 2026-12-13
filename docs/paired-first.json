@@ -391,5 +391,87 @@
       "outlet_expected": 0,
       "outlet_matched": 0
     }
+  },
+  "J": {
+    "commit": "5cdd901",
+    "prediction_sha256": "045a38687310eee56aabc99ff8f75fa463b85d9605b176ad9e136a48a3b14115",
+    "equipment": {
+      "comparable": 5,
+      "covered": 0,
+      "strict": 0,
+      "differences": 2,
+      "detected": 0,
+      "insufficient": 1,
+      "correctly_deferred": 0,
+      "false_alerts": 0,
+      "not_matched": [
+        "EPS预发机",
+        "EPS自动成型机",
+        "EPP成型机",
+        "线切割机",
+        "燃气锅炉",
+        "水泵"
+      ],
+      "ambiguous": [],
+      "extra": [],
+      "document_reason": "项目名缺失、存在多义或两个项目名不一致"
+    },
+    "carbon": {
+      "expected": 8,
+      "matched": 0,
+      "missing": [
+        [
+          "eia",
+          "cycle_days",
+          180,
+          32
+        ],
+        [
+          "eia",
+          "times_per_year",
+          2,
+          32
+        ],
+        [
+          "eia",
+          "waste_kg_y",
+          1030,
+          32
+        ],
+        [
+          "spec",
+          "cycle_days",
+          120,
+          16
+        ],
+        [
+          "spec",
+          "fill_kg",
+          200,
+          16
+        ],
+        [
+          "spec",
+          "times_per_year",
+          3,
+          16
+        ],
+        [
+          "spec",
+          "waste_kg_y",
+          490,
+          43
+        ],
+        [
+          "spec",
+          "waste_kg_y",
+          857,
+          16
+        ]
+      ],
+      "additional": [],
+      "outlet_expected": 0,
+      "outlet_matched": 0
+    }
   }
 }

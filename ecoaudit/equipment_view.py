@@ -65,6 +65,8 @@ def _evidence(item, url):
         extra += f' · 工序 {_text(item["process"])}'
     if item.get("quantity_id"):
         extra += f' · 数量单元格 <code>{_text(item["quantity_id"])}</code>'
+    if item.get("quantity_ids"):
+        extra += f' · {_text(item.get("aggregation"))} · 数量单元格 {_ids(item["quantity_ids"])}'
     if item.get("model"):
         extra += f' · 型号 {_text(item["model"])}'
     if item.get("design") is not None:

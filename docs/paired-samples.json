@@ -222,5 +222,31 @@
       {"side": "spec", "field": "cycle_days", "value": 60, "page": 21, "role": "waste_generation_interval", "scope": "浸漆废气处理活性炭产废周期，每月按30天换算。仅反映文载产废周期，未核验实际更换记录。"},
       {"side": "spec", "field": "times_per_year", "value": 6, "page": 21, "derived": true, "role": "waste_generation_frequency", "scope": "按文载产废周期换算，全年12个月除以每次2个月。仅为名义频次。"}
     ]
+  },
+  {
+    "code": "J",
+    "project": "台州市椒江马庄五金塑料厂年产1200吨塑料泡沫的技术改造项目",
+    "annotation_sha256": "909ce973f93dad2bef51f39340c7800b3eae044b2637432b1d81e3fb6c829951",
+    "first_commit": "5cdd901",
+    "eia": {"url": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2432/site/attach/0/ae27f61d26ec4fdfb8bcb8e94d37fbd3.pdf", "file": "J1.pdf", "sha256": "7e60bdc11fb2f7967ce5b84b19706fe6c75647850f22f586c06da69db91c4a44"},
+    "spec": {"url": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2432/site/attach/0/e38ae69e23f3487bbe70acac65671458.pdf", "file": "J2.pdf", "sha256": "47ff4a6eda12e5d699672929cb0062da84043e15a0113b2366e071145198f603"},
+    "labels": [
+      {"name": "EPS预发机", "expected": "consistent", "eia": [1, "台/套", 5], "spec": [1, "台套", 8]},
+      {"name": "EPS自动成型机", "expected": "different", "eia": [27, "台/套", 5], "spec": [25, "台套", 8]},
+      {"name": "EPP成型机", "expected": "different", "eia": [2, "台/套", 5], "spec": [1, "台套", 8]},
+      {"name": "线切割机", "expected": "consistent", "eia": [1, "台/套", 5], "spec": [1, "台套", 8]},
+      {"name": "燃气锅炉", "expected": "consistent", "eia": [2, "台/套", 5], "spec": [2, "台套", 8]},
+      {"name": "水泵", "expected": "insufficient", "eia": [1, "台/套", 5], "spec": null}
+    ],
+    "carbon": [
+      {"side": "eia", "field": "waste_kg_y", "value": 1030, "page": 32, "derived": false, "scope": "全厂废气处理年度废活性炭产生量"},
+      {"side": "eia", "field": "cycle_days", "value": 180, "page": 32, "derived": false, "scope": "产废周期，半年按6个月折算，不代表已执行的更换记录"},
+      {"side": "eia", "field": "times_per_year", "value": 2, "page": 32, "derived": true, "scope": "按半年一次推算的名义产废频次"},
+      {"side": "spec", "field": "cycle_days", "value": 120, "page": 16, "derived": false, "scope": "全项目废气处理活性炭更换周期，4个月按每月30天折算"},
+      {"side": "spec", "field": "times_per_year", "value": 3, "page": 16, "derived": true, "scope": "按12个月除以4个月折算的年频次"},
+      {"side": "spec", "field": "fill_kg", "value": 200, "page": 16, "derived": false, "scope": "本项目每次换入的活性炭，按更换量记，未给单箱容量。年废炭量由三次换炭量加吸附量构成。"},
+      {"side": "spec", "field": "waste_kg_y", "value": 857, "page": 16, "derived": false, "scope": "正文及表格预计达产年废活性炭，调试期5至6月为零。"},
+      {"side": "spec", "field": "waste_kg_y", "value": 490, "page": 43, "derived": true, "scope": "三同时登记表本期工程产生量，按表下方单位换算。与正文达产估计不一，需核实口径，不能相加。"}
+    ]
   }
 ]
