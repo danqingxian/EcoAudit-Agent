@@ -103,7 +103,7 @@ Studio 并排展示 **原始填报态、物理可实现态、合规修复态**�
 
 ```yaml
 domain_id: eco_eia_vocs
-lifecycle_stages: [eia, procurement, discharge_permit, acceptance_operation]
+lifecycle_stages: [eia, procurement, permit, acceptance]
 operators:
   - id: carbon_capacity
     type: RATIO_CAPACITY_BOUND
@@ -147,3 +147,5 @@ operators:
 | 第 13–14 天 | Studio 四态时间轴和三态沙盘整合、双文档、演示 | 干净环境复现核心案例，实测与计划分列 |
 
 升级前基线为 30 个测试文件、445 个用例。本地使用项目虚拟环境及外部样本。任何跳过、未跑通的真实链路和未覆盖的条款必须单独报告。
+
+[第 1–2 天实测记录与复现方法](day1-2.md) · [Nexent 2.8.5 私有主从导入与验证](nexent-pair.md)
