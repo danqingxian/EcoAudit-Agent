@@ -9,7 +9,7 @@ from collections import Counter, defaultdict
 import re
 import unicodedata
 
-from ecoaudit.parser.assets import Asset, AssetIndex
+from ecoaudit.parser.assets import AssetIndex
 
 NAME = re.compile(r"^(?:主要|生产|主要生产|主要工艺)?(?:设备|生产设施|机械设备|设备设施|设施|机器)(?:名称|名|名称及型号)?$|^名称$")
 UNIT = r"(?:台|套|个|条|组|座|间|只|把|辆|支|线|台套|批|部|根|块|台/套)"
@@ -33,10 +33,19 @@ def _identity(idx: AssetIndex) -> dict[str, list[str]]:
     """Use declared title fields or document headings, never a cited project in prose."""
     names = defaultdict(list)
     lines = [a for a in idx.assets if a.kind in {"TXT", "TBL"} and a.page <= 16]
+    # In a bordered title field the left label may be vertically centred
+    # between two text lines. Use its complete cell rather than the suffix.
+    field_pages = set()
+    for a in idx.assets:
+        if a.kind == "ROW" and a.page <= 8:
+            field = re.fullmatch(r"(?:建设)?项目名称:?(?P<name>[^:。;|]{5,120}项目)", norm(a.text))
+            if field:
+                names[field["name"]].append(a.asset_id)
+                field_pages.add(a.page)
     for i, a in enumerate(lines):
         value = norm(a.text)
         m = re.match(r"^(?:建设)?项目名称[:：]?(.*)", value)
-        if m and a.page <= 8:
+        if m and a.page <= 8 and a.page not in field_pages:
             name = re.split(r"建设单位|项目代码|[|。;]", m[1])[0]
             ids = [a.asset_id]
             for b in lines[i+1:i+4]:
@@ -51,6 +60,13 @@ def _identity(idx: AssetIndex) -> dict[str, list[str]]:
                             r"(?:竣工)?(?:环境保护|环保)?验收(?:监测|调查)?报告(?:书|表)?", value)
         if head and (not a.bbox or a.bbox[1] < 130):
             names[head[1]].append(a.asset_id)
+    if not names:
+        cover = [a for a in lines if a.page == 1][:8]
+        for i, a in enumerate(cover):
+            if re.fullmatch(r"(?:竣工)?(?:环境保护|环保)?验收(?:监测|调查)?报告(?:书|表)?", norm(a.text)):
+                title = "".join(norm(t.text) for t in cover[:i])
+                if re.fullmatch(r"[^:。;《》]{5,120}项目", title):
+                    names[title].extend(t.asset_id for t in cover[:i])
     return {k: list(dict.fromkeys(v))[:4] for k, v in names.items()}
 
 
@@ -86,7 +102,8 @@ def _label(cells, pattern):
 
 def _value(cell):
     if cell:
-        return COUNT.fullmatch(unicodedata.normalize("NFKC", cell.text).strip().replace(" 台", "台"))
+        value = unicodedata.normalize("NFKC", cell.text).strip()
+        return COUNT.fullmatch(re.sub(r"(?<=\d)\s+(?=\D)", "", value))
     return None
 
 
@@ -111,7 +128,7 @@ def _inventory(idx, actual):
                 continue
             page = header[name_col].page
             caption = captions.get((page, table), "")
-            if SKIP.search(caption) or BEFORE.search(caption) and not AFTER.search(caption):
+            if SKIP.search(caption) or BEFORE.search(caption) and not (AFTER.search(caption) or "前后" in caption):
                 continue
             if "设备" not in caption + "".join(head.values()) and "设施" not in head[name_col]:
                 continue
@@ -133,6 +150,8 @@ def _inventory(idx, actual):
                 continue
             unit_col = _label(labels, re.compile("单位|计量单位"))
             design_col = _best(labels, False) if actual else None
+            delta_col = _label(labels, re.compile(r"(?:本次|本项目)?(?:技改|扩建|改建|新增)?(?:增减|新增)(?:量|数量)?"))
+            old_col = _label(labels, re.compile(r"(?:现有工程|现有|原有|技改前|改建前|扩建前)(?:数量)?"))
             spec_col = _label(labels, re.compile("规格|型号|型号规格|规格型号|设备型号|规格/型号|型号/规格"))
             score = _column_score(labels[col], actual)
             units = HEADER_UNIT.search(labels[col])
@@ -156,11 +175,20 @@ def _inventory(idx, actual):
                 design = _value(row.get(design_col))
                 if design:
                     used.extend([*headers[design_col], row[design_col]])
+                scope = None
+                if not actual and delta_col and old_col and amount:
+                    old = _value(row.get(old_col))
+                    change = row.get(delta_col)
+                    delta = re.fullmatch(r"[+-]?\d{1,6}", norm(change.text)) if change else None
+                    if old and delta and int(old[1]) + int(delta[0]) == int(amount[1]):
+                        scope = dict(existing=int(old[1]), increment=int(delta[0]), total=int(amount[1]),
+                                     column=labels[delta_col])
+                        used.extend([*headers[delta_col], *headers[old_col], row[old_col], change])
                 items.append(dict(name=name.text.strip(), model=row[spec_col].text if spec_col in row else "",
                                   value=int(amount[1]) if amount else None,
                                   unit=next(iter(units)) if len(units) == 1 else "冲突" if units else "",
                                   design=int(design[1]) if design else None,
-                                  page=name.page, table=table, row=name.row, column=labels[col],
+                                  page=name.page, table=table, row=name.row, column=labels[col], scope=scope,
                                   ids=identifier + [a.asset_id for a in used if a]))
             if items:
                 schedules.append((score, items))
@@ -168,6 +196,43 @@ def _inventory(idx, actual):
         return []
     top = max(s for s, _ in schedules)
     return [row for s, block in schedules if s == top for row in block]
+
+
+def _phase_evidence(a, b, spec):
+    """Prove an increment's scope and unit in nearby acceptance prose.
+
+    The acceptance design column is only a cross-check. It cannot by
+    itself identify the applicable EIA column or justify a unit conversion.
+    """
+    scope = a.get("scope")
+    if not scope or scope["increment"] <= 0 or not a["unit"] or b["design"] != scope["increment"]:
+        return []
+    if b["value"] != scope["increment"] or b["unit"] not in ("台", a["unit"]):
+        return []
+    hits = []
+    for pn in (b["page"] - 1, b["page"]):
+        lines = [x for x in spec.page_assets(pn) if x.kind == "TXT"]
+        for i, line in enumerate(lines):
+            if not re.search(r"新建|新增|增加", norm(line.text)):
+                continue
+            block = lines[i:i+3]
+            text = "".join(norm(t.text) for t in block)
+            if re.search(r"原计划|原环评|拟建|不再|未建|取消|未实施", text):
+                continue
+            # A short technical qualifier such as a power rating can
+            # intervene between the count and the equipment designation.
+            match = re.search(r"(?:新建|新增|增加)[^。;]{0,80}?(?<![\d.])" + str(scope["increment"]) +
+                              re.escape(a["unit"]) + r"(?:\d+(?:\.\d+)?[a-z]+电?)?" +
+                              re.escape(norm(a["name"])) + r"(?=$|[，,。、;及等])", text)
+            if match and match.start() < len(norm(line.text)):
+                ids, length = [], 0
+                for item in block:
+                    length += len(norm(item.text))
+                    ids.append(item.asset_id)
+                    if length >= match.end():
+                        break
+                hits.append(ids)
+    return hits[0] if len(hits) == 1 else []
 
 
 def _check(a, b):
@@ -179,12 +244,18 @@ def _check(a, b):
         return "insufficient", "设备规格或型号不同"
     if any(r["unit"] and not re.fullmatch(UNIT, r["unit"]) for r in (a, b)):
         return "insufficient", "单位冲突或无法识别"
-    if a["unit"] != b["unit"] and not (not a["unit"] and a["value"] == 0 and b["unit"]):
+    if a.get("scope") and a["scope"]["existing"] and a["scope"]["increment"] == b["design"] and not b.get("scope_ids"):
+        return "insufficient", "验收设计列疑似为增量，缺同范围建设依据"
+    if a["unit"] != b["unit"] and not b.get("scope_ids") and not (not a["unit"] and a["value"] == 0 and b["unit"]):
         return "insufficient", "计量单位不一致或缺失"
     if not a["unit"] and not b["unit"]:
         return "insufficient", "缺少明确的计量单位"
     if a["value"] != b["value"]:
         return "different", "实建与环评数量不同，需核对工程阶段"
+    if b.get("scope_ids"):
+        return "consistent", "验收正文佐证本次新增数量与单位，仅在该范围相符，保留全厂总量及两侧原单位"
+    if not a["unit"]:
+        return "consistent", "环评明确填零，单位沿用同名验收行。请核对原表。"
     return "consistent", "两侧数量相符"
 
 
@@ -215,6 +286,11 @@ def compare_equipment(eia: AssetIndex, spec: AssetIndex) -> dict:
                              eia=None, spec=None, candidates=[ll, rr]))
             continue
         a, b = (s[0] if s else None for s in (ll, rr))
+        if a and b:
+            ids = _phase_evidence(a, b, spec)
+            if ids:
+                b.update(scope_ids=ids, ids=b["ids"] + ids)
+                a.update(value=a["scope"]["increment"], column=a["scope"]["column"])
         status, reason = _check(a, b)
         diff = b["value"] - a["value"] if status != "insufficient" else None
         rows.append(dict(name=(a or b)["name"], status=status, reason=reason, eia=a, spec=b, delta=diff,
