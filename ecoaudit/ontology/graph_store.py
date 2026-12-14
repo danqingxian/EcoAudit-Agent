@@ -127,11 +127,16 @@ def _operator(g, seq, cid, rule, aliases):
 
 
 def build_graph(documents, *, flows=None):
-    from domains.eco_eia.rules import bind_constraints
-    from ecoaudit.reason.lifecycle import parse_lifecycle, _key
-    from ecoaudit.ontology.standard_resolver import load_seed
+    from ecoaudit.reason.lifecycle import parse_lifecycle
     items = list(documents.items() if hasattr(documents, "items") else documents)
-    parsed = parse_lifecycle(items)
+    return _materialize(items, parse_lifecycle(items), flows=flows)
+
+
+def _materialize(items, parsed, *, flows=None, bind=None, pin_review=True):
+    """Persist one validated set of observations, without a second document extraction."""
+    from domains.eco_eia.rules import bind_constraints
+    from ecoaudit.reason.lifecycle import _key
+    from ecoaudit.ontology.standard_resolver import load_seed
     domain = load_domain("eco_eia")
     g = _project_graph(domain, parsed["project"], items)
     indexes = {d.project_code: d for _, d in items}
@@ -169,7 +174,8 @@ def build_graph(documents, *, flows=None):
         _edge(g, a, b, "candidate_same_as", "inferred", evidence=deepcopy(link))
     for i, r in enumerate(parsed["observations"]):
         _variable(g, indexes[r["document"]], r, i)
-    for i, (cid, rule, aliases) in enumerate(bind_constraints(parsed["observations"], domain, _key)):
+    binder = bind or bind_constraints
+    for i, (cid, rule, aliases) in enumerate(binder(parsed["observations"], domain, _key)):
         _operator(g, i, cid, rule, aliases)
     _seed(g, load_seed())
     g.graph["flows"] = {}
@@ -177,7 +183,7 @@ def build_graph(documents, *, flows=None):
         from ecoaudit.ontology.flow import add_flow
         code = raw["project_code"]
         g.graph["flows"][code] = add_flow(g, raw, [e for e in parsed["topology"] if e["document"]==code])
-    if {"eia","acceptance"} <= {stage for stage,_ in items}:
+    if pin_review and {"eia","acceptance"} <= {stage for stage,_ in items}:
         from ecoaudit.reason.major_change import pin_major_change
         pin_major_change(g,items)
     return g

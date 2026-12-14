@@ -1,0 +1,80 @@
+{
+  "reader_sha256": "e77b37a6932e8403d57fc33a4c83842a7c88dab9707c5c510d056b66abeb78c7",
+  "recovery_sha256": "49d1e355ca389efb678f6ff1fd8b148a9b111decacacb173ee24adad494d08e0",
+  "page_budget": 4,
+  "mode": "residual, text only, previously opened",
+  "samples": {
+    "S1": {
+      "same_scope_and_anchors_in_ledger": 1,
+      "checks": 1,
+      "sha256": "d4daecaaa400bf141337ec98876582b7558516c81566fc6ecb3d8ee09ccfbfec",
+      "completed": 2,
+      "audit": {
+        "stage": "eia",
+        "calls": 2,
+        "selected": [
+          {
+            "page": 64,
+            "unresolved": 1
+          },
+          {
+            "page": 78,
+            "unresolved": 1
+          }
+        ],
+        "proposed": 2,
+        "outside_target": 0,
+        "invalid": 0,
+        "duplicate": 0,
+        "retained": 1,
+        "review": 1,
+        "errors": []
+      },
+      "distinct_new_page_quantities": 0,
+      "verified": [
+        {
+          "page": 78,
+          "field": "waste_kg_y",
+          "value": 15033.2,
+          "unit": "kg/年",
+          "whole_plant": true,
+          "anchors": 3
+        }
+      ]
+    },
+    "S3": {
+      "same_scope_and_anchors_in_ledger": 1,
+      "checks": 1,
+      "sha256": "ff3a85525324d72b8b5a8ed72adac2cd94ca0361b42b809916a69b1eea66b96e",
+      "completed": 1,
+      "audit": {
+        "stage": "eia",
+        "calls": 1,
+        "selected": [
+          {
+            "page": 101,
+            "unresolved": 1
+          }
+        ],
+        "proposed": 1,
+        "outside_target": 0,
+        "invalid": 0,
+        "duplicate": 0,
+        "retained": 1,
+        "review": 0,
+        "errors": []
+      },
+      "distinct_new_page_quantities": 0,
+      "verified": [
+        {
+          "page": 101,
+          "field": "waste_kg_y",
+          "value": 9350.0,
+          "unit": "kg/年",
+          "whole_plant": true,
+          "anchors": 3
+        }
+      ]
+    }
+  }
+}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>环评智核 · 园区走访准备</title>
+<title>环评智核 · 园区企业材料审核</title>
 <style>
 :root{--paper:#fff;--ground:#f2f5f3;--ink:#183836;--muted:#536967;--teal:#066956;--pale:#e2f3ec;--line:#d8e3df;--sand:#fff1d9;--dark:#113f39}
 *{box-sizing:border-box}
@@ -87,32 +87,49 @@ footer{padding:8px 0 26px}
 <div class="brand"><span aria-hidden="true"><svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18V6h17v5M10 11h6M5 23v3h10M11 18l6 5L28 10"/></svg></span>环评智核 <small>园区环保管家 · 项目负责人</small></div>
 <span class="tag warn">第一阶段 · 离线推演</span></div></header>
 <main>
-<div class="intro"><div class="eyebrow">专项帮扶　/　废气治理与活性炭更换</div>
-<h1>这周多一次走访机会，先去哪家厂？</h1>
-<p class="note">用四家异地企业的公开档案模拟排期。假设伟强临近处置安排，其余三家没有更早期限。例行巡查保持不变。</p></div>
+<div class="intro"><div class="eyebrow">园区环保管家　/　材料审核示例</div>
+<h1>企业这次交的材料，哪些地方需要核实？</h1>
+<p class="note">先看合德先行验收的排口变化，再看伟强补证后怎样更新审核意见。案例取自异地公开档案，页面展示人工复盘。</p></div>
 <nav class="tabs" aria-label="专项任务">
-<button data-go="list" aria-pressed="true">园区安排</button>
+<button data-go="list" aria-pressed="true">审核摘要</button>
 <button data-go="case" aria-pressed="false">分户依据</button>
 <button data-go="supp" aria-pressed="false">模拟补证</button>
 <button data-go="follow" aria-pressed="false">复查旧档</button>
 </nav>
 <section id="list" tabindex="-1">
-<div class="focus line"><div><div class="eyebrow">本周建议 · 等项目负责人确认</div>
-<h2 id="headline">先联系伟强，暂留一个现场名额</h2><p id="reason">下一期处置量可能沿用旧数。先查逐箱换炭工单，能书面解释就不用专程跑一趟。</p></div>
-<button data-case="w">查看伟强依据 →</button></div>
+<div class="focus line"><div><div class="eyebrow">合德 · 核对变更说明后</div>
+<h2>排口编号变了，不能据此认定漏测</h2><p>验收第 21、23 页解释了两个排口合并。还需确认监测点位、采样记录和当天生产工况。</p></div>
+<button data-case="h">查看合德依据 →</button></div>
 <div class="paper">
-<div class="line"><h2>四家企业，四种处理方式</h2><small>4 家样例 · 6 份原件 · 人工复盘</small></div>
+<div class="line"><h2>每份材料都要回答一个具体问题</h2><small>5 家样例 · 8 份原件 · 人工复盘</small></div>
 <div class="faces">
-<div class="row"><strong>台州伟强</strong><span class="tag warn" id="route">先联系</span><p id="task">核对逐箱实换记录。两个年估算和短期统计都不能证明实际更换量。</p><button data-case="w">看依据 →</button></div>
+<div class="row"><strong>台州合德</strong><span class="tag gray">已说明合并</span><p>原环评与总出口编号不同。查验点位和工况，区分监测浓度与年度总量。</p><button data-case="h">看依据 →</button></div>
+<div class="row"><strong>台州伟强</strong><span class="tag warn" id="route">待补工单</span><p id="task">核对逐箱实换记录。两个年估算和短期统计都不能证明实际更换量。</p><button data-case="w">看依据 →</button></div>
 <div class="row"><strong>温州毅立</strong><span class="tag">先审图纸</span><p>扩建方案中风机可沿用，炭箱需要改。核实改造是否列入图纸。</p><button data-case="y">看依据 →</button></div>
 <div class="row"><strong>宁波大华</strong><span class="tag gray">撤回误报</span><p>差值来自注塑和滴漆两条线。撤回这次比较，另查注塑设备竣工资料。</p><button data-case="g">看依据 →</button></div>
-<div class="row"><strong>鄞州良工</strong><span class="tag gray">本项相符</span><p>废炭年量按吸附段复算能对上，保留例行巡查。</p><button data-case="d">看依据 →</button></div>
+<div class="row"><strong>鄞州良工</strong><span class="tag gray">本项相符</span><p>废炭年量按吸附段复算能对上，只确认这笔设计账。</p><button data-case="d">看依据 →</button></div>
 </div></div>
-<div class="paper"><h3>给园区的进度摘要 · 草稿</h3><p id="dispatch" aria-live="polite"></p>
-<details><summary>为什么从这项工作开始？</summary><p>六安市公开说明，人手和时间有限，当年选择约三分之一的重点企业体检。专项方案列出设施、用炭量及实际更换情况。本示例只借用工作场景，不代表这些企业属于六安。</p><a href="https://www.luan.gov.cn/content/article/10791978" target="_blank" rel="noopener noreferrer">实际工作情况 ↗</a><a href="https://sthjj.luan.gov.cn/public/6608281/10783092.html" target="_blank" rel="noopener noreferrer">调阅资料与任务 ↗</a></details></div>
+<div class="paper"><h3>给负责人的审核意见 · 草稿</h3><p id="dispatch" aria-live="polite"></p>
+<details><summary>为什么从这项工作开始？</summary><p>六安市专项行动方案把生产状态、环评验收许可、治理设施、用炭量及实际更换情况列入调阅或核查范围。本示例只借用工作场景，不代表这些企业属于六安。</p><a href="https://www.luan.gov.cn/content/article/10791978" target="_blank" rel="noopener noreferrer">实际工作情况 ↗</a><a href="https://sthjj.luan.gov.cn/public/6608281/10783092.html" target="_blank" rel="noopener noreferrer">调阅资料与任务 ↗</a></details></div>
 </section>
 <section id="case" tabindex="-1" hidden>
-<div class="btns" aria-label="选择企业"><button data-case="w">伟强</button><button data-case="y">毅立</button><button data-case="g">大华</button><button data-case="d">良工</button></div>
+<div class="btns" aria-label="选择企业"><button data-case="h">合德</button><button data-case="w">伟强</button><button data-case="y">毅立</button><button data-case="g">大华</button><button data-case="d">良工</button></div>
+<article id="h" hidden>
+<div class="paper"><h2>合德 · DA002 怎么变成 DA001 了？</h2>
+<p class="note">先行验收监测报告 · 以下均为 PDF 页码</p>
+<div class="facts">
+<div><small>原环评所列</small><b>DA002</b><p>第 32 页表四转述原环评。炼胶硫化废气对应这个编号。</p></div>
+<div><small>建设变动</small><b>两口合一</b><p>第 21、23 页说明 DA001 与 DA002 合并为一根排气筒，高度不变。</p></div>
+<div><small>验收时的总出口</small><b>DA001</b><p>第 46 页总出口评价表使用这个编号。单凭编号不能说漏测。</p></div></div>
+<p><a href="https://15269390.s21i.faiusr.com/61/ABUIABA9GAAgyc3gwQYoupW_uQQ.pdf#page=32" target="_blank" rel="noopener noreferrer">历史环评转引 ↗</a>
+<a href="https://15269390.s21i.faiusr.com/61/ABUIABA9GAAgyc3gwQYoupW_uQQ.pdf#page=21" target="_blank" rel="noopener noreferrer">第 21 页变动说明 ↗</a>
+<a href="https://15269390.s21i.faiusr.com/61/ABUIABA9GAAgyc3gwQYoupW_uQQ.pdf#page=23" target="_blank" rel="noopener noreferrer">第 23 页复核 ↗</a>
+<a href="https://15269390.s21i.faiusr.com/61/ABUIABA9GAAgyc3gwQYoupW_uQQ.pdf#page=46" target="_blank" rel="noopener noreferrer">第 46 页监测评价 ↗</a></p>
+<h3>这张表能证明什么？</h3><p>非甲烷总烃折算值 5.68 和 6.05 mg/m³，均低于表列 10 mg/m³。要评价当前排放，还需核实标准适用时点、工序、排放方式和折算条件。年度排放量另核许可、运行时间、流量及统计期。</p>
+<div class="emphasis"><h3>只补能改变判断的资料</h3><p>请先核合并后的管线与点位图、样品编号和采样当日的生产记录。若要查实际装炭量，另核首装或换炭记录。</p>
+<a href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3221/site/attach/0/f67b3c121a0a47a88c6d4ddaf6116675.pdf#page=93" target="_blank" rel="noopener noreferrer">环评最低装填要求 ↗</a>
+<a href="https://15269390.s21i.faiusr.com/61/ABUIABA9GAAgyc3gwQYoupW_uQQ.pdf#page=26" target="_blank" rel="noopener noreferrer">验收引用的设计方案 ↗</a></div>
+<button data-case="w">对照伟强的装炭记录 →</button></div></article>
 <article id="w">
 <div class="paper"><h2>伟强 · 同一行里，为什么有三个数？</h2>
 <p class="note">2024 年验收报告 · 表 7-11 · 第 58–59 页</p>
@@ -131,14 +148,14 @@ footer{padding:8px 0 26px}
 <a target="_blank" rel="noopener noreferrer" href="https://21572384.s21i.faiusr.com/61/ABUIABA9GAAgn464uwYoxa2PHQ.pdf#page=58">固废表第 58 页（52）↗</a><a target="_blank" rel="noopener noreferrer" href="https://21572384.s21i.faiusr.com/61/ABUIABA9GAAgn464uwYoxa2PHQ.pdf#page=59">脚注第 59 页（53）↗</a></div>
 <div class="step"><i>3</i><h3>合同能证明收走了 1.35 吨吗？</h3><p>合同期为 2024 年 3 月 28 日至 2025 年 3 月 27 日。表里有约定数量，结算还看地磅称量和联单接收量。</p>
 <a target="_blank" rel="noopener noreferrer" href="https://21572384.s21i.faiusr.com/61/ABUIABA9GAAgn464uwYoxa2PHQ.pdf#page=97">合同第 97 页（91）↗</a><a target="_blank" rel="noopener noreferrer" href="https://21572384.s21i.faiusr.com/61/ABUIABA9GAAgn464uwYoxa2PHQ.pdf#page=99">结算第 99 页（93）↗</a></div>
-<div class="step"><i>4</i><h3>附件里的转移联单能用吗？</h3><p>这张列了压滤污泥和废包装桶，不能证明废炭交运量。原件另载同意验收的意见，这次走访安排不改变历史意见。</p>
+<div class="step"><i>4</i><h3>附件里的转移联单能用吗？</h3><p>这张列了压滤污泥和废包装桶，不能证明废炭交运量。原件另载同意验收的意见，本次资料复核不改变历史意见。</p>
 <a target="_blank" rel="noopener noreferrer" href="https://21572384.s21i.faiusr.com/61/ABUIABA9GAAgn464uwYoxa2PHQ.pdf#page=104">联单第 104 页（98）↗</a><a target="_blank" rel="noopener noreferrer" href="https://21572384.s21i.faiusr.com/61/ABUIABA9GAAgn464uwYoxa2PHQ.pdf#page=183">验收意见第 183 页（177）↗</a></div>
 </div>
 </article>
 <article id="y" class="paper" hidden><h2>毅立 · 扩建要不要把整套设备都换掉？</h2>
 <p>2025 年扩建报批稿中，新增产量还伴随油墨变化。报告分别核算风机和吸附箱。</p>
 <div class="facts"><div><small>风机最大设计风量</small><b>10,000 m³/h</b><p>与方案所列需求相同，不能当成实测余量。</p></div><div><small>原炭箱</small><b>2 m³</b><p>单次约 1 吨。</p></div><div><small>拟改炭箱</small><b>3 m³ 以上</b><p>单次拟装 1.5 吨。</p></div></div>
-<div class="emphasis"><h3>先请技术人员看图纸和设备清单</h3><p>查是否落实炭箱调整，核接收安排。投运后再看实际运行情况。若临近投运、设备和图纸仍不一致，再调整走访顺序。</p></div>
+<div class="emphasis"><h3>先请技术人员看图纸和设备清单</h3><p>查是否落实炭箱调整，核接收安排。投运后再看实际运行情况。若设备和图纸不一致，请补竣工资料及变更说明。</p></div>
 <a target="_blank" rel="noopener noreferrer" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web1831/site/attach/0/823fa63cb255463785737fdae471b91b.pdf#page=35">扩建环评第 35 页 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web1831/site/attach/0/823fa63cb255463785737fdae471b91b.pdf#page=47">收运方案第 47 页 ↗</a></article>
 <article id="g" class="paper" hidden><h2>大华 · 3.5 吨和 1 吨，能说明设备变小了吗？</h2>
 <p>环评的 3.5 吨对应注塑 DA003、DA004 每个排口。验收的 1 吨来自滴漆 DA001 路线，表中另列设备数量 2 套。</p>
@@ -147,27 +164,27 @@ footer{padding:8px 0 26px}
 <article id="d" class="paper" hidden><h2>良工 · 为何不能把整条线的削减量都算给炭？</h2><p>全线削减 0.205 吨/年，其中喷淋承担 0.137 吨，吸附段承担 0.068 吨。按报告给出的设计条件复算。</p>
 <div class="emphasis"><h3>1 吨 × 4 次 ＋ 0.068 吨 ＝ 4.068 吨/年</h3><p>这一项年产生量相符。半年最大暂存量另列 2.034 吨。该结论只涉及本报告这项计算，不能套用到其他工艺。</p></div>
 <a target="_blank" rel="noopener noreferrer" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3597/site/attach/0/dfd30e4373734c989526d035a56b7c5f.pdf#page=64">分段依据第 64 页 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3597/site/attach/0/dfd30e4373734c989526d035a56b7c5f.pdf#page=65">产生量第 65 页 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3597/site/attach/0/dfd30e4373734c989526d035a56b7c5f.pdf#page=66">暂存量第 66 页 ↗</a></article>
-<button data-go="list">← 返回园区安排</button></section>
+<button data-go="list">← 返回审核摘要</button></section>
 <section id="supp" tabindex="-1" hidden>
-<div class="paper"><h2>伟强 · 企业补了材料，还要去现场吗？</h2><p class="note">选择一种独立情形。联单内容来自原件，其他材料和反馈均为假设。这里不会上传或发送文件。</p>
+<div class="paper"><h2>伟强 · 企业补了材料，能确认实换量了吗？</h2><p class="note">选择一种独立情形。联单内容来自原件，其他材料和反馈均为假设。这里不会上传或发送文件。</p>
 <div class="btns" id="inputs" aria-label="选择企业反馈"><button data-e="start">尚未补充</button><button data-e="invoice">购炭发票</button><button data-e="receipt">原附件联单</button><button data-e="plan">逐箱计划</button><button data-e="unclear">工单箱号对不上</button><button data-e="complete">记录齐全且相符</button></div>
 <div id="answer" aria-live="polite"><div class="emphasis"><h3 id="decision"></h3><p id="explain"></p></div>
 <h3>给企业的核对单 · 草稿</h3><p id="request"></p>
-<hr class="divider"><h3>返回园区清单后</h3><p id="effect"></p></div>
-<div class="btns"><button class="primary" data-go="list">查看现在的园区安排 →</button><button data-case="w">核对原件</button></div></div>
-<p class="note">演示只在当前页面切换预写建议。正式走访由负责人确认，规定任务不受影响。</p>
+<hr class="divider"><h3>审核意见如何更新</h3><p id="effect"></p></div>
+<div class="btns"><button class="primary" data-go="list">查看更新后的审核摘要 →</button><button data-case="w">核对原件</button></div></div>
+<p class="note">演示只在当前页面切换预写建议。复核意见仍需负责人确认。</p>
 </section>
 <section id="follow" tabindex="-1" hidden>
-<div class="paper"><h2>一份通报，能帮我们少跑哪些冤枉路？</h2>
+<div class="paper"><h2>一份通报，能帮我们发现哪些旧档疑点？</h2>
 <p>武汉市一份复核通报指出，有项目的吸附参数依据不足、废炭量计算有误。把这个问题带回现有档案，先问每个数字有无依据、对应哪套设备。当地通报不能直接作为其他地区的判定标准。</p>
 <a href="https://hbj.wuhan.gov.cn/fbjd_19/zc/sthjjwj/xgwj/202206/t20220610_1985699.html" target="_blank" rel="noopener noreferrer">查看原通报项目 2 第 4 项 ↗</a>
 <div class="btns"><button data-rule="before" aria-pressed="true">只按表面数字找差异</button><button data-rule="after" aria-pressed="false">加入核查经验后</button></div>
 <div id="comparison" aria-live="polite"></div>
 <p class="note">两种读法均为人工示例。实际流程需先验证适用条件和反例，再由专业人员确认、发布、回查和留存版本。此处不改变任何知识库或审批记录。</p></div>
 <div class="paper"><h3>下一家能用什么？</h3><p>可以复用“脱附与换新分列、先对工序和设备、分段核去向”的查证方法。每家企业的原件、工单、单价和设备数留在各自权限范围。</p></div>
-<button data-go="list">← 回到本周安排</button>
+<button data-go="list">← 回到审核摘要</button>
 </section>
-<footer>环评智核 · 第一阶段方案审阅。不同地域与时间的真实档案用于模拟，未接入真实园区或在线模型，不执行派单、审批和销号。刷新可重置。</footer>
+<footer>环评智核 · 第一阶段方案审阅。不同地域与时间的真实档案用于模拟，未接入真实园区或在线模型，不执行审批和销号。刷新可重置。</footer>
 </main>
 <script>
 const byId=id=>document.getElementById(id);
@@ -184,21 +201,21 @@ function selectCase(id){
   choice('#case .btns button','case',id);
 }
 const cases={
- start:['先联系','先联系伟强，暂留一个现场名额','下一期处置量可能沿用旧数。先查逐箱换炭工单，能书面解释就不用专程跑一趟。','核对逐箱实换记录。两个年估算和短期统计都不能证明实际更换量。','请按箱号提供最近一次实际更换日期、重量和下次计划。尚未换过的给首装记录，脱附记录单列。','本户等企业提供实换依据，暂留名额。'],
- invoice:['待补工单','购炭发票只能证明购买，先留名额','采购后的活性炭可能仍在库中，无法据此确认哪个炭箱何时实际换新。','收到购炭发票，仍需确认装入了哪台设备。','请补充对应箱号的换炭工单或首装记录，无需重传发票。','已确认采购，尚未证实更换，保留名额。'],
- receipt:['仍待核','联单上的废物不对，保留名额','附件这张联单只有压滤污泥和废包装桶，不支持废活性炭的交运量。','已有联单与本项无关，不重复索取。','请先核对逐箱更换工单。若同期确实转出了废炭，再查相应接收记录，未转出时核库内结存。','原附件不能解除疑问，保留名额。'],
- plan:['已有计划','可以排出批次，仍需确认上一批','计划说明准备何时换新，不能作为实际发生的记录。','已知计划，待与实换和库存核对。','请对照首装或上次实换记录与期初库存。计划量与已转运量分开填。','走访前补核实换批次和库存，暂留名额。'],
- unclear:['建议走访','本周建议去伟强，先对箱号和工单','假设运维已确认工单和现有标识不一致，书面仍无法解释。现场能区分设备改名、局部更换和设备变动。','请运维带工单，现场逐箱核实铭牌和更换日期。','请备好工单和设备变更记录，现场一起核对箱体标识、最近实换重量与日期，区分脱附和换新。','从暂留改为建议走访。待负责人确认，不据此认定违法。'],
- complete:['书面复核','建议释放机动名额，保留例行巡查','假设同一期间实换、设备和库存收运记录均相符，下期计划明确。这个疑问可以书面处理。','本项建议书面复核，其他事项按原计划。','请按下一期逐箱计划与库存重估交运需求，向接收单位确认收运条件。计划和实际分列。','从暂留改为建议释放名额。本项待负责人复核，机动时间留给其他需求。']
+ start:['待补工单','现有材料无法证明全年实换量','两份年估算和验收期的短期统计都不能替代实际批次。','核对逐箱实换记录，区分设计、计划和实际。','请按箱号提供最近一次实际更换日期、重量和下次计划。尚未换过的给首装记录，脱附记录单列。','待补逐箱实换依据。'],
+ invoice:['待补工单','购炭发票只能证明购买','采购后的活性炭可能仍在库中，无法据此确认哪个炭箱何时实际换新。','收到购炭发票，仍需确认装入了哪台设备。','请补充对应箱号的换炭工单或首装记录，无需重传发票。','已确认采购，尚未证实更换。'],
+ receipt:['仍待核','这张联单没有列废活性炭','附件这张联单只有压滤污泥和废包装桶，不支持废活性炭的交运量。','已有联单与本项无关，不重复索取。','请先核对逐箱更换工单。若同期确实转出了废炭，再查相应接收记录，未转出时核库内结存。','废炭交运依据仍待核实。'],
+ plan:['已有计划','可以排出批次，仍需确认上一批','计划说明准备何时换新，不能作为实际发生的记录。','已知计划，待与实换和库存核对。','请对照首装或上次实换记录与期初库存。计划量与已转运量分开填。','待核实换批次和库存。'],
+ unclear:['待核箱号','工单箱号与设备标识不一致','假设运维已确认工单和现有标识不一致，书面仍无法解释。现场能区分设备改名、局部更换和设备变动。','请运维带工单，现场逐箱核实铭牌和更换日期。','请备好工单和设备变更记录，现场一起核对箱体标识、最近实换重量与日期，区分脱附和换新。','需查明设备对应关系，暂不合计，不据此认定违法。'],
+ complete:['书面复核','本期记录相符，下一期计划另核','假设同一期间实换、设备和库存收运记录均相符，下期计划明确。这个疑问可以书面处理。','本期实换记录可交负责人复核。','请按下一期逐箱计划与库存重估交运需求，向接收单位确认收运条件。计划和实际分列。','本期记录相符，待负责人复核。']
 };
 function supplement(id){
  const [route,title,why,task,request,effect]=cases[id];
  choice('#inputs button','e',id);
- for(const k of ['headline','decision'])set(k,title);
- for(const k of ['reason','explain'])set(k,why);
+ set('decision',title);
+ set('explain',why);
  byId('route').className=id==='complete'?'tag':'tag warn';
  set('route',route);set('task',task);set('request',request);set('effect',effect);
- set('dispatch','伟强 · '+effect+' 毅立由技术人员核图，大华补查注塑线原件，良工留存本项复算。没有变更例行任务。');
+ set('dispatch','合德已说明排口合并，监测覆盖范围待核。伟强 · '+effect+' 毅立需核图，大华补查注塑线原件，良工留存本项复算。');
 }
 function compare(id){
  choice('[data-rule]','rule',id);
@@ -216,6 +233,6 @@ document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
  if(d.e)supplement(d.e);
  if(d.rule)compare(d.rule);
 }));
-selectCase('w');supplement('start');compare('before');show('list',false);
+selectCase('h');supplement('start');compare('before');show('list',false);
 </script>
 </body></html>

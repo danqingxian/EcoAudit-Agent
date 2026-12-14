@@ -1,0 +1,1019 @@
+{
+  "public_materials": [
+    {
+      "file": "X1.pdf",
+      "url": "https://www.yiyang.gov.cn/yyshjbhj/uploadfiles/202601/2026012616323215544.pdf",
+      "company": "益阳壹诺塑料制品有限公司",
+      "project": "年产600吨注塑件生产线搬迁项目",
+      "stage": "eia",
+      "notice": "https://www.yiyang.gov.cn/yyshjbhj/3454/3654/3655/content_2148492.html",
+      "sha256": "28e275ac0cc4690842365f16636d8174710ace28c40bbd989323b3df8828ff9f"
+    },
+    {
+      "file": "X2.pdf",
+      "url": "https://jnepb.jinan.gov.cn/cms_files/filemanager/1599/attach/20263/fff76aba57b440c9a7836b779fb0c43e.pdf",
+      "company": "济南朝顺塑料制品有限公司",
+      "project": "年产200吨塑料制品项目",
+      "stage": "eia",
+      "notice": "https://jnepb.jinan.gov.cn/col/col32959/art/2026/art_c232c4fad4dc4a69b6434a17896ba260.html",
+      "sha256": "5c454509e53c9bb507cc2c649dfbaee574c95248043dc46e1947e91fc0bf6942"
+    }
+  ],
+  "first": {
+    "scores": [
+      {
+        "file": "X1.pdf",
+        "sha256": "28e275ac0cc4690842365f16636d8174710ace28c40bbd989323b3df8828ff9f",
+        "parsed": true,
+        "match": {
+          "company": true,
+          "project": true,
+          "stage": true
+        },
+        "facts": 2,
+        "graph": {
+          "observations": 2,
+          "claims": 2,
+          "checks": 0,
+          "conflicts": 0,
+          "diagnostics": 0,
+          "layers": {
+            "L1": 33,
+            "L4": 3,
+            "L2": 8,
+            "L3": 47
+          },
+          "routes": 1
+        },
+        "screens": [
+          "version"
+        ],
+        "plans": 0,
+        "warnings": [
+          "另有 29 页文字稀少，未做识别，不能视为已核完。"
+        ]
+      },
+      {
+        "file": "X2.pdf",
+        "sha256": "5c454509e53c9bb507cc2c649dfbaee574c95248043dc46e1947e91fc0bf6942",
+        "parsed": true,
+        "match": {
+          "company": true,
+          "project": false,
+          "stage": true
+        },
+        "facts": 0,
+        "graph": {
+          "observations": 0,
+          "claims": 0,
+          "checks": 0,
+          "conflicts": 0,
+          "diagnostics": 0,
+          "layers": {
+            "L1": 16,
+            "L4": 2,
+            "L2": 1,
+            "L3": 47
+          },
+          "routes": 0
+        },
+        "screens": [],
+        "plans": 0,
+        "warnings": [
+          "未定位到可直接核实的活性炭参数，不能按零填报。",
+          "另有 90 页文字稀少，未做识别，不能视为已核完。"
+        ]
+      }
+    ],
+    "seconds": 57.95,
+    "issues": [],
+    "sha256": {
+      "freeze": "e8dd6d94054406e929cd30f343735afd6db77aa240762f5895b95ccfb2b9007c",
+      "result": "6ba4135b459951e909acb150a3cb5042dd0a71256306d2913f72aaad1a70f797",
+      "summary": "bc48a614ce60e5456e0f336fd48f7267e418549649926ec2be7d848d00e7de42"
+    }
+  },
+  "regression": {
+    "scores": [
+      {
+        "file": "X1.pdf",
+        "sha256": "28e275ac0cc4690842365f16636d8174710ace28c40bbd989323b3df8828ff9f",
+        "parsed": true,
+        "match": {
+          "company": true,
+          "project": true,
+          "stage": true
+        },
+        "facts": 2,
+        "graph": {
+          "observations": 6,
+          "claims": 6,
+          "checks": 2,
+          "conflicts": 0,
+          "diagnostics": 0,
+          "layers": {
+            "L1": 62,
+            "L4": 10,
+            "L2": 18,
+            "L3": 47
+          },
+          "routes": 2
+        },
+        "screens": [
+          "route",
+          "resin_reference",
+          "resin_reference",
+          "version"
+        ],
+        "plans": 0,
+        "warnings": [
+          "扫描页文字为 OCR 转录，使用数值前请对照原页核实。",
+          "另有 8 页文字稀少，未做识别（第 6、74、76、99–100、102、104–105 页），不能视为已核完。"
+        ]
+      },
+      {
+        "file": "X2.pdf",
+        "sha256": "5c454509e53c9bb507cc2c649dfbaee574c95248043dc46e1947e91fc0bf6942",
+        "parsed": true,
+        "match": {
+          "company": true,
+          "project": false,
+          "stage": true
+        },
+        "facts": 2,
+        "graph": {
+          "observations": 5,
+          "claims": 5,
+          "checks": 1,
+          "conflicts": 0,
+          "diagnostics": 0,
+          "layers": {
+            "L1": 22,
+            "L4": 4,
+            "L2": 13,
+            "L3": 47
+          },
+          "routes": 1
+        },
+        "screens": [],
+        "plans": 0,
+        "warnings": [
+          "扫描页文字为 OCR 转录，使用数值前请对照原页核实。",
+          "第 83 页识别后文字仍少，请核原图。",
+          "另有 69 页文字稀少，未做识别（第 4–9、16–19、21–27、29–35、37–43、45–48、57–58、60–66、68–74、76–82、84–90、92–95 页），不能视为已核完。"
+        ]
+      }
+    ],
+    "seconds": 260.31,
+    "issues": [],
+    "sha256": {
+      "freeze": "2bdd23ba47a0a7d6d4cc550fabefd5a437cae3adf7b531a015599e6cf4e75fb3",
+      "result": "f6af31bc8b68d4d2b2b0de835b039ac59fe5df2813a5235ea5c7f623e71ab72e",
+      "summary": "92675b30695fdfeca642327e1402bbc1c151bdb9a1a454e13a6c01c066ef9b8e"
+    }
+  },
+  "grant-out": [
+    {
+      "anchors": {
+        "65ea7006ea3588375f6c7b925d326b4be5732de9ad16298865691d4c05f94e58": {
+          "selected": 17,
+          "anchored": 17
+        },
+        "d88f485e5f6f165ac9e6e002604a661bb412eadce1f009f69e3bb299a4702ce9": {
+          "selected": 3,
+          "anchored": 3
+        }
+      },
+      "metrics": {
+        "observations": 34,
+        "claims": 34,
+        "checks": 6,
+        "conflicts": 0,
+        "diagnostics": 0,
+        "layers": {
+          "L1": 293,
+          "L2": 113,
+          "L4": 29,
+          "L3": 47
+        },
+        "routes": 18
+      },
+      "screens": {
+        "concentration": 7,
+        "periods": 3
+      },
+      "plans": 0,
+      "gates": [
+        {
+          "id": "F1",
+          "category": "materials",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": null
+          }
+        },
+        {
+          "id": "F2",
+          "category": "materials",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        },
+        {
+          "id": "F3",
+          "category": "materials",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": null
+          }
+        },
+        {
+          "id": "F4",
+          "category": "materials",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": null
+          }
+        },
+        {
+          "id": "F5",
+          "category": "materials",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": null
+          }
+        },
+        {
+          "id": "F6",
+          "category": "standards",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        },
+        {
+          "id": "F7",
+          "category": "standards",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": true
+          }
+        },
+        {
+          "id": "F8",
+          "category": "standards",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        },
+        {
+          "id": "F9",
+          "category": "standards",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        },
+        {
+          "id": "F10",
+          "category": "standards",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        },
+        {
+          "id": "F11",
+          "category": "standards",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        },
+        {
+          "id": "F12",
+          "category": "standards",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        },
+        {
+          "id": "F13",
+          "category": "standards",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        },
+        {
+          "id": "F14",
+          "category": "standards",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": true
+          }
+        },
+        {
+          "id": "F15",
+          "category": "standards",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": true
+          }
+        },
+        {
+          "id": "F16",
+          "category": "graph",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        },
+        {
+          "id": "F17",
+          "category": "graph",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        },
+        {
+          "id": "F18",
+          "category": "graph",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        },
+        {
+          "id": "F19",
+          "category": "graph",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        },
+        {
+          "id": "F20",
+          "category": "graph",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        },
+        {
+          "id": "F21",
+          "category": "graph",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        }
+      ]
+    },
+    {
+      "anchors": {
+        "ff3a85525324d72b8b5a8ed72adac2cd94ca0361b42b809916a69b1eea66b96e": {
+          "selected": 10,
+          "anchored": 10
+        }
+      },
+      "metrics": {
+        "observations": 12,
+        "claims": 12,
+        "checks": 1,
+        "conflicts": 0,
+        "diagnostics": 0,
+        "layers": {
+          "L1": 82,
+          "L4": 7,
+          "L2": 38,
+          "L3": 47
+        },
+        "routes": 6
+      },
+      "screens": {
+        "concentration": 3
+      },
+      "plans": 0,
+      "gates": [
+        {
+          "id": "F1",
+          "category": "standards",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        },
+        {
+          "id": "F2",
+          "category": "standards",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        },
+        {
+          "id": "F3",
+          "category": "standards",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        },
+        {
+          "id": "F4",
+          "category": "graph",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        }
+      ]
+    },
+    {
+      "anchors": {
+        "1d681dca946226ec48f0373d9e6808aa19ed1deccd14adb478ba17171db5b285": {
+          "selected": 5,
+          "anchored": 5
+        }
+      },
+      "metrics": {
+        "observations": 11,
+        "claims": 11,
+        "checks": 0,
+        "conflicts": 0,
+        "diagnostics": 1,
+        "layers": {
+          "L1": 37,
+          "L4": 7,
+          "L2": 23,
+          "L3": 47
+        },
+        "routes": 0
+      },
+      "screens": {
+        "version": 1
+      },
+      "plans": 0,
+      "gates": [
+        {
+          "id": "F1",
+          "category": "materials",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": null
+          }
+        },
+        {
+          "id": "F2",
+          "category": "standards",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": true
+          }
+        },
+        {
+          "id": "F3",
+          "category": "graph",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": null
+          }
+        }
+      ]
+    },
+    {
+      "anchors": {
+        "566baf3f627b2c5d8cf867c4325a4be7e3b4c51491e13e7378e035e11984ef4d": {
+          "selected": 3,
+          "anchored": 3
+        },
+        "c2110e84a7acf383d7f3c7dc2fa4c62379283680f01c0c59bc2bbf19f1fe3cce": {
+          "selected": 4,
+          "anchored": 4
+        }
+      },
+      "metrics": {
+        "observations": 14,
+        "claims": 14,
+        "checks": 2,
+        "conflicts": 0,
+        "diagnostics": 0,
+        "layers": {
+          "L1": 78,
+          "L4": 15,
+          "L2": 31,
+          "L3": 47
+        },
+        "routes": 1
+      },
+      "screens": {
+        "route": 1,
+        "concentration": 1,
+        "version": 2
+      },
+      "plans": 0,
+      "gates": [
+        {
+          "id": "F1",
+          "category": "materials",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": null
+          }
+        },
+        {
+          "id": "F2",
+          "category": "materials",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": null
+          }
+        },
+        {
+          "id": "F3",
+          "category": "materials",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": null
+          }
+        },
+        {
+          "id": "F4",
+          "category": "standards",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": null
+          }
+        },
+        {
+          "id": "F5",
+          "category": "standards",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        },
+        {
+          "id": "F6",
+          "category": "standards",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": true
+          }
+        },
+        {
+          "id": "F7",
+          "category": "standards",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": true
+          }
+        },
+        {
+          "id": "F8",
+          "category": "graph",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        },
+        {
+          "id": "F9",
+          "category": "graph",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        }
+      ]
+    },
+    {
+      "anchors": {
+        "d4daecaaa400bf141337ec98876582b7558516c81566fc6ecb3d8ee09ccfbfec": {
+          "selected": 5,
+          "anchored": 5
+        }
+      },
+      "metrics": {
+        "observations": 9,
+        "claims": 9,
+        "checks": 1,
+        "conflicts": 0,
+        "diagnostics": 0,
+        "layers": {
+          "L1": 44,
+          "L2": 26,
+          "L4": 7,
+          "L3": 47
+        },
+        "routes": 3
+      },
+      "screens": {
+        "version": 1
+      },
+      "plans": 0,
+      "gates": [
+        {
+          "id": "F1",
+          "category": "standards",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": true
+          }
+        },
+        {
+          "id": "F2",
+          "category": "graph",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        }
+      ]
+    }
+  ],
+  "verify_two-out": [
+    {
+      "anchors": {
+        "28e275ac0cc4690842365f16636d8174710ace28c40bbd989323b3df8828ff9f": {
+          "selected": 0,
+          "anchored": 0
+        }
+      },
+      "metrics": {
+        "observations": 6,
+        "claims": 6,
+        "checks": 2,
+        "conflicts": 0,
+        "diagnostics": 0,
+        "layers": {
+          "L1": 62,
+          "L4": 11,
+          "L2": 18,
+          "L3": 47
+        },
+        "routes": 2
+      },
+      "screens": {
+        "route": 1,
+        "resin_reference": 2,
+        "version": 1
+      },
+      "plans": 0,
+      "gates": [
+        {
+          "id": "F1",
+          "category": "standards",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": null
+          }
+        },
+        {
+          "id": "F2",
+          "category": "standards",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        },
+        {
+          "id": "F3",
+          "category": "standards",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        },
+        {
+          "id": "F4",
+          "category": "standards",
+          "status": "原文已核，判断待补证",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": true
+          }
+        },
+        {
+          "id": "F5",
+          "category": "graph",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        },
+        {
+          "id": "F6",
+          "category": "graph",
+          "status": "仅本项原文与比较已核",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        }
+      ]
+    },
+    {
+      "anchors": {
+        "5c454509e53c9bb507cc2c649dfbaee574c95248043dc46e1947e91fc0bf6942": {
+          "selected": 0,
+          "anchored": 0
+        }
+      },
+      "metrics": {
+        "observations": 5,
+        "claims": 5,
+        "checks": 1,
+        "conflicts": 0,
+        "diagnostics": 0,
+        "layers": {
+          "L1": 22,
+          "L4": 4,
+          "L2": 13,
+          "L3": 47
+        },
+        "routes": 1
+      },
+      "screens": {},
+      "plans": 0,
+      "gates": [
+        {
+          "id": "F1",
+          "category": "graph",
+          "status": "扫描转写已对应，仍需核对原图",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        }
+      ]
+    }
+  ],
+  "studio_live": {
+    "http": 200,
+    "seconds": 72.59,
+    "source": "Nexent",
+    "tools": [
+      "review_projects",
+      "review_materials",
+      "review_standards",
+      "review_graph",
+      "review_materials",
+      "review_repair",
+      "review_verify",
+      "review_verify"
+    ],
+    "revision": 1,
+    "answer_scope": "unreviewed_draft",
+    "reviewed": [
+      {
+        "id": "F1",
+        "status": "原文已核，判断待补证",
+        "checks": {
+          "version": true,
+          "quote": true,
+          "scope": true,
+          "calculation": null,
+          "standard": null
+        },
+        "pages": [
+          61,
+          68
+        ]
+      },
+      {
+        "id": "F2",
+        "status": "仅本项原文与比较已核",
+        "checks": {
+          "version": true,
+          "quote": true,
+          "scope": true,
+          "calculation": true,
+          "standard": true
+        },
+        "pages": [
+          45,
+          51,
+          68
+        ]
+      }
+    ],
+    "sha256": "b3b7268bf2a7cfac475fa22b5b7a422a6f3c6b7826282cda09d6fb68ead6d134"
+  },
+  "studio_testclient_cached": {
+    "http": 200,
+    "seconds": 37.72,
+    "source": "Nexent",
+    "tools": [
+      "review_projects",
+      "review_graph",
+      "review_materials",
+      "review_verify"
+    ],
+    "revision": 1,
+    "answer_scope": "unreviewed_draft",
+    "reviewed": [
+      {
+        "id": "F1",
+        "status": "扫描转写已对应，仍需核对原图",
+        "checks": {
+          "version": true,
+          "quote": true,
+          "scope": true,
+          "calculation": true,
+          "standard": null
+        },
+        "pages": [
+          52
+        ]
+      }
+    ],
+    "sha256": "e2d8ab20435b5bebf6afd06c4195290451439882625dd1b096c0d6b8532d71b1"
+  }
+}

@@ -14,12 +14,13 @@ from threading import Lock, Thread
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse
 
-from ecoaudit.intake import analyse, review, respond
+from ecoaudit.intake import analyse, review, checklist_digest
+from ecoaudit.review_pipeline import build_reviews
 from ecoaudit.llm import get_llm
 from ecoaudit.parser.assets import AssetIndex
 from ecoaudit.parser.loader import fingerprint, read_report
-from ecoaudit.parser.ocr import ocr_index
-from ecoaudit.parser.semantic_cells import propose
+from ecoaudit.parser.scanned_intake import scan as _ocr
+from ecoaudit.parser.semantic_cells import enrich
 from ecoaudit.scope import DocumentScope
 
 LOG = logging.getLogger(__name__)
@@ -46,32 +47,6 @@ def _read(path):
     return json.loads(path.read_text(encoding="utf8"))
 
 
-def _ocr(idx, path):
-    # Prioritize the cover, then pages adjacent to a relevant table. Keep a
-    # bounded cost on a scan-only book and explicitly report unread pages.
-    from collections import Counter
-
-    counts = Counter()
-    nearby = set()
-    for a in idx.assets:
-        if a.kind == "TXT":
-            counts[a.page] += len(a.text.strip())
-            if re.search("设备清单|主要设备|活性炭|项目基本情况|验收意见", a.text):
-                nearby.update((a.page - 1, a.page + 1))
-    poor = [p for p in range(1, idx.n_pages + 1) if counts[p] < 14]
-    selected = sorted(poor, key=lambda p: (p > 3, p not in nearby, p))[:5]
-    errors = []
-    if selected:
-        try:
-            for a in ocr_index(path, idx.project_code, pages=selected).assets:
-                idx.add(a)
-        except Exception:
-            errors.append("本机 OCR 未完成，请补传可检索的版本或清晰单页。")
-    if len(poor) > len(selected):
-        errors.append(f"另有 {len(poor)-len(selected)} 页文字稀少，未做识别，不能视为已核完。")
-    return errors
-
-
 def _parse(path, code, model, vision):
     with _PARSE:
         idx, _, _ = read_report(path, code)
@@ -82,10 +57,7 @@ def _parse(path, code, model, vision):
             if client is None:
                 warnings.append("未配置辅助读表模型，保留本地解析结果。")
             else:
-                result = propose(idx, path, client, vision=vision)
-                warnings.extend(result["errors"])
-                doc["model_calls"] = result["calls"]
-                doc["candidates"].extend(result["candidates"])
+                enrich(idx, path, client, doc, vision=vision)
     doc["warnings"].extend(warnings)
     return doc, idx
 
@@ -130,6 +102,9 @@ class Task:
         return cls(root, key), key
 
     def state(self, revision=None):
+        # The writer may publish r(n+1) and release the lock while r(n) is
+        # being read. Keep that poll pending so the caller reads the new file.
+        was_writing = self.lock.exists()
         last = max((int(p.stem[1:]) for p in self.root.glob("r[0-9]*.json")), default=0)
         n = last if revision is None else int(revision)
         if n < 0 or n > last:
@@ -148,7 +123,7 @@ class Task:
                 refused=[],
             )
         )
-        return dict(state, busy=self.lock.exists(), latest=last)
+        return dict(state, busy=was_writing or self.lock.exists(), latest=last)
 
     def grant(self, state, codes=None):
         docs = {d["code"]: d for d in state["documents"]}
@@ -210,7 +185,9 @@ class Task:
                             f"第 {number} 份文件无法解析，已保留独立失败记录，请补传清晰、未加密的原件。"
                         )
                 scope, loader = self.grant({"documents": docs})
-                projects, refused = review(docs, lambda c: scope.load(c, loader))
+                indexes = scope.indexes(loader)
+                projects, refused = review(docs, indexes.__getitem__)
+                build_reviews(projects, docs, indexes, self.root, prev["projects"])
                 question = question or prev["question"] or "这些材料有哪些需要核实的差异，还要补什么？"
                 snapshot = dict(
                     revision=n,
@@ -218,7 +195,8 @@ class Task:
                     projects=projects,
                     issues=issues,
                     question=question,
-                    answer=respond(projects, question),
+                    answer=checklist_digest(projects, question),
+                    answer_source="local_summary",
                     changes=differences(prev["projects"], projects),
                     refused=refused,
                     companies=len({x["company"] for x in docs if x["company"]}),
@@ -326,6 +304,46 @@ def register(mcp, out_dir):
                 for tmp, _, _ in pending:
                     tmp.unlink(missing_ok=True)
                 task.lock.unlink(missing_ok=True)
+
+    @mcp.custom_route("/api/intake/ask", methods=["POST"])
+    async def ask_question(request):
+        if not allowed(request):
+            return reply(dict(error="请从本机工作台提问。"), 403)
+        try:
+            task = current(request)
+            data = await request.json()
+            if (
+                not isinstance(data, dict)
+                or set(data) != {"consent", "revision", "question"}
+                or data["consent"] is not True
+            ):
+                return reply(dict(error="仅在明确授权当前材料后，才能委托 Nexent。"), 403)
+            n = data["revision"]
+            q = data["question"]
+            if type(n) != int or n < 1 or not isinstance(q, str) or not 1 <= len(q.strip()) <= 1500:
+                raise ValueError
+            snapshot = task.state(n)
+            if (
+                snapshot["busy"]
+                or not snapshot["documents"]
+                or not all(p.get("audit") for p in snapshot["projects"])
+            ):
+                return reply(dict(error="此版本尚未建图，请完成建档后再试。"), 409)
+        except (KeyError, TypeError, ValueError, OSError):
+            return reply(dict(error="请核对当前任务的版本和问题。"), 400)
+        from ecoaudit.studio.review_request import ask
+
+        try:
+            return reply(await run_in_threadpool(ask, task, n, q.strip()))
+        except BlockingIOError:
+            return reply(dict(error="本机已有一次授权复核在进行。请稍后再试。"), 409)
+        except Exception:
+            return reply(
+                dict(
+                    error="Nexent 未完成本次授权核查。请检查原件、专用团队和服务状态。本地清单仍可查看。"
+                ),
+                503,
+            )
 
     def read(request):
         try:

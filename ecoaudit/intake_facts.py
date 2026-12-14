@@ -42,36 +42,30 @@ def mass(s, unit):
     return Decimal(s) * (1000 if unit in ("吨", "t", "T") else 1)
 
 
-def _split_edges(lines, role):
-    """When grid detection clips outer columns, require a matching full text row."""
-    headings = lines[:4]
-    header = clean("".join(a.text for a in headings))
-    if not (
-        re.search(r"装填量", header)
-        and re.search(r"m[³3]\(t\)", header, re.I)
-        and "废活性炭产" in header
-        and "生量t/a" in header
-        and "更换频" in header
-    ):
-        return
-    num = r"\d+(?:\.\d+)?"
-    signature = re.compile(
-        rf"{num}\s+{num}[（(]({num})[）)]\s+{num}\s+{num}\s+({num})次/(?:年|a)\s+({num})"
-    )
-    for i, a in enumerate(lines[4:], 4):
-        if m := re.fullmatch(rf"合计\s+({num})", a.text.strip()):
-            yield fact("waste_kg_y", mass(m[1], "t"), headings + [a], role, "合计")
-        elif m := signature.fullmatch(a.text.strip()):
-            adjacent = [
-                b
-                for b in (lines[i - 1 : i] + lines[i + 1 : i + 2])
-                if re.match(r"^(?!合计|小计|表|注)[^ ]{1,24}$", b.text) and re.search("[一-龥]", b.text)
-            ]
-            label = "".join(b.text for b in adjacent) or "工序未辨"
-            anchors = headings + adjacent + [a]
-            yield fact("fill_kg", mass(m[1], "t"), anchors, role, label + " · 两级质量")
-            yield fact("times_per_year", m[2], anchors, role, label)
-            yield fact("waste_kg_y", mass(m[3], "t"), anchors, role, label)
+def _split_edges(lines, role, grid=None):
+    """Bind values to recovered column headers, never to a fixed position."""
+    from ecoaudit.parser.table_recovery import metric, originals, recover
+    from ecoaudit.parser.semantic_cells import _quantity
+
+    view = recover(lines, grid)
+    for (row, col), value in view.items():
+        if row == 1 or col == 1:
+            continue
+        head = view[1, col]
+        label = view[row, 1]
+        field, qualifier = metric(head.text)
+        if not field:
+            continue
+        amount = _quantity("cycles" if field == "times_per_year" else field, value.text, head.text)
+        if amount is None:
+            continue
+        scope = label.text + (" · " + qualifier if qualifier else "")
+        device = clean(label.text).upper()
+        facility = device if re.fullmatch(r"(?:TA|DA)\d+", device) else ""
+        anchors = [a for x in (head, label, value) for a in originals(x)]
+        yield fact(
+            field, amount, anchors, role, scope, facility, header=head.text, value_literal=value.text
+        )
 
 
 def _vertical(rows, role):
@@ -160,9 +154,9 @@ def tables(idx, role):
             groups[a.page, a.table, a.kind].append(a)
         elif a.kind == "CELL":
             grids[a.page, a.table][a.row][a.col] = a
-    for (_, _, kind), rows in groups.items():
+    for (page, table, kind), rows in groups.items():
         if kind == "TBL":
-            yield from _split_edges(rows, role)
+            yield from _split_edges(rows, role, grids.get((page, table)))
         else:
             yield from _vertical(rows, role)
     for grid in grids.values():
@@ -206,12 +200,36 @@ def _narrative(idx, role):
                 yield fact("fill_kg", mass(m[1], m[2]), [a], role, "一次装填")
 
 
+def _placements(idx, role):
+    """Design statements often put the mass after a verb across a line wrap."""
+    from ecoaudit.intake_prose import _sentences
+
+    if role != "环评设计":
+        return
+    placement = re.compile(
+        r"(?:吸附(?:器|箱|罐|装置)|炭箱|炭床|过滤箱)(?:内|中)?(?:放置|放入|配置|装入|填入|填充|装填)"
+        r"(?:的)?活性炭(?:约为|约|共计|为|:)?(\d{1,8}(?:\.\d{1,8})?)(kg|千克|公斤|吨|t)"
+        r"(?=[,。;)]|$)", re.I
+    )
+    for sentence, spans in _sentences(idx):
+        if re.search(r"现有|原有|改造前|旧|原设计|未|不|每台|每箱|单箱|单台|至少|至多|最大|上限", sentence):
+            continue
+        matches = list(placement.finditer(sentence))
+        if len(matches) != 1:
+            continue
+        m = matches[0]
+        refs = [a for a, start, end in spans if start < m.end() and end > m.start()]
+        if refs and Decimal(m[1]) > 0:
+            yield fact("fill_kg", mass(m[1], m[2].lower()), refs, role, "一次装填")
+
+
 def observations(idx, stage):
     from ecoaudit.intake_prose import prose
     from ecoaudit.intake_wide import wide, context_role
 
     role = "环评设计" if stage == "eia" else "验收记载待核"
-    items = [*tables(idx, role), *_narrative(idx, role), *prose(idx, stage), *wide(idx, stage)]
+    items = [*tables(idx, role), *_narrative(idx, role), *prose(idx, stage), *wide(idx, stage),
+             *_placements(idx, role)]
     for row in extract(idx, stage == "acceptance", preserve_sources=True):
         if row["field"] not in UNITS:
             continue
@@ -220,6 +238,14 @@ def observations(idx, stage):
             for key in ("field", "unit", "value", "scope", "facility", "page", "ids", "derived")
         }
         f["role"] = role
+        # Multiple readers can anchor the same annualized interval to the
+        # same line. Keep the explanation of its calendar basis once.
+        if (f["field"] == "times_per_year" and f["scope"] == "未注明" and f["derived"]
+                and any(r["field"] == f["field"] and r["value"] == f["value"]
+                        and r.get("derived") and r["facility"] == f["facility"]
+                        and "折算" in r["scope"] and set(r["ids"]) <= set(f["ids"])
+                        for r in items)):
+            continue
         if f["scope"] in ("合计", "总计", "全厂"):
             f["facility"] = ""
         items.append(f)

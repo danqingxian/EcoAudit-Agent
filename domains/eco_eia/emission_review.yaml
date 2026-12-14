@@ -1,0 +1,29 @@
+# 正式条款摘录的结构化索引。数值只在下列工序与监控位置下使用。
+version: '2026-12-14'
+review_margin: 0.95
+rubber:
+  id: GB 27632—2011
+  clause: 表5与4.2.8
+  source: https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/shjbh/swrwpfbz/201111/W020120130351570521489.pdf#page=9
+  pollutant: 非甲烷总烃
+  process: 轮胎及其他橡胶制品的炼胶、硫化装置
+  monitor: 车间或生产设施排气筒
+  active_for_existing: '2014-01-01'
+  limit_mg_m3: 10
+  reference_exhaust_m3_t: 2000
+resin:
+  id: GB 31572—2015（含2024年修改单）
+  clause: 表4、表5及第5.1、5.6条
+  source: https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqgdwrywrwpfbz/201505/t20150505_300691.shtml
+  amendment: https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202406/t20240611_1075417.html
+  pollutant: 非甲烷总烃
+  process: 合成树脂与参照执行的塑料制品生产设施
+  monitor: 车间或生产设施排气筒
+  effective: '2024-07-01'
+  transition: '现有企业仅修改单第七条b、c及第十四条b延至2025-12-31实施，其余自2024-07-01实施。'
+  regular_mg_m3: 100
+  special_mg_m3: 60
+  regular_kg_t: '0.5'
+  special_kg_t: '0.3'
+  efficiency_equivalence: [95, 97]
+  consolidated: https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqgdwrywrwpfbz/201505/W020240612354056402310.pdf#page=14

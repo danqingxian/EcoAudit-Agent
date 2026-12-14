@@ -1,0 +1,440 @@
+"""Executed only inside the local pinned Nexent image. No access to the host file tree."""
+
+import asyncio
+import hashlib
+import json
+import re
+import time
+import uuid
+
+if __package__:
+    from . import nexent_team_worker as team, nexent_natural_worker as natural
+    from .nexent_pair_worker import baseline, backup, check, ref
+else:
+    import nexent_team_worker as team
+    import nexent_natural_worker as natural
+    from nexent_pair_worker import baseline, backup, check, ref
+
+
+def hash_json(obj):
+    raw = json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def snapshot(p, owner, tenant):
+    """Fingerprint the previous team (draft + release) and native export of the single."""
+    from database.agent_db import query_sub_agent_relations, search_agent_info_by_agent_id
+    from database.tool_db import query_tool_instances_by_agent_id
+    from database.skill_db import query_skill_instances_by_agent_id
+    from database.client import get_db_session
+    from database.db_models import AgentInfo
+
+    with get_db_session() as db:
+        previous = [
+            (r.agent_id, r.current_version_no)
+            for r in db.query(AgentInfo)
+            .filter_by(tenant_id=tenant, created_by=owner, version_no=0, delete_flag="N")
+            .filter(AgentInfo.name.in_(p["protected"]))
+        ]
+    check(len(previous) == len(p["protected"]), "missing_previous_agents")
+    protected = {}
+    for aid, ver in previous:
+        for v in {0, ver}:
+            row = search_agent_info_by_agent_id(aid, tenant, version_no=v)
+            detail = {
+                name: row.get(name)
+                for name in (
+                    "name",
+                    "display_name",
+                    "description",
+                    "prompt",
+                    "model_ids",
+                    "model_params_override",
+                    "enabled",
+                    "ingroup_permission",
+                    "current_version_no",
+                    "version_no",
+                )
+            }
+            args = (aid, tenant)
+            tools = query_tool_instances_by_agent_id(*args, version_no=v)
+            skills = query_skill_instances_by_agent_id(*args, version_no=v)
+            links = query_sub_agent_relations(*args, version_no=v)
+            detail.update(
+                tools=sorted((t["tool_id"], t["enabled"], t["params"]) for t in tools),
+                skills=sorted((s["skill_id"], s["enabled"]) for s in skills),
+                pins=sorted((x["selected_agent_id"], x["selected_agent_version_no"]) for x in links),
+            )
+            protected[f"{aid}:{v}"] = hash_json(detail)
+    return dict(single=backup(p, owner, tenant), team=hash_json(protected), versions=len(protected))
+
+
+def verify_envelope(data, p):
+    if isinstance(data, dict) and set(data) == {"result"}:
+        data = data["result"]
+    check(
+        isinstance(data, dict)
+        and type(data.get("revision")) is int
+        and data["revision"] == p["revision"]
+        and isinstance(data.get("sha256"), list)
+        and sorted(data["sha256"]) == p["sha256"],
+        "scope_changed",
+    )
+
+
+async def preflight(p):
+    """Inspect only the task envelope. Abort a mismatched release before model initialization."""
+    from mcp import ClientSession
+    from mcp.client.sse import sse_client
+
+    target = p.get("ephemeral_url", p["url"])
+    if "ephemeral_url" in p:
+        check(
+            p["mode"] == "run"
+            and re.fullmatch(r"http://host\.docker\.internal:8914/[0-9a-f]{32}/sse", target),
+            "invalid_ephemeral_server",
+        )
+    async with sse_client(target, timeout=15, sse_read_timeout=45) as pair:
+        async with ClientSession(*pair) as s:
+            await s.initialize()
+            names = sorted(t.name for t in (await s.list_tools()).tools)
+            check(names == p["mcp_tools"], "service_tools_mismatch")
+            reply = await s.call_tool("review_projects", {})
+            check(not reply.isError, "scope_unavailable")
+            data = getattr(reply, "structuredContent", None)
+            if data is None:
+                data = json.loads(reply.content[0].text)
+    verify_envelope(data, p)
+
+
+def catalog(p, owner, tenant, apply):
+    """Register only the scoped endpoint. Never ask the platform to rescan other services."""
+    from database.client import get_db_session, filter_property
+    from database.db_models import KnowledgeRecord, McpRecord, ToolInfo
+    from management.services.mcp.registration import add_mcp_service
+    from management.services.tool.discovery import get_tool_from_remote_mcp_server
+
+    service = p["service"]
+    names = set(p["mcp_tools"])
+    with get_db_session() as db:
+        kb = (
+            db.query(KnowledgeRecord)
+            .filter_by(
+                tenant_id=tenant,
+                created_by=owner,
+                knowledge_id=p["knowledge_id"],
+                ingroup_permission="PRIVATE",
+                delete_flag="N",
+            )
+            .one()
+        )
+        check(kb.index_name and kb.knowledge_name.startswith("EcoAudit v2"), "wrong_knowledge")
+        knowledge = dict(index_names=[kb.index_name], top_k=3, search_mode="accurate", rerank=False)
+        row = (
+            db.query(McpRecord)
+            .filter_by(mcp_name=service, tenant_id=tenant, delete_flag="N")
+            .one_or_none()
+        )
+        new = row is None
+        if row:
+            check(
+                row.user_id == owner
+                and row.enabled
+                and row.ingroup_permission == "PRIVATE"
+                and row.mcp_server == p["url"],
+                "unexpected_mcp",
+            )
+        conflicts = (
+            db.query(ToolInfo)
+            .filter_by(source="mcp", author=tenant, delete_flag="N")
+            .filter(ToolInfo.usage != service, ToolInfo.name.in_(names))
+            .count()
+        )
+        check(not conflicts, "tool_name_conflict")
+    if new:
+        check(apply, "missing_mcp")
+        asyncio.run(
+            add_mcp_service(
+                tenant_id=tenant,
+                user_id=owner,
+                name=service,
+                description="园区档案 · 已授权的只读任务",
+                source="local",
+                server_url=p["url"],
+                tags=None,
+                authorization_token=None,
+                container_config=None,
+                registry_json=None,
+                enabled=True,
+                group_ids="",
+                ingroup_permission="PRIVATE",
+            )
+        )
+    query = dict(author=tenant, usage=service, source="mcp", delete_flag="N", is_available=True)
+    if apply:
+        remote = asyncio.run(get_tool_from_remote_mcp_server(service, p["url"], tenant))
+        check(len(remote) == len(names) and {r.name for r in remote} == names, "discovery_mismatch")
+        with get_db_session() as db:
+            current = {t.name: t for t in db.query(ToolInfo).filter_by(**query)}
+            for t in remote:
+                check(t.usage == service and t.source == "mcp", "wrong_tool_origin")
+                if t.name in current:
+                    hit = current[t.name]
+                    check(
+                        hit.inputs == t.inputs and hit.description == t.description,
+                        "unexpected_catalog_drift",
+                    )
+                else:
+                    fields = filter_property(t.__dict__, ToolInfo)
+                    fields.update(created_by=owner, updated_by=owner, author=tenant, is_available=True)
+                    db.add(ToolInfo(**fields))
+    with get_db_session() as db:
+        rows = db.query(ToolInfo).filter_by(**query).all()
+        tools = {t.name: t.tool_id for t in rows}
+        check(set(tools) == names and len(rows) == len(names), "service_tool_mismatch")
+        knowledge_tool = (
+            db.query(ToolInfo)
+            .filter_by(
+                name="knowledge_base_search",
+                source="local",
+                class_name="KnowledgeBaseSearchTool",
+                delete_flag="N",
+                is_available=True,
+            )
+            .one()
+        )
+        tools[knowledge_tool.name] = knowledge_tool.tool_id
+    return tools, knowledge
+
+
+async def run_one(p, owner, tenant, state):
+    """Record native tools and public output only. No scratchpad or raw provider streams."""
+    from agents.agent_run_manager import agent_run_manager
+    from consts.model import AgentRequest
+    from infrastructure.concurrency import runtime_thread_manager
+    from management.services.agent.service import prepare_agent_run
+    from management.services.knowledge_base.mount import MANAGED_CLASSES
+    from nexent.core.agents.run_agent import agent_run
+    from nexent.core.concurrency import set_default_thread_manager
+
+    runtime_thread_manager.start()
+    set_default_thread_manager(runtime_thread_manager)
+    cid = -int(uuid.uuid4().int % 2**48)
+    run, status = None, "failed"
+    started = time.monotonic()
+    events, ledger, calls = [], [], []
+    roles = state["roles"]
+    main = roles[p["chief"]]
+
+    def observe(message):
+        evt = json.loads(message)
+        kind = evt["type"]
+        content = evt.get("content") or ""
+        invocation = evt.get("invocation_id")
+        item = dict(type=kind, invocation=invocation, ms=round((time.monotonic() - started) * 1000))
+        if kind == "final_answer" and not invocation:
+            if events and events[-1]["type"] == kind:
+                events[-1]["text"] += content
+                return
+            item["text"] = content
+        elif kind in ("subagent_start", "subagent_end"):
+            details = json.loads(content)
+            item.update(ref=details["runtime_ref"], invocation=details["invocation_id"])
+        elif kind == "tool":
+            item.update(name=evt.get("tool_name"), args=evt.get("tool_arguments"))
+        elif kind == "search_content":
+            item["hits"] = [h.get("filename") for h in json.loads(content)]
+        elif kind not in ("error", "warning"):
+            return
+        events.append(item)
+
+    try:
+        request = AgentRequest(
+            query=p["question"],
+            conversation_id=cid,
+            history=[],
+            agent_id=main["id"],
+            version_no=main["version"],
+            is_debug=True,
+            enable_automation_tool=False,
+        )
+        run, _ = await prepare_agent_run(
+            agent_request=request, user_id=owner, tenant_id=tenant, allow_memory_search=False
+        )
+        if "ephemeral_url" in p:
+            # The memory-only endpoint is substituted after native release resolution.
+            # Do not export, persist, or forward credentials from the permanent service.
+            replaced = 0
+            for index, host in enumerate(run.mcp_host):
+                if (host.get("url") if isinstance(host, dict) else host) == p["url"]:
+                    run.mcp_host[index] = dict(url=p["ephemeral_url"], transport="sse")
+                    replaced += 1
+            check(replaced == 1, "unbound_temporary_service")
+        root = run.agent_config
+        configs = {c.runtime_ref: c for c in [root, *root.worker_agents]}
+        check(
+            len(configs) == 5
+            and len(root.worker_agents) == 4
+            and not any(c.worker_agents for c in root.worker_agents),
+            "wrong_topology",
+        )
+        for name, info in roles.items():
+            cfg = configs[ref(info)]
+            check(not cfg.external_a2a_agents and cfg.model_name, "unexpected_worker")
+            allowed = {(p["service"], t) for t in info["tools"] if t != "knowledge_base_search"}
+            actual = {(t.usage, t.name) for t in cfg.tools if t.source == "mcp"}
+            check(actual == allowed, "wrong_runtime_tools_" + name)
+            kb = [t for t in cfg.tools if t.class_name in MANAGED_CLASSES | {"IndependentAidpSearchTool"}]
+            check(
+                len(kb) == int("knowledge_base_search" in info["tools"])
+                and all(
+                    t.name == "knowledge_base_search"
+                    and all(t.params.get(k) == v for k, v in state["kb"].items())
+                    for t in kb
+                ),
+                "wrong_runtime_kb",
+            )
+        from mcp import ClientSession
+
+        raw = ClientSession.call_tool
+        grants = []
+        natural.instrument(p["budget"], started, ledger, calls)
+        # One short-lived worker process per question. Guard the native SDK transport
+        # against an operator changing the grant while a model turn is outstanding.
+        invoke = ClientSession.call_tool
+
+        async def scoped(client, name, arguments=None, *args, **kwargs):
+            check(name in p["mcp_tools"], "foreign_mcp")
+            if name != "review_projects":
+                envelope = await raw(client, "review_projects", {})
+                check(not envelope.isError, "scope_unavailable")
+                envelope_data = getattr(envelope, "structuredContent", None)
+                if envelope_data is None:
+                    envelope_data = json.loads(envelope.content[0].text)
+                verify_envelope(envelope_data, p)
+                grants.append(name)
+            result = await invoke(client, name, arguments, *args, **kwargs)
+            if not result.isError and name == "review_projects":
+                data = getattr(result, "structuredContent", None)
+                if data is None:
+                    data = json.loads(result.content[0].text)
+                verify_envelope(data, p)
+            return result
+
+        ClientSession.call_tool = scoped
+
+        async def consume():
+            async for msg in agent_run(run, thread_manager=runtime_thread_manager):
+                observe(msg)
+            for msg in run.observer.get_cached_message():
+                observe(msg)
+
+        try:
+            await asyncio.wait_for(consume(), timeout=p["budget"]["seconds"])
+            status = "completed"
+        except asyncio.TimeoutError:
+            status = "timeout"
+        except Exception as exc:
+            status = type(exc).__name__
+        return dict(
+            status=status,
+            events=events,
+            tools=calls,
+            seconds=round(time.monotonic() - started, 2),
+            usage=ledger,
+            runtime_refs=sorted(configs),
+            scope_checks=grants,
+            revision=p["revision"],
+        )
+    finally:
+        if run:
+            agent_run_manager.unregister_agent_run(
+                cid, owner, status="completed" if status == "completed" else "failed", agent_run_info=run
+            )
+        await runtime_thread_manager.shutdown(timeout=8)
+
+
+def revise(p, owner, tenant, roles, tools, kb, skills, apply):
+    """Publish bounded routing on this private team only, retaining its original release."""
+    from database.agent_db import (
+        search_agent_info_by_agent_id,
+        update_agent_draft_fields,
+        update_related_agents,
+        query_sub_agent_relations,
+    )
+    from database.tool_db import query_tool_instances_by_agent_id
+    from database.skill_db import query_skill_instances_by_agent_id
+    from management.services.agent.versions import publish_version_impl
+
+    for name, role in roles.items():
+        aid = role["id"]
+        spec = p["team"][name]
+        prompt = p["revised"][name]
+        pins = [(r["id"], 2) for r in roles.values() if r is not role] if name == p["chief"] else []
+        params = {tools[t]: kb if t == "knowledge_base_search" else {} for t in spec["tools"]}
+        sids = [skills[key] for key in spec["skills"]]
+
+        def read(v):
+            data = search_agent_info_by_agent_id(aid, tenant, version_no=v)
+            check(
+                data["name"] == name
+                and data["created_by"] == owner
+                and data["ingroup_permission"] == "PRIVATE"
+                and data["agent_origin"] == "USER"
+                and data["version_no"] == v,
+                "unexpected_private_role",
+            )
+            return data
+
+        def verify(v):
+            check(read(v)["prompt"] == prompt, "unexpected_prompt")
+            team.verify_bindings(
+                query_tool_instances_by_agent_id(aid, tenant, version_no=v),
+                query_skill_instances_by_agent_id(aid, tenant, version_no=v),
+                query_sub_agent_relations(aid, tenant, version_no=v),
+                params,
+                sids,
+                pins,
+            )
+
+        draft = read(0)
+        if draft["current_version_no"] == 1:
+            check(apply and draft["prompt"] == spec["prompt"], "changed_private_draft")
+            check(update_agent_draft_fields(aid, tenant, dict(prompt=prompt)) == 1, "revision_not_saved")
+            if pins:
+                update_related_agents(
+                    aid, tenant, owner, [dict(agent_id=k, version_no=v) for k, v in pins]
+                )
+            verify(0)
+            publish_version_impl(
+                aid,
+                tenant,
+                owner,
+                version_name="Scoped review routing",
+                release_note="Bound tool retries and print intermediate observations",
+            )
+        check(read(0)["current_version_no"] == 2, "unrecognized_release")
+        for v in (0, 2):
+            verify(v)
+        role.update(version=2, pins=pins, checked_versions=[0, 1, 2])
+
+
+def execute(p):
+    owner, tenant, settings, _, _ = baseline(p)
+    if p["mode"] == "snapshot":
+        return snapshot(p, owner, tenant)
+    asyncio.run(preflight(p))
+    apply = p["mode"] == "install"
+    if apply:
+        check(snapshot(p, owner, tenant) == p["before"], "previous_team_drift")
+    tools, kb = catalog(p, owner, tenant, apply)
+    skills = team.bind_skills(p, owner, tenant, apply)
+    roles = team.deploy(p, owner, tenant, settings, tools, kb, skills, apply)
+    revise(p, owner, tenant, roles, tools, kb, skills, apply)
+    state = dict(roles=roles, kb=kb)
+    if p["mode"] == "run":
+        check(hash_json(state) == hash_json(p["binding"]), "binding_drift")
+        return asyncio.run(run_one(p, owner, tenant, state))
+    if p["mode"] in {"install", "export"}:
+        state["export"] = team.export(roles, p["chief"], owner, tenant)
+    return state

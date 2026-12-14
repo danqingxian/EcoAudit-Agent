@@ -63,7 +63,11 @@ def reason(a, b):
     if normal(a["company"]) != normal(b["company"]):
         return "建设单位不同，曾用名需核对主体证明"
     if normal(a["project"]) != normal(b["project"]):
-        return "工程名称或建设范围不同"
+        # A printed project title can include its exact construction unit.
+        # Preserve both original titles and never strip a fuzzy company alias.
+        short = [normal(d["project"]).removeprefix(normal(d["company"])) for d in (a, b)]
+        if short[0] != short[1] or len(short[0]) < 6:
+            return "工程名称或建设范围不同"
     if len(set(a["numbers"] + b["numbers"])) > 1:
         return "项目代码不一致"
     if a["phase"] and b["phase"] and a["phase"] != b["phase"]:
@@ -416,50 +420,15 @@ def review(documents, load):
     return [_project(group, load) for group in groups], refused
 
 
-def respond(projects, question):
-    q = normal(question)
-    named = [p for p in projects if any(s and normal(s) in q for s in (p["company"], p["project"]))]
-    if not named:
-        # Allow a distinctive fragment but never let it select a private source outside this task.
-        named = [
-            p
-            for p in projects
-            if any(
-                q[i : i + 2] in p["company"]
-                and q[i : i + 2]
-                not in (
-                    "公司",
-                    "有限",
-                    "限公",
-                    "集团",
-                    "制品",
-                    "环保",
-                    "科技",
-                    "项目",
-                    "材料",
-                    "建设",
-                    "生产",
-                    "工业",
-                )
-                for i in range(len(q) - 1)
-            )
-        ]
+def checklist_digest(projects, title=""):
+    """Legacy export field, a deterministic index, never a conversational answer."""
+    exact = [p for p in projects if p["company"] and normal(p["company"]) in normal(title)]
     out = []
-    for p in named or projects:
-        if ("设备" in q or "台数" in q) and "活性炭" not in q:
-            relevant = [s for s in p["findings"] if "设备" in s or "验收" in s]
-        else:
-            relevant = [s for s in p["findings"] if "kg" in s or "不同位置" in s]
-        if "设备" in q and "活性炭" in q:
-            relevant = (
-                [s for s in p["findings"] if "设备" in s]
-                + [s for s in relevant if "转引" in s or "不同位置" in s or "季度" in s]
-                + relevant
-            )
-        if "设备" in q or "台数" in q:
-            relevant = [s for s in p["findings"] if "暂未配置" in s] + relevant
-        if not p["stages"]["acceptance"] and p["stages"]["eia"] and ("设备" in q or "台数" in q):
-            relevant.insert(0, "缺少对应验收资料，设备实际台数尚不能核对。")
-        selected = list(dict.fromkeys(relevant or p["findings"]))[:2]
-        out.append((p["company"] or "身份待确认") + "，" + " ".join(selected) + " " + p["action"])
-    return "\n\n".join(out)
+    for p in exact or projects:
+        gaps = (
+            ["缺少对应验收资料，设备实际台数尚不能核对。"]
+            if p["stages"]["eia"] and not p["stages"]["acceptance"]
+            else []
+        )
+        out.append(" · ".join([p["company"] or "身份待确认", *gaps, *p["findings"], p["action"]]))
+    return "本地核查清单（未调用智能体）\n" + "\n".join(out)

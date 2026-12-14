@@ -1,0 +1,397 @@
+"""Register and verify the private Nexent 2.8.5 team for an approved intake task.
+
+Deployment:
+    python scripts/phase2_nexent.py --apply --authorize docs/phase2-samples.json --revision 4
+Scope change, after restarting the read-only server for the authorized task:
+    python scripts/phase2_nexent.py --rebind --authorize <manifest> --revision <version>
+Neither a chat question nor an uploaded report can change the operator authorization.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import zipfile
+
+if __package__:
+    from . import phase2_nexent_spec as spec, verify_nexent_pair as pair
+    from .build_skills import archive
+else:
+    import phase2_nexent_spec as spec
+    import verify_nexent_pair as pair
+    from build_skills import archive
+
+HERE = Path(__file__).resolve().parent
+WORK = HERE.parent / "out" / "phase2" / "nexent-review"
+ACTIVE = WORK / "active.json"
+PROTECTED = [
+    "ecoaudit_chief",
+    "multimodal_indexer",
+    "standard_ontologist",
+    "ledger_diagnoser",
+    "evolution_governor",
+]
+QUESTIONS = {
+    "equipment": "百花提交的先行验收材料和原环评对得上吗，哪些地方需要退回核实？",
+    "conflict": "苍溪这份材料有没有自相矛盾的地方，凭这些数据能断定废气超标吗？",
+    "risk": "百花环评里排气筒预测的排放浓度，能证明现在现场已经达标吗？对照哪些国家标准，还缺什么资料？",
+    "balance": "泉州晖泓环评里废活性炭的账算得对吗？还要查什么排放依据？",
+    "repair": "中山创新环保现在的换炭安排能证明治理够用吗，应该怎样整改？",
+    "update": "百花这次补交文件以后，哪些判断有变化？现在还缺什么？",
+}
+
+
+def encode(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf8")
+
+
+def sha(value):
+    return hashlib.sha256(encode(value)).hexdigest()
+
+
+def write(path, data):
+    with path.open("x", encoding="utf8", newline="\n") as out:
+        out.write(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
+def approved(hashes, revision):
+    if (
+        not isinstance(hashes, list)
+        or not hashes
+        or not all(isinstance(h, str) and re.fullmatch("[a-f0-9]{64}", h) for h in hashes)
+        or len(set(hashes)) != len(hashes)
+        or type(revision) is not int
+        or revision < 1
+    ):
+        raise ValueError("Invalid scope")
+    return dict(sha256=sorted(hashes), revision=revision)
+
+
+def read_scope(path, revision):
+    rows = json.loads(path.read_text("utf8"))
+    values = [r["sha256"] for r in rows] if isinstance(rows, list) else rows["sha256"]
+    if isinstance(rows, dict) and rows.get("revision", revision) != revision:
+        raise ValueError("Conflicting revision")
+    return approved(values, revision)
+
+
+def config(knowledge_id, scope):
+    spec.check_spec()
+    return dict(
+        pair.manifest(3),
+        **scope,
+        knowledge_id=knowledge_id,
+        protected=PROTECTED,
+        mcp_tools=sorted(spec.MCP_TOOLS),
+        service=spec.SERVICE,
+        url=spec.URL,
+        new_skills=spec.skill_manifest(),
+        chief=spec.CHIEF,
+        team=spec.TEAM,
+        revised=spec.routing_prompts(),
+        budget=spec.BUDGET,
+    )
+
+
+def load_config():
+    active = json.loads(ACTIVE.read_text("utf8"))
+    cfg = config(active["knowledge_id"], approved(active["sha256"], active["revision"]))
+    if (
+        active["team_digest"] != sha(cfg)
+        or active["service"] != spec.SERVICE
+        or active["binding_digest"] != sha(active["binding"])
+    ):
+        raise ValueError("Deployment configuration drift")
+    return cfg, active["binding"]
+
+
+def worker(mode, cfg, **extra):
+    target = "nexent-runtime" if mode == "run" else "nexent-config"
+    tag = subprocess.run(
+        ["docker", "inspect", "--format", "{{.Config.Image}}", target],
+        capture_output=True,
+        check=True,
+        timeout=15,
+    ).stdout.strip()
+    if not tag.endswith(b"nexent:v2.8.5"):
+        raise RuntimeError("Nexent 2.8.5 is required")
+    payload = dict(cfg, mode=mode, **extra)
+    src = "import sys,types,json,traceback\n"
+    for module in (
+        "nexent_pair_worker",
+        "nexent_team_worker",
+        "nexent_natural_worker",
+        "phase2_nexent_worker",
+    ):
+        body = (HERE / (module + ".py")).read_text("utf8")
+        src += (
+            f"mod=sys.modules[{module!r}]=types.ModuleType({module!r})\n"
+            f"exec(compile({body!r},{module!r},'exec'),mod.__dict__)\n"
+        )
+    src += (
+        "payload=json.loads("
+        + repr(encode(payload).decode("utf8"))
+        + ")\n"
+        + """
+try:
+    result=mod.execute(payload)
+    print('REPORT '+json.dumps(result),flush=True)
+except Exception as e:
+    frames=traceback.extract_tb(e.__traceback__)
+    kind=str(e) if isinstance(e,sys.modules['nexent_pair_worker'].CheckError) else type(e).__name__
+    print('CHECK_FAILED',kind,[(f.filename.split('/')[-1],f.lineno) for f in frames[-6:]],flush=True)
+    raise SystemExit(1)
+"""
+    )
+    result = subprocess.run(
+        ["docker", "exec", "-i", "-w", "/opt/backend", target, "python", "-u", "-"],
+        input=src.encode("utf8"),
+        capture_output=True,
+        timeout=305 if mode == "run" else 190,
+    )
+    lines = result.stdout.decode("utf8", "replace").splitlines()
+    reports = [line[7:] for line in lines if line.startswith("REPORT ")]
+    if result.returncode or len(reports) != 1:
+        note = next((line for line in lines if line.startswith("CHECK_FAILED ")), "unavailable")
+        raise RuntimeError(mode + " " + note)
+    return json.loads(reports[0])
+
+
+def native_export(folder, export, state, cfg):
+    data = export["config"]
+    if (
+        {m["mcp_url"] for m in data["mcp_info"]} != {cfg["url"]}
+        or set(export["skills"]) != set(cfg["new_skills"])
+        or data["agent_id"] != state["roles"][spec.CHIEF]["id"]
+    ):
+        raise RuntimeError("Unexpected scope in native export")
+    for name, role in state["roles"].items():
+        row = data["agent_info"][str(role["id"])]
+        if (
+            row["name"] != name
+            or sorted(row["skill_names"]) != sorted(role["skills"])
+            or sorted(t["name"] for t in row["tools"]) != sorted(role["tools"])
+            or sorted(row["managed_agents"]) != sorted(aid for aid, _ in role["pins"])
+        ):
+            raise RuntimeError("Unexpected native role")
+    files = {"agent.json": encode(data)}
+    for name, encoded in export["skills"].items():
+        blob = base64.b64decode(encoded, validate=True)
+        with zipfile.ZipFile(io.BytesIO(blob)) as z:
+            text = z.read(name + "/SKILL.md").decode("utf8").replace("\r\n", "\n")
+            if text.partition("\n---\n")[2].strip() != cfg["new_skills"][name]["content"] or z.testzip():
+                raise RuntimeError("Native skill mismatch")
+        files["skills/" + name + ".zip"] = blob
+    bundle = archive(files)
+    (folder / "team.zip").write_bytes(bundle)
+    return hashlib.sha256(bundle).hexdigest()
+
+
+def deploy(scope, knowledge_id, apply):
+    cfg = config(knowledge_id, scope)
+    WORK.mkdir(parents=True, exist_ok=True)
+    run = Path(tempfile.mkdtemp(prefix="release-", dir=WORK))
+    before = worker("snapshot", cfg)
+    write(run / "before.json", before)
+    try:
+        state = worker("install" if apply else "export", cfg, before=before)
+        export = state.pop("export")
+        digest = native_export(run, export, state, cfg)
+        if worker("inspect", cfg) != state:
+            raise RuntimeError("Deployment read-back failed")
+    finally:
+        after = worker("snapshot", cfg)
+        write(run / "after.json", after)
+        if before != after:
+            raise RuntimeError("Protected agent drift")
+    active = dict(
+        scope,
+        knowledge_id=knowledge_id,
+        binding=state,
+        binding_digest=sha(state),
+        team_digest=sha(cfg),
+        service=spec.SERVICE,
+        archive_sha256=digest,
+        protected=before,
+    )
+    write(run / "deployment.json", active)
+    write(run / "activation.json", active)
+    os.replace(run / "activation.json", ACTIVE)
+    print("Verified", run.name, {name: r["id"] for name, r in state["roles"].items()}, before, flush=True)
+
+
+def evidence(trace):
+    tools = trace["tools"]
+    events = trace["events"]
+    calls = [t["name"] for t in tools if t["success"]]
+    answers = [e["text"] for e in events if e["type"] == "final_answer"]
+    start = [e["ref"] for e in events if e["type"] == "subagent_start"]
+    end = [e["ref"] for e in events if e["type"] == "subagent_end"]
+    findings, submitted, confirmed, full = set(), set(), set(), set()
+    verified_items = {}
+    rejected_keys = set()
+    for call in tools:
+        if not call["success"]:
+            continue
+        data = call.get("data")
+        if isinstance(data, dict) and set(data) == {"result"}:
+            data = data["result"]
+        args = call.get("args", {})
+        project = args.get("project")
+        if isinstance(data, dict) and data.get("key") == project and project:
+            findings.update((project, r["id"]) for r in data.get("findings", []) if r.get("id"))
+        if call["name"] == "review_verify":
+            key = (project, args.get("finding"))
+            submitted.add(key)
+            if (
+                isinstance(data, dict)
+                and data.get("id") == key[1]
+                and data.get("status") not in (None, "拒绝")
+            ):
+                gates = data.get("checks", {})
+                if (
+                    all(gates.get(k) is True for k in ("version", "quote", "scope"))
+                    and False not in gates.values()
+                ):
+                    if key in findings:
+                        confirmed.add(key)
+                        if gates.get("calculation") is True and gates.get("standard") is True:
+                            full.add(key)
+                        if isinstance(data.get("text"), str) and data["text"].strip():
+                            verified_items[key] = dict(
+                                project=project,
+                                id=key[1],
+                                text=data["text"],
+                                status=data["status"],
+                                checks=gates,
+                                pages=data.get("pages", []),
+                            )
+                        continue
+            rejected_keys.add(key)
+    confirmed -= rejected_keys
+    full -= rejected_keys
+    checks = dict(
+        source_verified=len(findings & confirmed),
+        five_applied_and_passed=len(findings & full),
+        observed_findings=len(findings),
+        submitted=len(submitted),
+        linked=len(findings & submitted),
+        incomplete_finish=bool(findings and not findings & submitted),
+        rejected=len(submitted - confirmed),
+        # A tool result can contain an obsolete edition of a standard. One unrelated
+        # successful quote is never sufficient to release a partly rejected answer.
+        release_blocked=bool(submitted - (findings & confirmed))
+        or any(not call["success"] and call["name"] == "review_verify" for call in tools),
+        completed=trace["status"] == "completed",
+        delegated=bool(start and sorted(start) == sorted(end)),
+        located="review_projects" in calls,
+        read=bool(set(calls) & (spec.MCP_TOOLS - {"review_verify", "review_projects"})),
+        verification_called="review_verify" in calls,
+        final=bool(answers and answers[-1].strip()),
+        scope=all(t["name"] in spec.MCP_TOOLS for t in tools),
+        knowledge_hits=sum(len(e.get("hits", [])) for e in events),
+        model_skills=sum(e.get("name") == "read_skill_md" for e in events),
+        invalid_calls=sum(not t["success"] for t in tools),
+    )
+    # Keep the true stream only in the consented local experiment trace.
+    # The interactive bridge must not relay unverified numbers or generate substitutes.
+    return dict(
+        checks=checks,
+        answer=answers[-1] if answers and not checks["release_blocked"] else "",
+        tools=calls,
+        verified_items=[item for key, item in verified_items.items() if key in confirmed],
+    )
+
+
+def run_request(question, scope, label="ask", *, ephemeral_url=None):
+    if not isinstance(question, str) or not 1 <= len(question.strip()) <= 1500:
+        raise ValueError("Invalid question")
+    cfg, binding = load_config()
+    if ephemeral_url is None:
+        if any(scope[k] != cfg[k] for k in ("sha256", "revision")):
+            raise ValueError("Task mismatch")
+    else:
+        if (
+            label != "ask"
+            or not isinstance(ephemeral_url, str)
+            or not re.fullmatch(r"http://host\.docker\.internal:8914/[0-9a-f]{32}/sse", ephemeral_url)
+        ):
+            raise ValueError("Invalid temporary endpoint")
+        cfg = dict(cfg, **approved(scope["sha256"], scope["revision"]), ephemeral_url=ephemeral_url)
+    trace = worker("run", cfg, binding=binding, question=question.strip())
+    result = evidence(trace)
+    if label != "ask":
+        folder = Path(tempfile.mkdtemp(prefix=label + "-", dir=WORK))
+        write(folder / "trace.json", dict(trace, question=question))
+        write(folder / "result.json", result)
+        print(folder.name, trace["seconds"], result["checks"], result["tools"], flush=True)
+    return result
+
+
+def evidence_index():
+    """Summarize saved public benchmarks without exposing quotations or private grants."""
+    cases = {q: label for label, q in QUESTIONS.items()}
+    files = sorted(WORK.glob("*/trace.json"), key=lambda f: f.parent.name)
+    for file in files:
+        raw = file.read_bytes()
+        trace = json.loads(raw)
+        label = cases.get(trace.get("question"))
+        if not label or not file.parent.name.startswith(label + "-"):
+            continue
+        result = evidence(trace)
+        checks = result["checks"]
+        yield dict(
+            trace=file.parent.name,
+            sha256=hashlib.sha256(raw).hexdigest(),
+            case=label,
+            roles=trace["runtime_refs"],
+            seconds=trace["seconds"],
+            model_requests=len(trace["usage"]),
+            tools=result["tools"],
+            checks=checks,
+            verified_items=len(result["verified_items"]),
+        )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    for name in ("apply", "rebind", "inspect", "snapshot"):
+        mode.add_argument("--" + name, action="store_true")
+    mode.add_argument("--run", choices=["all", *QUESTIONS])
+    mode.add_argument("--report", action="store_true", help="Read saved public trace summaries offline")
+    parser.add_argument("--knowledge-id", type=int, default=1)
+    parser.add_argument("--authorize", type=Path)
+    parser.add_argument("--revision", type=int)
+    args = parser.parse_args()
+    if args.report:
+        print(json.dumps(list(evidence_index()), ensure_ascii=False, indent=2))
+    elif args.snapshot:
+        print(worker("snapshot", config(args.knowledge_id, {})))
+    elif args.apply or args.rebind:
+        if not args.authorize or not args.revision:
+            parser.error("authorization manifest and revision are required")
+        deploy(read_scope(args.authorize, args.revision), args.knowledge_id, args.apply)
+    else:
+        cfg, binding = load_config()
+        if worker("inspect", cfg) != binding:
+            raise RuntimeError("Binding drift")
+        if args.inspect:
+            print(
+                "Scope and roles verified", cfg["revision"], len(cfg["sha256"]), worker("snapshot", cfg)
+            )
+        if args.run:
+            for name in QUESTIONS if args.run == "all" else [args.run]:
+                run_request(QUESTIONS[name], cfg, label=name)
+
+
+if __name__ == "__main__":
+    main()
