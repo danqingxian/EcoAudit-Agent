@@ -3,3 +3,5 @@
 *.png binary
 *.zip binary
 *.docx binary
+# Preserve the exact bytes covered by the published SHA-256 on all platforms.
+docs/phase2-learning.json -text whitespace=cr-at-eol

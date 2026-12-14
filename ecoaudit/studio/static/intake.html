@@ -120,7 +120,7 @@ footer{margin:22px 0 48px;text-align:center}
 <main class="wrap">
 <div class="intro"><span class="eyebrow">园区环保管家 · 项目资料核查</span>
 <h1>企业这次交的材料，哪些地方需要核实？</h1>
-<p>从一份报告开始。补入同一项目的环评、验收、许可证或台账后，核对前后变化，逐项查看页码与补证建议。</p></div>
+<p>可以上传一个企业资料压缩包，也可以逐次补交。先看收件清单，再核对历次报告、许可和运行记录。</p></div>
 <details id="drawer" open><summary id="drawerTitle">上传项目资料</summary>
 <form id="upload" class="box">
 <fieldset disabled id="inputs">
@@ -129,11 +129,13 @@ footer{margin:22px 0 48px;text-align:center}
 <label class="drop" id="drop">
 <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18 23V4M10 12l8-8 8 8M4 22v6q0 4 4 4h20q4 0 4-4v-6"/></svg>
 <strong>选择文件，或拖到这里</strong>
-<small>PDF、DOCX、TXT、HTML，可多选</small>
-<small>每次最多 12 份，单份 100 MB，合计 300 MB</small>
-<input id="files" type="file" multiple accept=".pdf,.docx,.txt,.html" aria-label="选择待核查资料">
+<small>ZIP、PDF、DOCX、XLSX、TXT、HTML、JPG、PNG</small>
+<small>每批最多 12 份，单份 100 MB，合计 300 MB</small>
+<small>压缩包合计最多 100 个文件，展开后全批限 300 MB。内层压缩包请单独上传。</small>
+<input id="files" type="file" multiple accept=".zip,.pdf,.docx,.xlsx,.txt,.html,.png,.jpg,.jpeg" aria-label="选择待核查资料">
 </label>
 <div id="chosen" aria-live="polite"></div>
+<p class="muted" id="supplementHint" hidden></p>
 </div>
 <div>
 <ol class="matters">
@@ -143,6 +145,8 @@ footer{margin:22px 0 48px;text-align:center}
 <li>排放数据有超限隐患吗？还缺哪些证据？</li>
 </ol>
 <label class="model"><input type="checkbox" id="model" autocomplete="off"><span>同意向已配置的大模型服务发送相关表格的部分单元格文字，辅助识别陌生表头。</span></label>
+<label class="model" id="trialRow" hidden><input type="checkbox" id="trial" autocomplete="off"><span>试用已锁定的表头经验（TABLE_REVISION）。仅在本机重新找列和取数，不能与本次模型读表同时使用。</span></label>
+<label class="model" id="nexentRow" hidden><input type="checkbox" id="nexentReader" autocomplete="off"><span>本次使用本机 Nexent 配置的模型读表，仅发送选中的单元格文字。</span></label>
 <label class="model" id="visionRow" hidden><input type="checkbox" id="vision" autocomplete="off"><span>另同意发送这些单元格的局部截图。请确认画面内没有敏感信息。</span></label>
 </div>
 </div>
@@ -161,8 +165,11 @@ footer{margin:22px 0 48px;text-align:center}
 <div class="row"><h2><label for="question">向 Nexent 核查团队提问</label></h2><small id="askScope"></small></div>
 <p id="askProjects" class="muted"></p>
 <fieldset id="askInputs" disabled>
-<textarea id="question" rows="2" required maxlength="1500" placeholder="例如，验收里的设备台数比环评少，需要向企业核实什么？请列出原件页码。"></textarea>
+<textarea id="question" rows="2" required maxlength="1500" placeholder="例如，帮我看看这包材料有什么问题。"></textarea>
 <div class="samples" id="examples"><small>填入示例</small>
+<button type="button" data-question="本批先跟进谁，调什么记录？">本批先跟进谁</button>
+<button type="button" data-question="这家跟原来报的一样吗？">对照旧档</button>
+<button type="button" data-question="查查园里哪些旧档提到废活性炭，能直接认定有问题吗？">回查废活性炭</button>
 <button type="button" data-question="这次材料有哪些数据前后矛盾？请给出原页和需要企业澄清的地方。">查材料矛盾</button>
 <button type="button" data-question="和历史环评相比，这次验收有哪些设备或治理措施变动？哪些可能与分期有关？">核对历史档案</button>
 <button type="button" data-question="这份报告引用的排放标准现在还适用吗？哪些条款需要再核实？">查标准适用</button>
@@ -188,7 +195,7 @@ const stages = {eia:"环评",procurement:"采购",permit:"排污许可",acceptan
 const fields = {fill_kg:"装填量",times_per_year:"年更换次数",cycles:"年更换次数",cycle_months:"更换周期",
   cycle_days:"更换周期",cycle_hours:"更换周期",waste_kg_y:"年废活性炭量",trial_kg:"阶段废活性炭量",annual_kg:"年用炭量",removal_kg_y:"年吸附量"};
 let files = [], latest = 0, current = 0, timer, follow = false;
-let activeAsk = null, labels = new Map();
+let activeAsk = null, labels = new Map(), sheets = new Map();
 function el(tag, text, cls) {
   const n = document.createElement(tag);
   if (text != null) n.textContent = String(text);
@@ -228,6 +235,8 @@ $("examples").onclick=e=>{
   readyToAsk();
 };
 const toolNames={
+  review_priorities:"园区跟进",review_history:"跨期核对",review_checklist:"材料清点",
+  review_learning:"陌生表达",review_backscan:"通报回查",
   review_projects:"项目定位",review_materials:"材料核对",review_standards:"标准筛查",
   review_graph:"账本复算",review_repair:"工程试算",review_changes:"补件复判",
   review_search:"原文检索",review_verify:"原件核验",knowledge_base_search:"知识库检索"
@@ -252,14 +261,33 @@ $("consult").onsubmit=async e=>{
       throw new Error("未收到完整的团队核查结果，请检查 Nexent 服务。");
     const reply=$("reply");
     reply.append(el("p",question,"muted"),el("h3","Nexent 选取并核过的依据 · 第 "+revision+" 版"));
-    if(!result.verified_items?.length) reply.append(el("p","这次回答没有可逐条核实的依据，请补充材料或说明要核实的项目。","warn"));
+    if(Array.isArray(result.park_items) && result.park_items.length) {
+      const section=el("section");
+      section.append(el("h3","本批建议先跟进的事项"),
+        el("p","仅供安排技术核查。跟进顺序不代表企业违法或排放超标。","muted"));
+      for(const item of result.park_items){
+        const card=el("div",null,"topic");
+        card.append(el("strong",[item.company || "企业待核", item.level].filter(Boolean).join(" · ")),
+          el("p",item.reason),el("p","建议　"+item.action));
+        for(const ref of item.pages || []){
+          if(labels.has(ref.code) && Number.isInteger(ref.page) && ref.page>0){
+            card.append(source(ref.code,ref.page,revision),document.createTextNode("　"));
+          }
+        }
+        section.append(card);
+      }
+      reply.append(section);
+    }
+    if(!result.verified_items?.length && !result.park_items?.length && !result.sections?.length) reply.append(el("p","这次回答没有可逐条核实的依据，请补充材料或说明要核实的项目。","warn"));
+    if(result.recovered_from_skill_loop) reply.append(el("p","首次委托停在读取操作说明，未读取原件。已用同一问题和同一批材料重试一次。","warn"));
     for(const item of result.verified_items || []) {
       reply.append(el("b",(item.company || "企业待核")+" · "+item.status));
       finding(reply,item);
     }
+    for (const panel of result.sections || []) showReview(reply,panel,revision);
     if(result.requests?.length) reply.append(el("h3","团队建议补核"),list(result.requests));
     if(result.draft_warning) {
-      reply.append(el("p","模型草稿还推断了资料缺失或设施归属，现有核验不能支持这些推断，未予展示。请按上方证据核实。","warn"));
+      reply.append(el("p","模型草稿涉及缺件、设施归属或合规判断，尚未逐句核实。请以上方原件和核查范围为准。","warn"));
     } else {
       const draft=details(reply,"查看模型原始答复（未逐句核验）");
       draft.append(el("p","供内部参考。模型可能误判设施归属或遗漏原文。对外意见请以逐项证据和人工复核为准。","warn"),el("p",result.answer));
@@ -289,11 +317,19 @@ function locked(busy, text="") {
 }
 function permissions() {
   const model = $("model").checked;
-  $("visionRow").hidden = !model;
-  if (!model) $("vision").checked = false;
+  $("nexentRow").hidden = !model;
+  if (!model) $("nexentReader").checked=false;
+  $("visionRow").hidden = !model || $("nexentReader").checked;
+  if ($("visionRow").hidden) $("vision").checked = false;
   $("privacy").textContent = model ? "仅发送已勾选的内容。未经核对的候选单独列出。Nexent 问答需另行授权。" :
     "默认在本机处理并保存资料。请仅上传有权核查的文件。";
 }
+$("nexentReader").onchange = permissions;
+$("trial").onchange = () => {
+  $("model").disabled = $("trial").checked;
+  if ($("trial").checked) $("model").checked = false;
+  permissions();
+};
 $("model").onchange = permissions;
 function selection() {
   $("chosen").replaceChildren();
@@ -305,7 +341,11 @@ function selection() {
     line.append(el("span",f.name),el("small",(f.size/1048576).toFixed(2)+" MB"),remove);
     $("chosen").append(line);
   });
-  const bad = files.find(f=>!/\.(pdf|docx|txt|html)$/i.test(f.name) || !f.size || f.size>100*1048576);
+  const hint=$("supplementHint");
+  hint.hidden=files.length!==1;
+  hint.textContent=latest ? "如果这是上次核查的补件，请留在当前任务上传。旧档和原意见会保留。" :
+      "如果是给已有项目补材料，请回到原任务点“补充资料”。新任务看不到其他任务的旧档。";
+  const bad = files.find(f=>!/\.(zip|pdf|docx|xlsx|txt|html|png|jpe?g)$/i.test(f.name) || !f.size || f.size>100*1048576);
   const problem = bad ? bad.name+" 为空、格式不支持或超过 100 MB，请先移除。" :
     files.length>12 || files.reduce((s,f)=>s+f.size,0)>300*1048576 ? "这批资料超过 12 份或 300 MB，请分批提交。" : "";
   message(problem);
@@ -331,8 +371,9 @@ function details(parent, title, cls) {
   return d;
 }
 function source(code, page, revision=current) {
-  const a=el("a",page ? (labels.get(code)||"原件")+" · 第 "+page+" 页 ↗" : "打开或下载原件 ↗");
-  a.href="/api/intake/source?"+new URLSearchParams({code,revision})+(Number.isInteger(page)?"#page="+page:"");
+  const position=sheets.has(code) ? "工作表 "+(sheets.get(code)[page] || page) : "第 "+page+" 页";
+  const a=el("a",page ? (labels.get(code)||"原件")+" · "+position+" ↗" : "打开或下载原件 ↗");
+  a.href="/api/intake/source?"+new URLSearchParams({code,revision})+(Number.isInteger(page) && !sheets.has(code)?"#page="+page:"");
   a.target="_blank";a.rel="noopener noreferrer";
   return a;
 }
@@ -424,6 +465,53 @@ function topic(box,title,rows,fallback) {
   box.append(panel);
   return panel;
 }
+function showReview(parent,{name,data},revision) {
+  if (name==="review_repair") {
+    engineering(parent,data);
+    return;
+  }
+  const wrap=el("section",null,"topic");
+  const pages=(code,refs)=>{
+    const seen=new Set();
+    for(const r of refs||[]){
+      const key=r.code||code;
+      if(labels.has(key) && Number.isInteger(r.page) && r.page>0 && !seen.has(key+"-"+r.page)){
+        wrap.append(source(key,r.page,revision),document.createTextNode("　"));
+        seen.add(key+"-"+r.page);
+      }
+    }
+  };
+  if(name==="review_checklist"){
+    if(data.focus) wrap.append(el("strong",data.focus));
+    if(data.next_step) wrap.append(el("p",data.next_step));
+    wrap.append(el("h3",data.stage),el("p","本项目 "+data.scope.documents+" 份文件，"+data.scope.pages_without_text+" 页未读到文字。"),list(data.notices));
+    for(const r of data.materials){
+      wrap.append(el("p",r.item+" · "+r.status+"。"+r.action));
+      pages(null,r.evidence);
+    }
+    if(data.article8.length) details(wrap,"查看验收办法第八条核查事项").append(list(data.article8.map(r=>r.check+" · "+r.status+"。"+r.needs)));
+  } else if(name==="review_backscan") {
+    const c=data.coverage;
+    wrap.append(el("h3",data.mode==="approved"?"已生效规则回查 · "+data.version:"通报线索预查"),
+      el("p","授权 "+c.authorized_companies+" 家企业、"+c.authorized_documents+" 份材料。实际查阅 "+c.scanned_documents+" 份，其中 "+c.partial_documents+" 份只有部分页可读。未扫描 "+c.not_scanned+" 份。"));
+    const countLabels={need_evidence:"待核实",excluded:"该项不适用",unread:"未读",lead:"线索",not_found:"已读部分未找到",unassigned:"归属待核"};
+    const summary=Object.entries(data.counts||{}).filter(([k])=>k in countLabels).map(([k,v])=>countLabels[k]+" "+v+" 项");
+    if(summary.length) wrap.append(el("p",summary.join("　")));
+    for(const r of data.items){
+      wrap.append(el("p",(r.company || "企业待确认")+" · "+r.reason));
+      pages(r.code,r.evidence);
+    }
+  } else if(name==="review_learning"){
+    wrap.append(el("h3","供人确认的知识候选 · 共 "+data.total+" 条"));
+    for(const r of data.items){
+      wrap.append(el("p",r.source+" → "+r.target+"。"+r.basis));
+      pages(r.code,r.evidence);
+    }
+  } else return;
+  if (data.next_offset!=null) wrap.append(el("p","此处只展示团队实际读取的这一页，尚有后续条目。","muted"));
+  if (data.boundary) wrap.append(el("p",data.boundary,"warn"));
+  parent.append(wrap);
+}
 function engineering(parent,sandbox) {
   if(!sandbox) return;
   const section=details(parent,"治理能力与工程试算"+(sandbox.plans?.length ? " · "+sandbox.plans.length+" 个备选方案" : ""));
@@ -513,6 +601,7 @@ function render(data, historical) {
   const {documents=[],projects=[],revision=0,issues=[],changes=[]}=data;
   clearAsk();
   current=revision;
+  sheets=new Map(documents.filter(d=>d.sheets).map(d=>[d.code,d.sheets]));
   labels=new Map(documents.map((doc,i)=>[doc.code,(doc.kind || stages[doc.stage] || "资料")+" "+(i+1)]));
   if (!historical) latest=revision;
   $("inputs").disabled = historical;
@@ -533,6 +622,22 @@ function render(data, historical) {
   const parent=$("report");
   parent.replaceChildren();
   if(historical) parent.append(el("p","正在查看历史记录。回到最新版本后可以补充资料或导出。","warn"));
+  if(data.inventory?.length){
+    const batch=data.inventory.filter(row=>row.added===revision);
+    const added=batch.filter(row=>row.status==="indexed").length;
+    const panel=details(parent,"收件清单 · 本批 "+batch.length+" 项，新增可读 "+added+" 份");
+    panel.open=batch.some(row=>row.status!=="indexed");
+    for(const row of [...data.inventory].reverse()){
+      const entry=el("div",null,"doc");
+      entry.append(el("strong",row.name),el("p","第 "+row.added+" 版 · "+row.detail,
+        ["skipped","failed","unread"].includes(row.status)?"warn":"muted"));
+      if(row.code){
+        entry.append(source(row.code),el("small","　"+labels.get(row.code)));
+      }
+      panel.append(entry);
+    }
+    panel.append(el("small","清单记录收件和读取结果。已建档的文件仍需逐项核实，尤其是扫描页和公式。"));
+  }
   if(issues.length) parent.append(list(issues,"warn"));
   if(changes.length) details(parent,"本次新增和变化").append(list(changes));
   if (data.refused?.length) {
@@ -585,8 +690,9 @@ $("upload").onsubmit = e => {
   if(!$("inputs").disabled && !$("go").disabled){
     const body = new FormData();
     for(const f of files) body.append("files",f);
+    if($("trial").checked) body.append("trial","on");
     if($("model").checked) {
-      body.append("model","on");
+      body.append("model",$("nexentReader").checked ? "nexent" : "on");
       if($("vision").checked) body.append("vision","on");
     }
     post("",body);

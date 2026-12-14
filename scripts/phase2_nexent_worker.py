@@ -82,6 +82,34 @@ def verify_envelope(data, p):
     )
 
 
+def bound_arguments(arguments, envelope):
+    """Recover an exactly labelled project key from a copied handoff; never fuzzy-match a name."""
+    value = (arguments or {}).get("project")
+    if not isinstance(value, str) or len(value) > 500:
+        return arguments
+    parts = re.fullmatch(r"([^；;\n]+)[；;]项目key[：:](P[0-9a-f]{12})[；;].*", value)
+    if not parts or len(re.findall(r"P[0-9a-f]{12}", value)) != 1:
+        return arguments
+    title, key = parts.groups()
+    records = envelope.get("result", envelope).get("projects", [])
+    if sum(r.get("key") == key and r.get("project") == title for r in records) != 1:
+        return arguments
+    return dict(arguments, project=key)
+
+
+def priority_postcheck(calls):
+    """One explicit MCP postcheck if the agent returned a queue without submitting any item."""
+    if any(t["name"] == "review_verify" for t in calls):
+        return
+    for call in calls:
+        if call["name"] != "review_priorities" or not call["success"]:
+            continue
+        data = call.get("data") or {}
+        for r in data.get("result", data).get("items", []):
+            if r.get("verification") and r.get("key") and r.get("id"):
+                return dict(project=r["key"], finding=r["id"])
+
+
 async def preflight(p):
     """Inspect only the task envelope. Abort a mismatched release before model initialization."""
     from mcp import ClientSession
@@ -91,7 +119,7 @@ async def preflight(p):
     if "ephemeral_url" in p:
         check(
             p["mode"] == "run"
-            and re.fullmatch(r"http://host\.docker\.internal:8914/[0-9a-f]{32}/sse", target),
+            and re.fullmatch(r"http://host\.docker\.internal:891[457]/[0-9a-f]{32}/sse", target),
             "invalid_ephemeral_server",
         )
     async with sse_client(target, timeout=15, sse_read_timeout=45) as pair:
@@ -130,11 +158,7 @@ def catalog(p, owner, tenant, apply):
         )
         check(kb.index_name and kb.knowledge_name.startswith("EcoAudit v2"), "wrong_knowledge")
         knowledge = dict(index_names=[kb.index_name], top_k=3, search_mode="accurate", rerank=False)
-        row = (
-            db.query(McpRecord)
-            .filter_by(mcp_name=service, tenant_id=tenant, delete_flag="N")
-            .one_or_none()
-        )
+        row = db.query(McpRecord).filter_by(mcp_name=service, tenant_id=tenant, delete_flag="N").one_or_none()
         new = row is None
         if row:
             check(
@@ -313,6 +337,12 @@ async def run_one(p, owner, tenant, state):
                     envelope_data = json.loads(envelope.content[0].text)
                 verify_envelope(envelope_data, p)
                 grants.append(name)
+                normalized = bound_arguments(arguments, envelope_data)
+                if normalized is not arguments:
+                    events.append(
+                        dict(type="project_argument_normalized", tool=name, project=normalized["project"])
+                    )
+                    arguments = normalized
             result = await invoke(client, name, arguments, *args, **kwargs)
             if not result.isError and name == "review_projects":
                 data = getattr(result, "structuredContent", None)
@@ -328,6 +358,17 @@ async def run_one(p, owner, tenant, state):
                 observe(msg)
             for msg in run.observer.get_cached_message():
                 observe(msg)
+            postcheck = priority_postcheck(calls)
+            if postcheck:
+                from mcp.client.sse import sse_client
+
+                async with sse_client(
+                    p.get("ephemeral_url", p["url"]), timeout=15, sse_read_timeout=45
+                ) as pair:
+                    async with ClientSession(*pair) as session:
+                        await session.initialize()
+                        await session.call_tool("review_verify", postcheck)
+                        calls[-1]["origin"] = "priority_postcheck"
 
         try:
             await asyncio.wait_for(consume(), timeout=p["budget"]["seconds"])
@@ -354,7 +395,7 @@ async def run_one(p, owner, tenant, state):
         await runtime_thread_manager.shutdown(timeout=8)
 
 
-def revise(p, owner, tenant, roles, tools, kb, skills, apply):
+def revise(p, owner, tenant, roles, tools, kb, skills, apply, target=2):
     """Publish bounded routing on this private team only, retaining its original release."""
     from database.agent_db import (
         search_agent_info_by_agent_id,
@@ -369,8 +410,8 @@ def revise(p, owner, tenant, roles, tools, kb, skills, apply):
     for name, role in roles.items():
         aid = role["id"]
         spec = p["team"][name]
-        prompt = p["revised"][name]
-        pins = [(r["id"], 2) for r in roles.values() if r is not role] if name == p["chief"] else []
+        prompt = p[{2: "revised", 3: "park", 4: "bounded", 5: "review", 6: "scoped"}[target]][name]
+        pins = [(r["id"], target) for r in roles.values() if r is not role] if name == p["chief"] else []
         params = {tools[t]: kb if t == "knowledge_base_search" else {} for t in spec["tools"]}
         sids = [skills[key] for key in spec["skills"]]
 
@@ -398,25 +439,77 @@ def revise(p, owner, tenant, roles, tools, kb, skills, apply):
             )
 
         draft = read(0)
-        if draft["current_version_no"] == 1:
-            check(apply and draft["prompt"] == spec["prompt"], "changed_private_draft")
+        current = draft["current_version_no"]
+        if current == target - 1:
+            prior_prompt = {
+                2: spec["prompt"],
+                3: p["revised"][name],
+                4: p["park"][name],
+                5: p["bounded"][name],
+                6: p["review"][name],
+            }[target]
+            check(apply and draft["prompt"] == prior_prompt, "changed_private_draft")
+            if target >= 4:
+                team.verify_bindings(
+                    query_tool_instances_by_agent_id(aid, tenant, version_no=0),
+                    query_skill_instances_by_agent_id(aid, tenant, version_no=0),
+                    query_sub_agent_relations(aid, tenant, version_no=0),
+                    params,
+                    sids,
+                    [(k, target - 1) for k, _ in pins],
+                )
+            if target == 3:
+                from consts.model import ToolInstanceInfoRequest
+                from database.tool_db import create_or_update_tool_by_tool_info
+
+                original = p["original"][name]
+                existing = query_tool_instances_by_agent_id(aid, tenant, version_no=0)
+                prior = {tools[t]: kb if t == "knowledge_base_search" else {} for t in original["tools"]}
+                check(
+                    set(prior) <= set(params) and original["skills"] == spec["skills"],
+                    "non_additive_migration",
+                )
+                team.verify_bindings(
+                    existing,
+                    query_skill_instances_by_agent_id(aid, tenant, version_no=0),
+                    query_sub_agent_relations(aid, tenant, version_no=0),
+                    prior,
+                    sids,
+                    [(k, 2) for k, _ in pins],
+                )
+                for tid in params.keys() - prior.keys():
+                    create_or_update_tool_by_tool_info(
+                        ToolInstanceInfoRequest(tool_id=tid, agent_id=aid, params={}, enabled=True),
+                        tenant,
+                        owner,
+                    )
             check(update_agent_draft_fields(aid, tenant, dict(prompt=prompt)) == 1, "revision_not_saved")
             if pins:
-                update_related_agents(
-                    aid, tenant, owner, [dict(agent_id=k, version_no=v) for k, v in pins]
-                )
+                update_related_agents(aid, tenant, owner, [dict(agent_id=k, version_no=v) for k, v in pins])
             verify(0)
             publish_version_impl(
                 aid,
                 tenant,
                 owner,
-                version_name="Scoped review routing",
-                release_note="Bound tool retries and print intermediate observations",
+                version_name={
+                    2: "Scoped review routing",
+                    3: "园区历史复核与跟进",
+                    4: "园区按事项分工",
+                    5: "区分材料核查与通报预查",
+                    6: "区分废气排放计算与耗材核算",
+                }[target],
+                release_note=(
+                    "Bound tool retries and print intermediate observations"
+                    if target == 2
+                    else "项目历史、材料清点、园区排序与授权回查"
+                ),
             )
-        check(read(0)["current_version_no"] == 2, "unrecognized_release")
-        for v in (0, 2):
-            verify(v)
-        role.update(version=2, pins=pins, checked_versions=[0, 1, 2])
+        current = read(0)["current_version_no"]
+        check(target <= current <= 6, "unrecognized_release")
+        verify(target)
+        if current == target:
+            verify(0)
+        role.update(version=target, pins=pins, checked_versions=list(range(target + 1)), tools=spec["tools"])
 
 
 def execute(p):
@@ -429,8 +522,16 @@ def execute(p):
         check(snapshot(p, owner, tenant) == p["before"], "previous_team_drift")
     tools, kb = catalog(p, owner, tenant, apply)
     skills = team.bind_skills(p, owner, tenant, apply)
-    roles = team.deploy(p, owner, tenant, settings, tools, kb, skills, apply)
-    revise(p, owner, tenant, roles, tools, kb, skills, apply)
+    original = dict(p, team=p["original"])
+    roles = team.deploy(original, owner, tenant, settings, tools, kb, skills, apply)
+    revise(original, owner, tenant, roles, tools, kb, skills, apply)
+    revise(p, owner, tenant, roles, tools, kb, skills, apply, target=3)
+    if "bounded" in p:
+        revise(p, owner, tenant, roles, tools, kb, skills, apply, target=4)
+    if "review" in p:
+        revise(p, owner, tenant, roles, tools, kb, skills, apply, target=5)
+    if "scoped" in p:
+        revise(p, owner, tenant, roles, tools, kb, skills, apply, target=6)
     state = dict(roles=roles, kb=kb)
     if p["mode"] == "run":
         check(hash_json(state) == hash_json(p["binding"]), "binding_drift")

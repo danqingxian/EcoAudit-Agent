@@ -230,6 +230,12 @@ def observations(idx, stage):
     role = "环评设计" if stage == "eia" else "验收记载待核"
     items = [*tables(idx, role), *_narrative(idx, role), *prose(idx, stage), *wide(idx, stage),
              *_placements(idx, role)]
+    if stage == "eia":
+        from ecoaudit.intake_plans import replacement_plans, labelled_equations, calendar_plan
+
+        items.extend(replacement_plans(idx))
+        items.extend(labelled_equations(idx))
+        items.extend(calendar_plan(idx))
     for row in extract(idx, stage == "acceptance", preserve_sources=True):
         if row["field"] not in UNITS:
             continue

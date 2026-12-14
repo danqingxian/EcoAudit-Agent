@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>环评智核 · 园区材料审核 | 第二阶段方案</title>
+<style>
+:root{--ink:#17383a;--green:#08685d;--muted:#516966;--rule:#d5e2da;--paper:#f4f7f3;--soft:#e2f2eb;--sand:#fdf5e6;--amber:#87511b}
+*{box-sizing:border-box}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+main,header,footer{width:min(1150px,92%);margin:auto}
+header,nav,.logo,.kicker,.line,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:19px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.logo{font-size:19px;font-weight:750;letter-spacing:.03em;gap:10px}
+.logo small{color:var(--muted);font-size:14px;font-weight:500;border-left:1px solid #bdcec6;padding-left:14px}
+nav a{padding:3px 5px;text-decoration:none}
+a{color:var(--green);text-underline-offset:4px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #bd711c;outline-offset:4px}
+h1,h2,h3,p{margin:0}
+h1,h2{line-height:1.35;letter-spacing:-.03em}
+h1{font-size:clamp(27px,3vw,40px);margin:7px 0 10px}
+h2{font-size:clamp(23px,2vw,30px);margin-bottom:8px}
+h3{font-size:18px}p{color:var(--muted)}
+section{margin:34px 0 52px}
+.kicker{font-size:13px;font-weight:650;color:var(--green);letter-spacing:.05em}
+.kicker:before{content:"";width:21px;height:2px;background:var(--green)}
+.work{display:grid;grid-template-columns:300px 1fr;gap:0;background:white;box-shadow:0 10px 30px #15373306;border:1px solid var(--rule);border-radius:17px;margin-top:23px;overflow:hidden}
+aside{padding:20px 15px;background:#fafbf9;border-right:1px solid var(--rule)}
+aside small{display:block;padding:0 12px 10px;color:var(--muted)}
+button{font:inherit;text-align:left;color:var(--ink);border:none;background:transparent;cursor:pointer;border-radius:9px;padding:8px 13px;width:100%;line-height:1.55;display:flex;align-items:center;justify-content:space-between;gap:8px}
+button:hover{background:var(--soft)}
+button[aria-pressed=true]{background:var(--green);color:white;font-weight:600}
+button[aria-pressed=true]::after{content:"→";font-weight:400}
+button:focus-visible{outline-offset:0}
+article{padding:26px 32px;min-width:0}
+.line{justify-content:space-between;font-size:14px;color:var(--muted);gap:4px}
+.tag{background:var(--soft);color:var(--green);border-radius:6px;padding:3px 10px;font-size:13px}
+article h2{margin:16px 0 10px;font-size:24px}
+#answer{color:var(--ink);font-size:17px;max-width:43em}
+#refs{font-size:14px;margin:12px 0;display:flex;flex-wrap:wrap;gap:6px 18px}
+.next{background:var(--sand);padding:12px 16px;color:#69461f;border-left:3px solid #d6a355;border-radius:0 8px 8px 0;font-size:15px}
+.next b{margin-right:10px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:21px;padding-top:17px;border-top:1px solid var(--rule);gap:22px}
+.steps b{color:var(--green);font-size:15px}
+.steps p,.caption{font-size:14px;margin-top:4px}
+.caption{margin:10px 0}
+.sheet{margin-top:22px;border-radius:16px;background:white;border:1px solid var(--rule);padding:24px 30px;display:grid;gap:9px}
+.flow{text-align:center;font-size:14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.block{padding:14px 17px;background:#f5f8f4;border:1px solid var(--rule);border-radius:10px}
+.block p{font-size:14px}
+.block strong{display:block;margin-bottom:4px}
+.band{background:#124a45;color:white;text-align:center;border-radius:10px;padding:12px}
+.band div{font-size:14px;color:#dcf3eb}
+.light{background:var(--soft);padding:12px;text-align:center;border-radius:10px;font-size:15px}
+.grid.final .block{background:var(--sand);border-color:#f1dfbd}
+details{margin:13px 0;background:white;border:1px solid var(--rule);border-radius:10px}
+summary{padding:15px 20px;font-weight:650;cursor:pointer}
+details[open] summary{color:var(--green)}
+details p,details ol{margin:0 24px 17px;font-size:15px}
+details li{padding:4px 0}
+footer{border-top:1px solid var(--rule);border-bottom:none;color:var(--muted)}
+@media(max-width:890px){.work{grid-template-columns:230px 1fr}article{padding:22px}.steps{grid-template-columns:1fr;gap:10px}.steps p{display:inline;margin-left:8px}.four{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet{padding:18px}}
+@media(max-width:680px){header{gap:8px}nav{gap:10px}.work{display:block}aside{border:none;border-bottom:1px solid var(--rule);padding:14px}#tasks{display:flex;overflow:auto;gap:8px;padding-bottom:5px}button{white-space:nowrap;width:auto;background:#eef2ec;font-size:15px}article{padding:19px}article h2{font-size:21px}.sheet{padding:12px}.grid{grid-template-columns:1fr;gap:7px}.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.block{padding:11px}section{margin:25px 0 36px}.steps p{display:block;margin-left:0}}
+@media(max-width:390px){.grid.four{grid-template-columns:1fr}.logo small{font-size:12px}.logo{font-size:17px}}
+@media print{body{background:white;font-size:12pt}nav,aside{display:none}.work{display:block}section{break-inside:avoid}.sheet{gap:4px}.block{padding:8px}.band{background:white;color:var(--ink);border:1px solid}.band div{color:var(--ink)}a{color:inherit}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#08685d"/><path d="M9 9h9m-9 5h6m-6 5h3M23 10c-8 3-9 7-7 11 6 1 9-2 7-11ZM12 26l8-10" fill="none" stroke="#e5fff4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>环评智核 <small>第二阶段 · 方案审阅稿</small></div>
+<nav aria-label="阅读导航"><a href="#work">日常问法</a><a href="#park">园区跟进</a><a href="#map">系统总图</a><a href="#rules">核查依据</a><a href="phase2-plan.md">完整文稿 ↗</a></nav>
+</header>
+<main>
+<section id="work">
+<div class="kicker">01　园区驻点工程师的一次审核</div>
+<h1>一包材料交进来，先查什么？</h1>
+<p>工程师只说平常话。系统先看材料到了哪一步，查过已有档案，再告诉他哪些地方要找企业确认。</p>
+<div class="work">
+<aside><small>选一句话，看处理方式</small><div id="tasks"></div></aside>
+<article aria-live="polite" aria-atomic="true">
+<div class="line"><span class="tag" id="source"></span><span>期望答复示例</span></div>
+<h2 id="title"></h2>
+<p id="answer"></p>
+<div id="refs"></div>
+<div class="next"><b>下一步</b><span id="next"></span></div>
+<div class="steps" id="steps"></div>
+</article>
+</div>
+<p class="caption">可切换不同场景。公开项目与假设场景已分开标记。此页用于审阅方案，不接收文件，也不代表新一轮真机成绩。</p>
+<noscript>请打开完整文稿查看问答与核查流程。</noscript>
+</section>
+<section id="park">
+<div class="kicker">从一家企业到整个园区</div>
+<h2>今天收到的材料，能解开哪笔老账？</h2>
+<p>单企问题只看本企，园区负责人可在授权范围内查看未解决事项。下列流程为施工目标。<a href="phase2-park-results.md">查看施工实测与限制 ↗</a></p>
+<div class="sheet">
+<div class="light"><strong>历年企业档案</strong>　环评与批复　→　采购与到货　→　许可或登记　→　验收与运行</div>
+<div class="grid">
+<div class="block"><strong>先跟进谁，具体查什么？</strong><p>把有证据的排放异常、治理能力疑点、文字矛盾和单纯缺件分开。给出企业、设备、原因、要找的人和对应日期的台账。问题解释清楚后更新排序。</p></div>
+<div class="block"><strong>能补资料解决，还是要改设备？</strong><p>先核实能力缺口。确需整改时，比较加密更换和设备扩容等方案的运行条件、投入、年增费用及后续验证。缺少依据时列明最关键的待查参数。</p></div>
+</div>
+<div class="band"><strong>新表格、新通报，能帮到下一家吗？</strong><div>模型识别陌生表头或提取通报线索 → 核对原文和适用范围 → 人工确认 → 按版本回查授权旧档</div></div>
+<div class="flow">先查相似线索，不自动批准。命中、排除、待补与未读分别报告。每条路径都要保留 Nexent 真机轨迹。</div>
+</div>
+<div class="sheet">
+<div class="kicker">12 月 15 日 · 第一轮真机实测</div>
+<h3>“帮我看看这包材料有什么隐患。”</h3>
+<p>把希美克的公开环评装进 ZIP 后原样提问。首次未得到答复。修正后，Nexent 定位到<a href="https://sthjj.gz.gov.cn/attachment/7/7894/7894379/10315406.pdf#page=93">第 93 页</a>，复核了 DA003 年用炭量。每次 450 公斤，一年换 4 次，合计 1,800 公斤。乘法能对上，实际换了多少还得找运维要换炭台账。</p>
+<div class="grid">
+<div class="block"><strong>一笔值得追问的老账</strong><p>百花原环评列 50 台绕线机，先行验收列 21 台，备注说 28 台暂未配置。另 1 台的去向请设备负责人核清。<a href="https://15269390.s21i.faiusr.com/61/ABUIABA9GAAg0bfMywYomJDTzQc.pdf#page=15">看验收清单 ↗</a></p></div>
+<div class="block"><strong>一条通报，回看两批资料</strong><p>按武汉公开通报预查 8 家企业的 10 份原件，8 份环评待核，2 份验收报告不适用本项。其中 6 份有未读页。这是公开样本验证，尚未开展百企实测。</p></div>
+</div><p><a href="http://127.0.0.1:8916/intake">在本机上传资料并提问 ↗</a>　<a href="phase2-park-results.md">查看首次失败、复测和仍待验证的能力 ↗</a></p>
+</div></section>
+<section id="map">
+<div class="kicker">02　系统总图</div>
+<h2>工作台看原件，智能体接着办同一件事</h2>
+<p>用户可以从任何一端开始。按问题调用专家，查页码只需找档案，判断排放风险才需要合并标准和核算结果。</p>
+<div class="sheet">
+<div class="flow"><b>园区环保管家 / 驻点工程师</b>　上传材料 · 提问 · 补件 · 确认</div>
+<div class="grid">
+<div class="block"><strong>Studio 材料工作台</strong><p>收取文件、核对目录、查看原页，确认项目归属和补件。</p></div>
+<div class="block"><strong>Nexent 主控智能体</strong><p>听懂要办的事，决定请谁查、追问什么、怎么回复。</p></div>
+</div>
+<div class="light"><b>同一份审核任务</b>　企业 · 项目 · 分期 · 可读档案 · 版本 · 待解决的问题</div>
+<div class="flow">↓　主控按需分派，补件交回原经办专家</div>
+<div class="grid four">
+<div class="block"><strong>档案与补件</strong><p>认准本期工程，找原页，查新旧差异。</p></div>
+<div class="block"><strong>法规与排放</strong><p>核材料要求、标准、适用时间和例外。</p></div>
+<div class="block"><strong>核算与整改</strong><p>复算工程数据，辨别原因，比较改法。</p></div>
+<div class="block"><strong>知识与规则进化</strong><p>将新叫法、新通报和纠错整理为待审经验。</p></div>
+</div>
+<div class="band"><strong>统一 MCP 工具层</strong><div>先核权限，再读取本次任务的原件、历史版本和审核记录</div></div>
+<div class="grid">
+<div class="block"><strong>本次提交 ＋ 授权历史档案</strong><p>压缩包、PDF、表格、照片 → 文字识别与模型读表 → 核对原页、单位、设备和统计时间。</p></div>
+<div class="block"><strong>Nexent 原生法规知识库</strong><p>办事指南、标准、修改单 → 查有效版本和适用范围 → 列出要核的事项及排除理由。</p></div>
+</div>
+<div class="light"><strong>四层知识图谱</strong>　原件证据 → 设施与关系 → 标准和例外 → 规则与发现<br>需要计算时，从当次图谱版本生成工程账本</div>
+<div class="flow">材料清点　 /　 历史对照　 /　 逐条核查　 /　 守恒核算　 /　 冲突诊断　 /　 整改试算</div>
+<div class="band"><strong>复核依据，再由 Nexent 给出审核意见</strong><div>原件版本 · 逐字引文 · 统计范围 · 独立复算 · 标准适用性</div></div>
+<div class="grid final">
+<div class="block"><strong>回到这家企业</strong><p>补来材料，重查受影响的事项。原问题是已解释、仍待核，还是要撤回？</p></div>
+<div class="block"><strong>让下一家也受益</strong><p>只沉淀经人工确认的通用经验。保留适用边界和版本，可回查、可撤回，企业资料不外传。</p></div>
+</div>
+</div>
+</section>
+<section id="rules">
+<div class="kicker">03　依据怎么用</div>
+<h2>“有没有交齐”和“有没有风险”分开回答</h2>
+<p>每条意见都能回看原件和依据。未读页、缺少的证据、不适用的条款和目前还查不了的内容分别列明。</p>
+<details open><summary>材料分三类，别让企业重复交</summary>
+<ol><li>办事要求。先定事项、地区、受理机关、时间和触发条件，再对照当时有效的办事指南。</li>
+<li>日常档案。先找授权范围内已有的环评、批复、验收、台账、许可或登记。</li>
+<li>本次需要的证据。只索取能解决疑点的内容，说明找谁要、要哪段时间、用来核对什么。</li></ol></details>
+<details><summary>验收审查逐项看什么？</summary>
+<p>依据<a href="https://www.mee.gov.cn/xxgk2018/xxgk/xzgfxwj/202301/W020171127564463305172.pdf#page=4">验收暂行办法第八条</a>核查。先确认到了哪一步，不能在调试前要求已经形成验收意见。</p>
+<ol><li>环保设施是否按要求建成且能与主体同步投入使用？</li><li>排放与总量能否满足适用标准、审批和控制要求？</li><li>是否存在重大变动，是否履行相应报批手续？</li><li>重大污染或生态破坏是否尚未治理或恢复？</li><li>应持证项目是否无证或不按证排污？</li><li>分期项目的治理能力能否满足本期需要？</li><li>该项目受处罚后被责令改正的事项是否已完成？</li><li>报告是否存在明显失实、重大缺漏或结论不清、不合理？</li><li>还有哪些规定须由专业人员补查？</li></ol></details>
+<details><summary>为什么要看排除条款？</summary><p>益阳案例的单位产品排放量提醒已撤回。<a href="https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202406/W020240611374426011856.pdf#page=2">GB 31572 修改单新增第 5.6 条</a>明确排除了塑料制品工业的这一指标。仍要单查排放浓度、无组织控制和项目要求。旧版本程序尚可能重复这条误报。</p></details>
+</section>
+</main>
+<footer><span>2026.12.14　·　第二阶段方案第三版</span><a href="#work">回到问答 ↑</a></footer>
+<script>
+const ba='https://15269390.s21i.faiusr.com/61/ABUIABA9GAAg0bfMywYomJDTzQc.pdf#page=',bh=ba+15,
+bh0='https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3221/site/attach/0/c35a3ad8583343b4967c1e68447a917d.pdf#page=50',
+ys='https://www.mee.gov.cn/xxgk2018/xxgk/xzgfxwj/202301/W020171127564463305172.pdf#page=',
+hd='https://15269390.s21i.faiusr.com/61/ABUIABA9GAAgyc3gwQYoupW_uQQ.pdf#page=',
+yy='https://www.yiyang.gov.cn/yyshjbhj/uploadfiles/202601/2026012616323215544.pdf#page=',
+gb='https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202406/W020240611374426011856.pdf#page=2',
+voc='https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqgdwrywrwpfbz/201906/W020190606587693632696.pdf#page=13';
+const cases=[
+['帮我看看这包材料。','百花 · 公开原件人工复核','有一笔用料差了 1 吨，影响废气计算。','验收报告把 10.5 吨和 1.96 吨胶料合计成了 11.46 吨，两项相加应为 12.46 吨。按报告的方法分别算，废气浓度是 2.50 和 2.30 mg/m³，均低于表列的 10 mg/m³。这处差异要核实，不能据此说超标。','请车间核对 10 月 15 日的用胶记录。只需确认这笔数据，不用重交整套验收材料。',[['验收计算表 · 第 65 页',ba+65],['生产工况 · 第 46 页',ba+46],['其他说明 · 第 145 页',ba+145]],['清点整包','验收报告、意见和其他说明在同一份 PDF 里。','找出差异','排口 DA003 的用胶量合计与明细不符。','再查旧档','另有一台绕线机未说明，点“和原环评对得上吗”查看。']],
+['和原环评对得上吗？','百花 · 公开原件','有一台绕线机，材料里没交代清楚。','环评写了 50 台，先行验收列了 21 台，备注说 28 台还没配。加起来是 49 台。附件里的盖章清单也这样写。剩下那台有没有投用，会影响本期验收该查哪些设备。光凭这个差数，还不能认定漏验。','请设备负责人确认剩下那台是否已投用、是否纳入本次验收。',[['环评 · 第 50 页',bh0],['先行验收 · 第 15 页',bh],['盖章清单 · 第 125 页',ba+125]],['查新旧材料','核准项目，确认是先行验收。','核附件','已有清单，直接问未解释的那一台。','补后再查','重查相关设备和对应的监测范围。']],
+['还缺什么？','假设场景 · 仅收到监测报告','先确认一下，验收已经办完了吗？','如果还在审监测稿，可以先看监测点和生产工况。要是已经验收完了，本次材料里还没找到验收意见和其他需要说明的事项。它们也可能在同一本报告后面。','先看目录、附件和园区旧档。确认没有后，再请企业补发对应部分。',[['验收暂行办法 · 第四条',ys+2]],['先看用途','准备验收和验收后归档分开。','再看内容','按章节核对，不能只数文件。','列清缺口','已存档和暂不需要的都不重复要。']],
+['排口改了，漏测了吗？','合德 · 公开原件','排口编号变了，报告已经解释了原因。','第 32 页转引旧环评时用了 DA002，第 46 页列的是 DA001。第 21、23 页说明了合并情况。先撤回因编号不同产生的漏测怀疑。合并以后采样有没有覆盖相应废气，还要核对。','请监测负责人确认采样点位和当时开了哪些设备。',[['合并说明 · 第 21 页',hd+21],['旧编号 · 第 32 页',hd+32],['现编号 · 第 46 页',hd+46]],['找历史','区分转引记载和本期事实。','读完说明','按设施和去向核实合并关系。','保留待核','编号已解释，采样覆盖另查。']],
+['改了设备，要重办吗？','假设场景 · 技改','只知道换了设备，还判断不了。','先看改前改后的工艺、产能和污染物排放，再对照行业重大变动清单。许可手续单独查。比如两个排口合成一个，数量减少本身不能说明要重新取证，排口位置和排放去向也得看。','先找原批复和本次变更说明。若仍不清楚，请企业标出设备和排口改前改后的位置与去向。',[['重大变动清单', 'https://www.mee.gov.cn/xxgk2018/xxgk/xxgk06/202012/t20201216_813415.html'],['生态环境法典 · 第 106、182 条','https://www.mee.gov.cn/ywgz/fgbz/fl/202603/t20260313_1146496.shtml']],['查事实','核清更换、增设还是搬迁。','查环评','核行业清单、后果与例外。','查许可','分开核重新取证、信息变更和登记。']],
+['现在能调试了吗？','假设场景 · 投运前','先核实两件事。','配套环保设施和主体工程是否同时建成？如果依法要持证，排污许可证是否已经取得？任一必要条件不满足就不能调试。材料里没找到证明，还得确认实际情况。','核对竣工记录和许可管理类别。现在不用提交调试以后才会产生的监测数据。',[['验收暂行办法 · 第六条',ys+3]],['确认阶段','区分准备调试和调试以后。','核对前提','查设施建设和许可情况。','保留边界','后续仍要核实际工况和监测结果。']],
+['排放会不会超？','益阳壹诺 · 公开原件','这份环评还不能说明现场有没有超标。','第 51 页的排放浓度是预测值。第 61 页写喷漆废气，第 68 页写的是注塑废气。两处是否共用设备还没核清，直接套用同一笔活性炭用量容易把处理能力算错。','请编制单位先核对废气处理图。若已经投产，再看同一排口的监测结果和当时工况。',[['预测 · 第 51 页',yy+51],['喷漆 · 第 61 页',yy+61],['注塑 · 第 68 页',yy+68],['排除条款 · 第 5.6 条',gb]],['查工序','核实每股废气进入哪套设施。','排除误报','本项目不能套用该国标的单位产品排放量限值。','查实际','预测、监测期和全年总量分开看。']],
+['这笔废炭对得上吗？','百花 · 公开原件','数量有线索，月份要再确认一下。','验收表头写 8 到 9 月，正文说 7 到 9 月。附件里的手写台账看起来是 7 月和 9 月两笔，约 5.52 吨和 3.09 吨，加起来正好是表里的 8.61 吨。后面的转移联单是 6 月的，不能拿它来证明这两笔。','请运维人员确认手写的两笔数和统计月份。已有台账，不用重交一整本。',[['统计表 · 第 27 页',ba+27],['手写台账 · 第 87 页',ba+87],['企业附件 · 第 127 页',ba+127]],['查正文','留意报表和注释的日期不同。','看扫描件','手写数字保留待确认标记。','别混批次','产生记录和另一时期的转移分开。']],
+['活性炭换够了吗？','假设场景 · 只收到采购单','买了多少炭，不能说明换了多少。','还得知道是哪套设备、每次实际装了多少、这段时间开了多久。有的炭可能还在仓库里。如果要核废炭去向，还要对上期初库存、产生量、转移量和期末库存。','先找这套设备最近一次换炭记录和同期运行台账。不要重复要采购发票。',[['GB 37822 · 第 10.4 条',voc]],['认准设备','同厂几套装置分开算。','核实际用量','装填量和采购量分列。','追废炭','核库存和去向，缺数不强行算平。']],
+['帮我给厂里回个话。','百花 · 补件草稿','请帮忙确认一下本期绕线机的台数。','原环评是 50 台，先行验收表列本期 21 台，备注另有 28 台暂未配置。还有 1 台的状态没看明白。附件的清单也是这个数。麻烦确认剩下那台是否投用、本次有没有纳入验收。谢谢！','由驻点工程师核对收件人和项目后自行发送。此处只出草稿。',[['环评 · 第 50 页',bh0],['先行验收 · 第 15 页',bh]],['只取已核事实','数量和原件逐个对。','明确要什么','索要能解释差额的清单。','人工确认','不自动对外发送。']],
+['厂里补了，再看看。','假设续例 · 非真实补件','台数已经解释了，监测范围仍要核。','假设补来的清单能逐台证明本期投用 21 台、暂未配置 29 台，合计就能和原环评的 50 台对上。原表备注仍写着 28 台，要请编制单位同步更正。','保留原始表和更正依据。另查本期运行记录，确认验收监测覆盖了实际投用设备。',[['原备注 · 第 15 页',bh]],['回到原问题','同一项目、同一期、同一设备。','核补件','确认新清单有来源且能对应。','更新意见','只撤回已经解释的疑点。']]
+];
+const el=id=>document.getElementById(id);
+function add(parent,type,value){const item=document.createElement(type);item.textContent=value;parent.append(item);return item}
+function select(i){
+const [,source,title,answer,next,refs,steps]=cases[i];
+for(const [k,v] of Object.entries({source,title,answer,next}))el(k).textContent=v;
+el('refs').replaceChildren();el('steps').replaceChildren();
+for(const [label,url] of refs){const a=add(el('refs'),'a',label+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer'}
+for(let j=0;j<steps.length;j+=2){const block=add(el('steps'),'div','');add(block,'b',steps[j]);add(block,'p',steps[j+1])}
+Array.from(el('tasks').children).forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
+}
+cases.forEach(([q],i)=>{const b=add(el('tasks'),'button',q);b.addEventListener('click',()=>select(i))});
+select(0);
+</script>
+</body>
+</html>

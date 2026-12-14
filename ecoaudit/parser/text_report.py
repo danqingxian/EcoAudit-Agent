@@ -118,19 +118,19 @@ def read_plain_text(path: str | Path) -> str:
     return raw.decode("utf-8", errors="replace")
 
 
-def build_index_from_text(path: str | Path, project_code: str, core_only: bool = True):
+def build_index_from_text(path: str | Path, project_code: str, core_only: bool = True, *, allow_external=True):
     """文本版报告；Word 文档（.doc/.docx/RTF/网页）也走这里，由 build_index_from_word 直读。"""
     from ecoaudit.parser.word import is_word_file
     if is_word_file(path):
-        return build_index_from_word(path, project_code, core_only)
+        return build_index_from_word(path, project_code, core_only, allow_external=allow_external)
     body, front = split_pages(read_plain_text(path))
     return _build(body, front, Path(path).name, project_code, core_only)
 
 
-def build_index_from_word(path: str | Path, project_code: str, core_only: bool = True):
+def build_index_from_word(path: str | Path, project_code: str, core_only: bool = True, *, allow_external=True):
     """Word 报告：段落一行、表格一行一行（另签发单元格级 Asset_ID），目录行用于分层调度。"""
     from ecoaudit.parser.word import read_word
-    doc = read_word(path)
+    doc = read_word(path, allow_external=allow_external)
     body, front, cells = [], [], {}
     for pg, items in doc.pages_with_cells():
         kept = []

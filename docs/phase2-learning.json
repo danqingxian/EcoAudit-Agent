@@ -1,0 +1,2691 @@
+{
+  "protocol": "303c326ef3d322c0e7636cbc7c1bae44671e01ca8c6da020b45395650968e4ca",
+  "base": "7b2bdebf34014a59f27a01c4ce2fc5f4f8af4fdf + working tree",
+  "vocabulary": "dea2b3abd33da52243c5c6e613cc700b743d458ec3f212ee6ef6678699941876",
+  "first_holdout": "e67f411ffc863bd9f623ae5bd9660676072ea5bbc83fdab352d481c4135b19b6",
+  "external_holdout": "ef00552038e10685fb93f23384aac623b60c6ab06d82b561528611039e5e9377",
+  "sources": {
+    "144145a17439be8d21a52ed9095a4d83c70b32cb02b96ba21489e06b6efae807": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3221/site/attach/0/00bbf82bd467449ea47c80050f65714e.pdf",
+    "31cb4d9e333c2c05c491ea8290c0d836009911a831946ecb32515238f850df4e": "https://15269390.s21i.faiusr.com/61/ABUIABA9GAAgo6rjvgYo--inigU.pdf",
+    "1bfbcd69e867ca11313adbbad191d0fd13dca3e6599cb2606fbb0ce566f8b5bf": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3221/site/attach/0/fd676a24a0d042ce935d335c747a9d94.pdf",
+    "df5ea62f716ce6263cd4b45b6d8323bafa3c5dcd7e47adefcbd5242cfc0ab078": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3221/site/attach/0/84d28732384147b285dae0e06eb244ad.pdf",
+    "78e6b093f9f07b774216cfc379461fb70be5d47b73455c0437a064034ceb831b": "https://15269390.s21i.faiusr.com/61/ABUIABA9GAAgobedxwYo6Jf09wc.pdf",
+    "0f00b9c9d0aa1af32e27300f3ef9ba554fa8c9e45807c5f92a257053fef5daf9": "https://sz-epia.cn/UpLoad/202409/2024092758535849.pdf",
+    "68b5eb70d52bb521946db72aa2f0062e1db38ce42461b56c692f56b3d9dcc148": "https://10295458.s21i.faiusr.com/61/ABUIABA9GAAg5J_zwwYo4_TLwAE.pdf",
+    "cbc146f7a2393a4bf580a73d008920962da56637728f197c0497cfe10eb57ffd": "https://www.zjshjkj.com/uploadfile/upfiles/2025011010261567808547f084b.pdf",
+    "533ece066435178c4a96c50ff57bfef3424f31238988017360edafee90473fde": "https://www.jiangmen.gov.cn/attachment/0/354/354740/3379375.pdf",
+    "b861389a78107dff580bd36c4b64c981ee629b988426123aeb455bbff0808356": "https://www.jiangmen.gov.cn/attachment/0/329/329308/3246146.pdf",
+    "c0fcce9847e9be16f44058642277334687193b2d9943b118160ab729546a71ed": "https://sthjj.gz.gov.cn/attachment/7/7916/7916359/10168534.pdf",
+    "edbe80322087bd37fd820c2b13f2c7c6f28a0adf1ea630bd5f1c7645b3444546": "https://www.jiangmen.gov.cn/attachment/0/328/328517/3239471.pdf",
+    "36891882dcce7977363ec6a96b2aa082eaf57ad7336b893385d4749a05370c18": "https://www.jiangmen.gov.cn/attachment/0/364/364210/3425422.pdf",
+    "96170ad103aaee66a09c30def2160a7e0b9f4f7cc88b9d312b9f8e357ebf25c0": "https://sthjj.gz.gov.cn/attachment/7/7758/7758662/9936479.pdf",
+    "19f610c3eca7788d162ef0468382af9001c16e3db7c1fa99f04a3ebf784f531c": "https://sthjj.gz.gov.cn/attachment/7/7891/7891725/10347723.pdf",
+    "32feca7ebd310c2d073802e0164b55155dd67ecf75f36306946da975a4e663c5": "https://sthjj.gz.gov.cn/attachment/7/7895/7895360/10393010.pdf",
+    "aac81e016247782315ec92d8e8e715d3242aea3644a41624a6838f73b9a93425": "https://www.jinhu.gov.cn/upload/2022-06/7bf2f941-36a4-49d0-b465-c5ad53ce5715.pdf",
+    "86db18be00aa46d681129b5b590eafe08c78e58cbb4a4b814aa371d6c454a5b5": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2432/site/attach/0/33876bc7efa246c9b298c270b1448b07.pdf",
+    "48257e00887cda3f65104b4483599cacc8b57116510cc7ac342ba7e9b6b46d2e": "https://www.jhgx.cn/uploadfile/attached/file/20240625/20240625175188678867.pdf",
+    "a186e531f4e0d20142d8de8294cd80f706181166c8a8b8467d1f41b17107195f": "https://sthjj.gz.gov.cn/attachment/7/7932/7932714/10555928.zip",
+    "e5feafeff2cc5519a99f3320c59156bf8bb811fe6613d327e26a9cbc49ae4631": "https://sthjj.gz.gov.cn/attachment/7/7945/7945537/10595847.pdf",
+    "27600b73f185441094fb41ef8ad6a74dad4854331e7cadf78652b2f1d77eaf90": "https://www.strongep.com/tools/download.ashx?id=21",
+    "d9985a58ca88d65e92c425ac28883b63dd651ba0567c3aaa66480964002600dc": "https://www.strongep.com/tools/download.ashx?id=22",
+    "81116732b3dc27b2b3e8fb29518182bba84b6817809bb3afd43ea4800a2118fe": "https://www.guangde.gov.cn/OpennessContent/show/2571483.html",
+    "041b2d6f372d55f8f875a2d327101f481e83242658eba8e84fe2a2f73abe3fb8": "https://19216193.s21i.faiusr.com/61/ABUIABA9GAAgmYS6tgYo4Iz8hQU.pdf",
+    "14634838a5cf998282ce18a183808bb6960ede2db8e64058a63c1e3951ecfe48": "https://10295458.s21i.faiusr.com/61/ABUIABA9GAAg-PX-ywYohO6__QM.pdf",
+    "64d0b997475ab929f0d4d7497c4f046e4a9613c82c7ffa58eb69d4b2338a26f8": "https://10295458.s21i.faiusr.com/61/ABUIABA9GAAg5buwzAYopsnE3gc.pdf",
+    "484577571ca55edebd2281bce661c4a4664c81c48e00b51a59046f4001180c7f": "https://10295458.s21i.faiusr.com/61/ABUIABA9GAAggYnjrAYo0IakOQ.pdf"
+  },
+  "groups": {
+    "eastA": {
+      "inputs": [
+        "144145a17439be8d21a52ed9095a4d83c70b32cb02b96ba21489e06b6efae807",
+        "31cb4d9e333c2c05c491ea8290c0d836009911a831946ecb32515238f850df4e"
+      ],
+      "archive": "89ecbc2de446b175d2414453b51b846763761b4efb24a53d3c6d06db9ce6f346",
+      "projects": 1,
+      "first_sha256": "05bd8cf032264bd80ada07af70ad6859a0084e342a46d914e8794d0d0d5f202d"
+    },
+    "eastB": {
+      "inputs": [
+        "1bfbcd69e867ca11313adbbad191d0fd13dca3e6599cb2606fbb0ce566f8b5bf",
+        "df5ea62f716ce6263cd4b45b6d8323bafa3c5dcd7e47adefcbd5242cfc0ab078",
+        "78e6b093f9f07b774216cfc379461fb70be5d47b73455c0437a064034ceb831b"
+      ],
+      "archive": "79c4ff3920ddfac91841ae854fe897cf3f57fcdeb075a90862ee1c2597a7c7e1",
+      "projects": 3,
+      "first_sha256": "25c49216f0e305c8564946699383d1ac45f681f9a69a8538b9ecd7fdb02d899f"
+    },
+    "extra1": {
+      "inputs": [
+        "0f00b9c9d0aa1af32e27300f3ef9ba554fa8c9e45807c5f92a257053fef5daf9"
+      ],
+      "archive": "299d4066cbe63ee5370a8683385ca87dddf826e821cffcac7388a3545d2f84b7",
+      "projects": 1,
+      "first_sha256": "cd305eabdee5e78cf3ba4433608ca233f04b3d4d76d7cdfaf7a5bbeaface2d9a"
+    },
+    "extra3": {
+      "inputs": [
+        "68b5eb70d52bb521946db72aa2f0062e1db38ce42461b56c692f56b3d9dcc148"
+      ],
+      "archive": "2b3ace8a82f72f8e41bbe66b5533e9887f181744efa339effeb35949ceb113f8",
+      "projects": 1,
+      "first_sha256": "9a5b3cd698b7e7cf89d1a2368b153c1915998d6da22d4abeacffa7e0aca221db"
+    },
+    "extra4": {
+      "inputs": [
+        "cbc146f7a2393a4bf580a73d008920962da56637728f197c0497cfe10eb57ffd"
+      ],
+      "archive": "c84e33c27cd5952ecd8d9b08b9aa0b9b47c5188e590ca181cf97821bf175c347",
+      "projects": 1,
+      "first_sha256": "b3dde56340c87265a94692411f820be1a9b5988cf2ca7f77ae99873d6dc7bf23"
+    },
+    "gd0": {
+      "inputs": [
+        "533ece066435178c4a96c50ff57bfef3424f31238988017360edafee90473fde"
+      ],
+      "archive": "e5e959c55d5507c6b896fe77e7359f6e3035de9ae8ffb4dcaa0807e8f20d7df0",
+      "projects": 1,
+      "first_sha256": "01b7b1eb09de880af3e8fd50f0a432e41bb15f3f193fe87ac294647ef8727b15"
+    },
+    "gd1": {
+      "inputs": [
+        "b861389a78107dff580bd36c4b64c981ee629b988426123aeb455bbff0808356"
+      ],
+      "archive": "7737e5ff13243482c83eea680d304198212ba44b409d4f9947c0b23132a80fe3",
+      "projects": 1,
+      "first_sha256": "af4c18db9e4dcf7cbaadf08cbc65ce2994c4bcccdc5457e1e33236024db0c1b9"
+    },
+    "gd2": {
+      "inputs": [
+        "c0fcce9847e9be16f44058642277334687193b2d9943b118160ab729546a71ed"
+      ],
+      "archive": "f6040428f78a6cd23a5b8a60a563deabf56993b1786ac827fc0734841f6438ff",
+      "projects": 1,
+      "first_sha256": "83919ac0ed725f38cc1a816b8cbc7ba8cecc0b305b2ccd642d1c58a0c5a08dd5"
+    },
+    "gd3": {
+      "inputs": [
+        "edbe80322087bd37fd820c2b13f2c7c6f28a0adf1ea630bd5f1c7645b3444546"
+      ],
+      "archive": "16e96d2fa74e619693552e7c199bcdcdd3e84c802c91f3973258b875dfaf966e",
+      "projects": 1,
+      "first_sha256": "a8ffcd9ecdec47e73909690846cfce6ae2f9b6dda81fd3599db8df5749ad2433"
+    },
+    "gd4": {
+      "inputs": [
+        "36891882dcce7977363ec6a96b2aa082eaf57ad7336b893385d4749a05370c18"
+      ],
+      "archive": "9b381cd0770858a8c2aef34acbfa1137b24cbbdaa96e60c2d4edf642dbb33495",
+      "projects": 1,
+      "first_sha256": "5278d579a8d567b3902ee5c0dabf60849273ff11b9625f33e209c01af4c82eb9"
+    },
+    "gz1": {
+      "inputs": [
+        "96170ad103aaee66a09c30def2160a7e0b9f4f7cc88b9d312b9f8e357ebf25c0"
+      ],
+      "archive": "253d5398332d4df6d61a85d6e4ebc529ba91048ca51d0b1608965ee1fb4ab1b6",
+      "projects": 1,
+      "first_sha256": "696b84832a962ff7a1953aec719312ffe8e1c1ccf9c4b0fb0bb4733d852b6e25"
+    },
+    "gz2": {
+      "inputs": [
+        "19f610c3eca7788d162ef0468382af9001c16e3db7c1fa99f04a3ebf784f531c"
+      ],
+      "archive": "e0cebfbfbf7d8a32f1b81ddc60bd460a286d96c67bcc1438976f2107d709dea4",
+      "projects": 1,
+      "first_sha256": "ea1473634f009d4abc9d99de10f802f0f658915c1c45f1c9b75bcac174406387"
+    },
+    "gz5": {
+      "inputs": [
+        "32feca7ebd310c2d073802e0164b55155dd67ecf75f36306946da975a4e663c5"
+      ],
+      "archive": "3f1315ab3ae87b026b9cfc4358416e989373d591020054c004e310498f24349c",
+      "projects": 1,
+      "first_sha256": "f88ec9532b2a5404f3f1413204d870791381ab6b3f6c9840ed7a2d510312b844"
+    },
+    "N1": {
+      "inputs": [
+        "aac81e016247782315ec92d8e8e715d3242aea3644a41624a6838f73b9a93425"
+      ],
+      "archive": "5d0a93ba9131c069509cff98ad73f8afe70813c120377a2dd198e8ef1e2c301b",
+      "projects": 1,
+      "first_sha256": "271aa797fbc12332ce62cf350233ccad1215382e61eb0b24522f714f5b91d43a"
+    },
+    "N2": {
+      "inputs": [
+        "86db18be00aa46d681129b5b590eafe08c78e58cbb4a4b814aa371d6c454a5b5"
+      ],
+      "archive": "73383b24e1c42c509f56c96c5ac5c1155a1008a7da0d17bb4049a948caaec341",
+      "projects": 1,
+      "first_sha256": "9d82dddad7a8ab6d48256fea47bcb2322645753a812e59757416a07a6af615b5"
+    },
+    "N3": {
+      "inputs": [
+        "48257e00887cda3f65104b4483599cacc8b57116510cc7ac342ba7e9b6b46d2e"
+      ],
+      "archive": "7da60c1aecaabe6c9fbd891aa56653b3ac3c82e134f24441cb9ac8caa8314e6f",
+      "projects": 1,
+      "first_sha256": "5eb712b189f4911c717cae56028b117979e331aad7e48e4d390fe4c7ccdd3f5b"
+    },
+    "southA": {
+      "inputs": [
+        "a186e531f4e0d20142d8de8294cd80f706181166c8a8b8467d1f41b17107195f",
+        "e5feafeff2cc5519a99f3320c59156bf8bb811fe6613d327e26a9cbc49ae4631",
+        "27600b73f185441094fb41ef8ad6a74dad4854331e7cadf78652b2f1d77eaf90",
+        "d9985a58ca88d65e92c425ac28883b63dd651ba0567c3aaa66480964002600dc"
+      ],
+      "archive": "f9e7800c89811cc772a9913a5dbdde6d1531611b16c986327c69e62735d9f720",
+      "projects": 4,
+      "first_sha256": "2b57d94fabc098aeb02f73da5e8bed58f07d90bc6c7e8517998a6c34d26b0481"
+    },
+    "westA": {
+      "inputs": [
+        "81116732b3dc27b2b3e8fb29518182bba84b6817809bb3afd43ea4800a2118fe",
+        "041b2d6f372d55f8f875a2d327101f481e83242658eba8e84fe2a2f73abe3fb8"
+      ],
+      "archive": "d14d3d795d35ea028a4c5f1a0fcc490b78024cf67e5e2a66101435a420d508d7",
+      "projects": 2,
+      "first_sha256": "75f128acf2f6d27b18d73ca6ffd5b970bcb9e3dc7191a92fb456ad22c24796b2"
+    },
+    "westB": {
+      "inputs": [
+        "14634838a5cf998282ce18a183808bb6960ede2db8e64058a63c1e3951ecfe48"
+      ],
+      "archive": "0f5eb4ffa29b5b69c1bbfcc7ad607e98d3e597e902f0a066d71157f33d694855",
+      "projects": 1,
+      "first_sha256": "a4fa57b932db8c6ed36952fdd1c7133957f99d75d32b84772133add503f2f4d3"
+    },
+    "westC": {
+      "inputs": [
+        "64d0b997475ab929f0d4d7497c4f046e4a9613c82c7ffa58eb69d4b2338a26f8"
+      ],
+      "archive": "15aeb618c007598c6668a3c194b675eb31c7ba4514eb0c20683e5280bee9334b",
+      "projects": 1,
+      "first_sha256": "63f79daf9f18b5fb7d5f4d22110b9f04a8b5c9dccea91ede5257ea8c03cb5769"
+    },
+    "westNegative": {
+      "inputs": [
+        "484577571ca55edebd2281bce661c4a4664c81c48e00b51a59046f4001180c7f",
+        "14634838a5cf998282ce18a183808bb6960ede2db8e64058a63c1e3951ecfe48"
+      ],
+      "archive": "f065aeb41f645fb3a9633c3a13a2d1bbf6b99184d25eedec651625fe5885a4c0",
+      "projects": 2,
+      "first_sha256": "5235753f5c7321b9aed28d060f1880349072790282f34a110523c81fabc9a4bd"
+    }
+  },
+  "comparison": {
+    "team-first": {
+      "n": 21,
+      "workflow": 21,
+      "evidenced": 1,
+      "invalid": 0
+    },
+    "team-after": {
+      "n": 21,
+      "workflow": 20,
+      "evidenced": 10,
+      "invalid": 1
+    }
+  },
+  "checks": [
+    {
+      "run": "control",
+      "case": "extra1",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "0afff29e75819ce6f63c02abf6c1a4760fd64d8957c600399b5c44d878fa867d"
+    },
+    {
+      "run": "control",
+      "case": "extra3",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "2411bff28990907d5e45b49c3cbacc807dd4d37a4d22bcadba0d32f38f262fe8"
+    },
+    {
+      "run": "control",
+      "case": "extra4",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "609c1c998f1773a6987d3322866a6eefdca10e82888bacb1f02de11ca391adaa"
+    },
+    {
+      "run": "control",
+      "case": "gd0",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "39b4d06fe82968c2bf7e96dddd0793d8341765b5d712ea305102e266faf3655d"
+    },
+    {
+      "run": "control",
+      "case": "gd1",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "b8dbd1edf53d9c3b3960c3e03394fcf0e9049caa5a68ae630e4c49fdf823b6d8"
+    },
+    {
+      "run": "control",
+      "case": "gd4",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "2a59755f754752d7e051fa516fb9eacc0fcddf3fe111a1b00880c1d3bc71cc8e"
+    },
+    {
+      "run": "control",
+      "case": "gz2",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "6b513b3ac4ba700665c2088948410c146c00382be8d1572049031b64080cbfc2"
+    },
+    {
+      "run": "control",
+      "case": "N1",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "c58579addcb5e13b096f8f73497be211cf00fb6b3682b2b79b02899c484e27bb"
+    },
+    {
+      "run": "control",
+      "case": "N2",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "d356b59492d0d952c2f36469c4beeab04099fcecbb28f6bd6e9462ff542807aa"
+    },
+    {
+      "run": "control",
+      "case": "N3",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "8fea87c6b78f87e8d2643531e99eb8de616615e9682ea331f8bc667ee7a6023d"
+    },
+    {
+      "run": "control",
+      "case": "southA",
+      "rows": {
+        "equipment_volume": 1
+      },
+      "rejected": 0,
+      "calculated": 1,
+      "sha256": "3a5a8658fae8257eb3738f766e815f6fca2dfe86b38d7a0ea18a80cc5742b328"
+    },
+    {
+      "run": "control",
+      "case": "westA",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "b01d6d1708539fee5b99e387fea83b6af1c93cd4ee7570d26d614cb8d26df2cb"
+    },
+    {
+      "run": "control",
+      "case": "westB",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "2a7c10df9857922b6ab30d3893f72c3e438b925386fa5321662d6d41b7886236"
+    },
+    {
+      "run": "control",
+      "case": "westC",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "74d9a0eb6d17a9ef6877ee8d928d41b6c113229d2eb0907c92459483fe95e2ca"
+    },
+    {
+      "run": "control",
+      "case": "westNegative",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "6c53daeacb8003e756aee9161c2ec71178672896463c6b8f87ce1a4923251c15"
+    },
+    {
+      "run": "mapped",
+      "case": "gz2",
+      "rows": {
+        "box_fresh": 2
+      },
+      "rejected": 0,
+      "calculated": 2,
+      "sha256": "92f66db2c5e15ceafcb607f55d3e9c6aa8c1023645b586324e19c321fbce0d04"
+    },
+    {
+      "run": "mapped",
+      "case": "southA",
+      "rows": {
+        "equipment_volume": 1,
+        "waste_columns": 9
+      },
+      "rejected": 0,
+      "calculated": 10,
+      "sha256": "e13c84e35e30437650aa350067f6ce96a4c81c700d0f959ba81afd102c99b3ce"
+    },
+    {
+      "run": "mapped",
+      "case": "westB",
+      "rows": {
+        "waste_columns": 12
+      },
+      "rejected": 0,
+      "calculated": 12,
+      "sha256": "011eafb4d0569369fa08d61f1cebd03d4a0412124f9e159265820265d0dcf57d"
+    },
+    {
+      "run": "trial",
+      "case": "extra1",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "9bc744ea05e5996307c70ef76901929e04b46fe7981e942074bbb5c50f44c086"
+    },
+    {
+      "run": "trial",
+      "case": "extra3",
+      "rows": {
+        "waste_columns": 4
+      },
+      "rejected": 0,
+      "calculated": 4,
+      "sha256": "76f5cdae00a6362d11d6b9f6ec05aa43147d85a8ebefa082ca4e07cc01a01142"
+    },
+    {
+      "run": "trial",
+      "case": "extra4",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "3710e39f458476f9817d9f29d841a6a15365dcce94f3a4a51b37b336686d07bc"
+    },
+    {
+      "run": "trial",
+      "case": "N1",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "e51389af978a97f8f92a65fdc6ec077b013aab631db843e7458e943c435d2c91"
+    },
+    {
+      "run": "trial",
+      "case": "N2",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "2e02359114723aa0d4fac3373fbd3b70456d0647b8c99ea73c21b1b9a9852098"
+    },
+    {
+      "run": "trial",
+      "case": "N3",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "07d632bd1af4b496d1905163add1cc7657b62912c5502fcbcd8c694474d901ea"
+    },
+    {
+      "run": "trial",
+      "case": "westC",
+      "rows": {
+        "waste_columns": 13
+      },
+      "rejected": 0,
+      "calculated": 13,
+      "sha256": "dad6a22e928117ffe7cf644e779fe3248a8570e31675bca4aaa19e6ddd3920a5"
+    },
+    {
+      "run": "external-reg",
+      "case": "N1",
+      "rows": {},
+      "rejected": 0,
+      "calculated": 0,
+      "sha256": "e51389af978a97f8f92a65fdc6ec077b013aab631db843e7458e943c435d2c91"
+    },
+    {
+      "run": "external-reg",
+      "case": "N2",
+      "rows": {
+        "period_repeat": 4
+      },
+      "rejected": 0,
+      "calculated": 4,
+      "sha256": "14bfeb49be43c08e5ce893176b086f5636c2ac863d8e952b6095c908c95e3b2d"
+    },
+    {
+      "run": "external-reg",
+      "case": "N3",
+      "rows": {
+        "period_question": 14
+      },
+      "rejected": 0,
+      "calculated": 14,
+      "sha256": "ccd6de7c21f31d6578088b3e3ad4e2f5d7f4a73165a1059d62e127163f52816d"
+    },
+    {
+      "run": "external-r2",
+      "case": "N1",
+      "rows": {
+        "waste_columns": 7
+      },
+      "rejected": 0,
+      "calculated": 7,
+      "sha256": "deb293bae5776c695c8c0fc6863cf90c4faa5bb04e1784e05960e7c7d4704702"
+    },
+    {
+      "run": "external-final",
+      "case": "N1",
+      "rows": {
+        "waste_stock": 7
+      },
+      "rejected": 0,
+      "calculated": 7,
+      "sha256": "e0e46e287cda4b1bf6fc6d8aec63acfe7dafc743a85f273c5dbb8f19a5ec4cd5"
+    },
+    {
+      "run": "updated",
+      "case": "gd1",
+      "rows": {
+        "waste_sum": 1
+      },
+      "rejected": 0,
+      "calculated": 1,
+      "sha256": "845b86d91195b7e2be238be98df56f40fcceb72600945dc7dbe5e0c7e1d5fe89"
+    }
+  ],
+  "repeat_uploads": [
+    {
+      "run": "reader-final",
+      "case": "gz2",
+      "projects": 1,
+      "result": "bccadfb3a9d0693acc378fdeb9adaeef374b0459d3faf9e3a6f5cb31169206c7",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 2,
+          "invalid": 0,
+          "windows": 2,
+          "accepted": 1,
+          "rows": 2,
+          "errors": [],
+          "reused": 0
+        }
+      ]
+    },
+    {
+      "run": "reader-final",
+      "case": "N3",
+      "projects": 1,
+      "result": "f8043bc23acac87adb630ca97ad5094af9e2983aa7b88e564ab472ddb0129706",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 2,
+          "invalid": 0,
+          "windows": 2,
+          "accepted": 2,
+          "rows": 16,
+          "errors": [],
+          "reused": 0
+        }
+      ]
+    },
+    {
+      "run": "reader-final",
+      "case": "southA",
+      "projects": 1,
+      "result": "5cc101342405c4aae3ea1d08e2413c6fb8a4e66be6e3fcdd64fb15f270846ae4",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 0,
+          "invalid": 0,
+          "windows": 0,
+          "accepted": 0,
+          "rows": 0,
+          "errors": [],
+          "reused": 0
+        },
+        {
+          "calls": 0,
+          "invalid": 0,
+          "windows": 0,
+          "accepted": 0,
+          "rows": 0,
+          "errors": [],
+          "reused": 0
+        },
+        {
+          "calls": 1,
+          "invalid": 0,
+          "windows": 1,
+          "accepted": 1,
+          "rows": 9,
+          "errors": [],
+          "reused": 0
+        },
+        {
+          "calls": 0,
+          "invalid": 0,
+          "windows": 0,
+          "accepted": 0,
+          "rows": 0,
+          "errors": [],
+          "reused": 0
+        }
+      ]
+    },
+    {
+      "run": "reader-final",
+      "case": "westB",
+      "projects": 1,
+      "result": "7dd886c7ffced2e4e7f0a9e553b46a7df92e6eb982840204796cb6caf6937bc3",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 1,
+          "invalid": 0,
+          "windows": 1,
+          "accepted": 1,
+          "rows": 12,
+          "errors": [],
+          "reused": 0
+        }
+      ]
+    },
+    {
+      "run": "round3",
+      "case": "extra3",
+      "projects": 1,
+      "result": "d2402cad0ba92c84a7acc6bc360cd803029991ddf6b448bd7c78d9bdf2dd145b",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 0,
+          "invalid": 0,
+          "windows": 1,
+          "accepted": 1,
+          "rows": 4,
+          "errors": [],
+          "reused": 1
+        }
+      ]
+    },
+    {
+      "run": "round3",
+      "case": "extra4",
+      "projects": 1,
+      "result": "ddcbbfc0ad901ce9dd43be11baedc04d7400430a0aca338f4bf004a1ed211a96",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 0,
+          "invalid": 0,
+          "windows": 0,
+          "accepted": 0,
+          "rows": 0,
+          "errors": [],
+          "reused": 0
+        }
+      ]
+    },
+    {
+      "run": "round3",
+      "case": "gd1",
+      "projects": 1,
+      "result": "169571e4793b65d4098b1e2e27f75d9b5f83ec86194af9027753e71064ce0c13",
+      "same_archive": true,
+      "columns": []
+    },
+    {
+      "run": "round3",
+      "case": "gz2",
+      "projects": 1,
+      "result": "bccadfb3a9d0693acc378fdeb9adaeef374b0459d3faf9e3a6f5cb31169206c7",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 2,
+          "invalid": 0,
+          "windows": 2,
+          "accepted": 1,
+          "rows": 2,
+          "errors": [],
+          "reused": 0
+        }
+      ]
+    },
+    {
+      "run": "round3",
+      "case": "N1",
+      "projects": 1,
+      "result": "ae4f8d52763072ceae7e03b9607d8ca8e5cc784198f86c88fe9ef2b5df6dd6a8",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 0,
+          "invalid": 0,
+          "windows": 1,
+          "accepted": 1,
+          "rows": 7,
+          "errors": [],
+          "reused": 1
+        }
+      ]
+    },
+    {
+      "run": "round3",
+      "case": "N2",
+      "projects": 1,
+      "result": "6ab9b1aa8887ec118c52a80b011b3d09771142f916bee90c8f5ee5800a899a39",
+      "same_archive": true,
+      "columns": []
+    },
+    {
+      "run": "round3",
+      "case": "N3",
+      "projects": 1,
+      "result": "f8043bc23acac87adb630ca97ad5094af9e2983aa7b88e564ab472ddb0129706",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 2,
+          "invalid": 0,
+          "windows": 2,
+          "accepted": 2,
+          "rows": 16,
+          "errors": [],
+          "reused": 0
+        }
+      ]
+    },
+    {
+      "run": "round3",
+      "case": "southA",
+      "projects": 1,
+      "result": "9e3d9ebb55e08b80f4da72389f75501f51eaed9ac8bb3839fae1cba7e8ae1152",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 0,
+          "invalid": 0,
+          "windows": 0,
+          "accepted": 0,
+          "rows": 0,
+          "errors": [],
+          "reused": 0
+        },
+        {
+          "calls": 0,
+          "invalid": 0,
+          "windows": 0,
+          "accepted": 0,
+          "rows": 0,
+          "errors": [],
+          "reused": 0
+        },
+        {
+          "calls": 0,
+          "invalid": 0,
+          "windows": 1,
+          "accepted": 1,
+          "rows": 9,
+          "errors": [],
+          "reused": 1
+        },
+        {
+          "calls": 0,
+          "invalid": 0,
+          "windows": 0,
+          "accepted": 0,
+          "rows": 0,
+          "errors": [],
+          "reused": 0
+        }
+      ]
+    },
+    {
+      "run": "round3",
+      "case": "westB",
+      "projects": 1,
+      "result": "ea840c6d9a5b12e910fa056ac128719b0ed1ffff082f29029798212022387c38",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 1,
+          "invalid": 0,
+          "windows": 1,
+          "accepted": 0,
+          "rows": 0,
+          "errors": [],
+          "reused": 0
+        }
+      ]
+    },
+    {
+      "run": "round3",
+      "case": "westC",
+      "projects": 1,
+      "result": "786dc748fe8eb4862b0dd75c0be46be1c2a10f50018f0d18c801d0e48a18e3f4",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 0,
+          "invalid": 0,
+          "windows": 1,
+          "accepted": 1,
+          "rows": 13,
+          "errors": [],
+          "reused": 1
+        }
+      ]
+    },
+    {
+      "run": "external-zip",
+      "case": "N1",
+      "projects": 1,
+      "result": "cb2b045d7debe80d489110f15ce1d6bf99522e24052da4d8e525e8aaabc675cc",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 0,
+          "invalid": 0,
+          "windows": 1,
+          "accepted": 1,
+          "rows": 7,
+          "errors": [],
+          "reused": 1
+        }
+      ]
+    },
+    {
+      "run": "external-zip",
+      "case": "N2",
+      "projects": 1,
+      "result": "c8d32885c4a5d637c4dcea2a7313855829f9b02641c1e640b77aaf904e9b7bca",
+      "same_archive": true,
+      "columns": []
+    },
+    {
+      "run": "external-zip",
+      "case": "N3",
+      "projects": 1,
+      "result": "10a4196dc38a74cf6160aefd9d547d7fecf584f112b77571bd7f39d77c3d4149",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 2,
+          "invalid": 0,
+          "windows": 2,
+          "accepted": 1,
+          "rows": 15,
+          "errors": [],
+          "reused": 0
+        }
+      ]
+    },
+    {
+      "run": "reloaded",
+      "case": "extra1",
+      "projects": 1,
+      "result": "cca96f10db7dd0d8b74001d75713f7a190ae0562210514a33df97844b2c1c79a",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 0,
+          "invalid": 0,
+          "windows": 0,
+          "accepted": 0,
+          "rows": 0,
+          "errors": [],
+          "reused": 0
+        }
+      ]
+    },
+    {
+      "run": "reloaded",
+      "case": "extra3",
+      "projects": 1,
+      "result": "4e113a9909e0b86bdbfc90f58ffdbcf76c0866c43ed3bd9612a4d3931616e167",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 0,
+          "invalid": 0,
+          "windows": 1,
+          "accepted": 1,
+          "rows": 4,
+          "errors": [],
+          "reused": 1
+        }
+      ]
+    },
+    {
+      "run": "reloaded",
+      "case": "extra4",
+      "projects": 1,
+      "result": "6a86ba89d9c49a61470b277770823f941ee0f94e341db4ae7a998cc299a0ed90",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 0,
+          "invalid": 0,
+          "windows": 0,
+          "accepted": 0,
+          "rows": 0,
+          "errors": [],
+          "reused": 0
+        }
+      ]
+    },
+    {
+      "run": "reloaded",
+      "case": "gd0",
+      "projects": 1,
+      "result": "7c16ee958a231800746f611bef863ce8a3427fad7bdc3d44c3f8490b4e59845f",
+      "same_archive": true,
+      "columns": []
+    },
+    {
+      "run": "reloaded",
+      "case": "gd2",
+      "projects": 1,
+      "result": "e23f1dc97d6e6c88d2b22f4825258e3f8a2f00e9df392bfd3b58bb9b9040559d",
+      "same_archive": true,
+      "columns": []
+    },
+    {
+      "run": "reloaded",
+      "case": "gd3",
+      "projects": 1,
+      "result": "7f1a61038d484a3aa8710fcf2fa0af5df94fbb5555b5724a44159296b7850642",
+      "same_archive": true,
+      "columns": []
+    },
+    {
+      "run": "reloaded",
+      "case": "gz1",
+      "projects": 1,
+      "result": "c231b519b157c32b290d4d8623218bf1dacf4be795340f200d0abbfdb77cb345",
+      "same_archive": true,
+      "columns": []
+    },
+    {
+      "run": "reloaded",
+      "case": "gz2",
+      "projects": 1,
+      "result": "f1314747c302a87c47b66f828b41913b9f22a4185dfee3a59baf99210afbe55b",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 2,
+          "invalid": 0,
+          "windows": 2,
+          "accepted": 1,
+          "rows": 2,
+          "errors": [],
+          "reused": 0
+        }
+      ]
+    },
+    {
+      "run": "reloaded",
+      "case": "gz5",
+      "projects": 1,
+      "result": "5f3a544691b77b1c4654ca36a9548ea9ac71927a1631eca40f2d9a0990e24dde",
+      "same_archive": true,
+      "columns": []
+    },
+    {
+      "run": "reloaded",
+      "case": "westB",
+      "projects": 1,
+      "result": "c7576efd6e93b4529bb99ae2ef9087ec5de7afaaddb5f4c23d418acb2be7b43a",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 1,
+          "invalid": 0,
+          "windows": 1,
+          "accepted": 1,
+          "rows": 12,
+          "errors": [],
+          "reused": 0
+        }
+      ]
+    },
+    {
+      "run": "reloaded",
+      "case": "westC",
+      "projects": 1,
+      "result": "f82b5d3e6ac0c333752dbcb6aab8bc4a6d029f19a741981a8741bbdd8a2c5ac6",
+      "same_archive": true,
+      "columns": [
+        {
+          "calls": 0,
+          "invalid": 0,
+          "windows": 1,
+          "accepted": 1,
+          "rows": 13,
+          "errors": [],
+          "reused": 1
+        }
+      ]
+    },
+    {
+      "run": "current",
+      "case": "eastA",
+      "projects": 1,
+      "result": "2e396f62c5914770dc9e8f983e353eb67f7f21eac74570862d8a8494a3050f05",
+      "same_archive": null,
+      "columns": []
+    },
+    {
+      "run": "current",
+      "case": "eastB",
+      "projects": 1,
+      "result": "9e46ce0dd87709c760c287471caabff6593eb20afeeb7be38475b7e704c46a11",
+      "same_archive": null,
+      "columns": []
+    },
+    {
+      "run": "current",
+      "case": "southA",
+      "projects": 1,
+      "result": "0cd82c6e77e31f33dbd74ba021e8cbc65448c2d26f5f18072abb0767619c6cd9",
+      "same_archive": null,
+      "columns": []
+    }
+  ],
+  "series": [
+    {
+      "run": "replicate-1",
+      "case": "gz2",
+      "sha256": "aeef8deb7dd3f5c72fcb39aca09c32f835c5e38fab4c742819aa46fbc018b1c1",
+      "calls": 2,
+      "invalid": 0,
+      "windows": 2,
+      "accepted": 1,
+      "rows": 2,
+      "errors": [],
+      "reused": 0
+    },
+    {
+      "run": "replicate-1",
+      "case": "N3",
+      "sha256": "f9360ab18eb34460dcb2fcc1c620ba4e26c302d77648c317988e0953b6a939ad",
+      "calls": 2,
+      "invalid": 0,
+      "windows": 2,
+      "accepted": 1,
+      "rows": 15,
+      "errors": [],
+      "reused": 0
+    },
+    {
+      "run": "replicate-1",
+      "case": "southA",
+      "sha256": "8a43ef658e37bd8ffdfef88f86036e06592b18a5391d4bfcc715cee0c269a04d",
+      "calls": 1,
+      "invalid": 0,
+      "windows": 1,
+      "accepted": 1,
+      "rows": 9,
+      "errors": [],
+      "reused": 0
+    },
+    {
+      "run": "replicate-1",
+      "case": "westB",
+      "sha256": "62853fb6d8ce629ee976f324ee7099a3601593479b488179bdae03ae46dfa6bf",
+      "calls": 1,
+      "invalid": 0,
+      "windows": 1,
+      "accepted": 1,
+      "rows": 12,
+      "errors": [],
+      "reused": 0
+    },
+    {
+      "run": "replicate-2",
+      "case": "gz2",
+      "sha256": "aeef8deb7dd3f5c72fcb39aca09c32f835c5e38fab4c742819aa46fbc018b1c1",
+      "calls": 2,
+      "invalid": 0,
+      "windows": 2,
+      "accepted": 1,
+      "rows": 2,
+      "errors": [],
+      "reused": 0
+    },
+    {
+      "run": "replicate-2",
+      "case": "N3",
+      "sha256": "5c4d30f31e870c72f456ed84d7b4daeab91569482d81d470d6be58b952a64510",
+      "calls": 2,
+      "invalid": 1,
+      "windows": 2,
+      "accepted": 0,
+      "rows": 0,
+      "errors": [],
+      "reused": 0
+    },
+    {
+      "run": "replicate-2",
+      "case": "southA",
+      "sha256": "8a43ef658e37bd8ffdfef88f86036e06592b18a5391d4bfcc715cee0c269a04d",
+      "calls": 1,
+      "invalid": 0,
+      "windows": 1,
+      "accepted": 1,
+      "rows": 9,
+      "errors": [],
+      "reused": 0
+    },
+    {
+      "run": "replicate-2",
+      "case": "westB",
+      "sha256": "62853fb6d8ce629ee976f324ee7099a3601593479b488179bdae03ae46dfa6bf",
+      "calls": 1,
+      "invalid": 0,
+      "windows": 1,
+      "accepted": 1,
+      "rows": 12,
+      "errors": [],
+      "reused": 0
+    },
+    {
+      "run": "replicate-3",
+      "case": "gz2",
+      "sha256": "aeef8deb7dd3f5c72fcb39aca09c32f835c5e38fab4c742819aa46fbc018b1c1",
+      "calls": 2,
+      "invalid": 0,
+      "windows": 2,
+      "accepted": 1,
+      "rows": 2,
+      "errors": [],
+      "reused": 0
+    },
+    {
+      "run": "replicate-3",
+      "case": "N3",
+      "sha256": "a02d0f972241bc5ab0f3d7b562e4316db5be494fc83c208410f7151ad793d646",
+      "calls": 2,
+      "invalid": 1,
+      "windows": 2,
+      "accepted": 1,
+      "rows": 1,
+      "errors": [],
+      "reused": 0
+    },
+    {
+      "run": "replicate-3",
+      "case": "southA",
+      "sha256": "8a43ef658e37bd8ffdfef88f86036e06592b18a5391d4bfcc715cee0c269a04d",
+      "calls": 1,
+      "invalid": 0,
+      "windows": 1,
+      "accepted": 1,
+      "rows": 9,
+      "errors": [],
+      "reused": 0
+    },
+    {
+      "run": "replicate-3",
+      "case": "westB",
+      "sha256": "62853fb6d8ce629ee976f324ee7099a3601593479b488179bdae03ae46dfa6bf",
+      "calls": 1,
+      "invalid": 0,
+      "windows": 1,
+      "accepted": 1,
+      "rows": 12,
+      "errors": [],
+      "reused": 0
+    },
+    {
+      "run": "continuation-1",
+      "case": "N3",
+      "sha256": "898356f7250e824938937251adf0300a225853cf3aeda3807742bd97b008e017",
+      "calls": 2,
+      "invalid": 1,
+      "windows": 2,
+      "accepted": 2,
+      "rows": 16,
+      "errors": [],
+      "reused": 0,
+      "continued": 1
+    },
+    {
+      "run": "continuation-2",
+      "case": "N3",
+      "sha256": "898356f7250e824938937251adf0300a225853cf3aeda3807742bd97b008e017",
+      "calls": 2,
+      "invalid": 1,
+      "windows": 2,
+      "accepted": 2,
+      "rows": 16,
+      "errors": [],
+      "reused": 0,
+      "continued": 1
+    },
+    {
+      "run": "continuation-3",
+      "case": "N3",
+      "sha256": "898356f7250e824938937251adf0300a225853cf3aeda3807742bd97b008e017",
+      "calls": 2,
+      "invalid": 1,
+      "windows": 2,
+      "accepted": 2,
+      "rows": 16,
+      "errors": [],
+      "reused": 0,
+      "continued": 1
+    },
+    {
+      "run": "transfer-first",
+      "case": "extra1",
+      "sha256": "f4dbed5dfc50ddbf8533439e7a7dfd224a77e2deb6be66797a38d70633f494aa",
+      "calls": 0,
+      "invalid": 0,
+      "windows": 0,
+      "accepted": 0,
+      "rows": 0,
+      "errors": [],
+      "reused": 0
+    },
+    {
+      "run": "transfer-first",
+      "case": "extra3",
+      "sha256": "81985b10ee59d2d5985b5b93bda3079654e2c2cfe6a599179f8a8c6a3266d08b",
+      "calls": 0,
+      "invalid": 0,
+      "windows": 1,
+      "accepted": 1,
+      "rows": 4,
+      "errors": [],
+      "reused": 1
+    },
+    {
+      "run": "transfer-first",
+      "case": "extra4",
+      "sha256": "31dbda26253f1bb0067fbc911a38a9e49ad44c41efeb205dfbd1095fea67c181",
+      "calls": 0,
+      "invalid": 0,
+      "windows": 0,
+      "accepted": 0,
+      "rows": 0,
+      "errors": [],
+      "reused": 0
+    },
+    {
+      "run": "transfer-first",
+      "case": "westC",
+      "sha256": "9d6108e7618bb17bb1fd80d9671b5d5f3af9ca20962f43793c900b803622deee",
+      "calls": 0,
+      "invalid": 0,
+      "windows": 1,
+      "accepted": 1,
+      "rows": 13,
+      "errors": [],
+      "reused": 1
+    },
+    {
+      "run": "model-first",
+      "case": "gd0",
+      "sha256": "8fb3c9c1fdc8f42d8972366a9dbfbf149e32e7015ba02baa64e4932236a2d838",
+      "calls": 2,
+      "new_quantities": 0,
+      "calculations": 0
+    },
+    {
+      "run": "model-first",
+      "case": "gd1",
+      "sha256": "c7f44e33ce277a8dfa147cefc636f0664444a47827bab97d95ba146a04167a7c",
+      "calls": 3,
+      "new_quantities": 0,
+      "calculations": 0
+    },
+    {
+      "run": "model-first",
+      "case": "gd2",
+      "sha256": "c1656a94b1d321f3e32b1f4ec9e6c476e661820c943859ca7cfe319b99ad042f",
+      "calls": 0,
+      "new_quantities": 0,
+      "calculations": 0
+    },
+    {
+      "run": "model-first",
+      "case": "gd3",
+      "sha256": "fd2e962ec8ce5f8496cb692eacc440a6cf51d1f5d52f2fc262e7aaf7c13b053b",
+      "calls": 3,
+      "new_quantities": 0,
+      "calculations": 0
+    },
+    {
+      "run": "model-first",
+      "case": "gd4",
+      "sha256": "96736ccc72bf17c7ba769afd2072ad285c452427060d2a9eba28f97dd3259852",
+      "calls": 3,
+      "new_quantities": 0,
+      "calculations": 0
+    },
+    {
+      "run": "model-first",
+      "case": "gz1",
+      "sha256": "554b8776b0749d2a78eed581847e1c1e9b2ca7a3a9fd7b33f256356d31a4262b",
+      "calls": 0,
+      "new_quantities": 0,
+      "calculations": 0
+    },
+    {
+      "run": "model-first",
+      "case": "gz2",
+      "sha256": "4ab444893a4b279a5ace19f918bbc3c292da0c1a6f8c822625b6c30a4a484f67",
+      "calls": 3,
+      "new_quantities": 2,
+      "calculations": 1
+    },
+    {
+      "run": "model-first",
+      "case": "gz5",
+      "sha256": "2a955805546e88cf4576ea4972f9fcd79028cbf53adda67386652a6828a9e4ab",
+      "calls": 1,
+      "new_quantities": 0,
+      "calculations": 0
+    },
+    {
+      "run": "model-first",
+      "case": "westB",
+      "sha256": "eba6b2ef0a2978329b0960cb17641ec718c90b046c3959ff168c71982f45e382",
+      "calls": 0,
+      "new_quantities": 0,
+      "calculations": 0
+    },
+    {
+      "run": "model-first",
+      "case": "westC",
+      "sha256": "d81f6899f01a22a92cd0d81954ac8b520d74ad09393b818a4c3bf208eb77fa90",
+      "calls": 1,
+      "new_quantities": 0,
+      "calculations": 0
+    }
+  ],
+  "attempts": [
+    {
+      "run": "team-after",
+      "case": "eastA",
+      "trace": "6f18e6d54e1b7b54ff71be6adfca1ae38d6caedab6572da7c57faef24b4d7e64",
+      "result": "41ad1416d016affc075bdb01bdcf313f903a50777ab3998861d305431aaf0cd5",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 24.16,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "eastB",
+      "trace": "d793d8d5be09f56755cdd807d490eeb0fbecccd5f1f4c01e7fa0efe0c007ac2f",
+      "result": "88d3f7c2d61be9df82b1b8b8aacb9cb8123ffb29707b1f4afdc2e0d91332f663",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 24.3,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "extra1",
+      "trace": "1f1ee1fe8aa19a976f1827ff8f6172353d8b3f12151e93fc83af20aeee03236b",
+      "result": "611c7c76249ef90a1cfd487ba85f41690c8d40e7cf6de6f614cebe3e4b203416",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 22.0,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "extra3",
+      "trace": "3fe51188e9ef451615845a5d11b4f1f83f62effef02e35b5d3a7c5824480a61c",
+      "result": "621ded5ee3da56c657121387a08084ffe2e1af16617338b3da07b17ef5f0d6f5",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 38.15,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_history",
+        "review_materials",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "extra4",
+      "trace": "1b95d18aad1874f125e0b3dc8180d02d7d930be7c5e92d18b0db634dfc111510",
+      "result": "88b240d46410730f0811012faa9570bbb3eade26e932b5b4789e1f9d55b0076a",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 26.81,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "gd0",
+      "trace": "1cf34df48eaa3107480f62f8cc79548c559fd7a182c81e811fd841efaa7de549",
+      "result": "fe436e120ce459bbc9054435a16e7f25780e82e17eb75461b93b9f87eb299a73",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 28.78,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "gd1",
+      "trace": "09a514f20581cd449fe51cd05908211e5898bce23efa87515e86e6005c7541c7",
+      "result": "bd6209ac5a98a9ed519793f771410b4338842327a45e488327238cb82679aa2b",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 26.11,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "gd2",
+      "trace": "4d573b99df50e485a2b0c2dd6091465dc15d8202e560d3e3ff3c2f8464fa5c88",
+      "result": "962210104eeeeac7eeb5b8099d151e027b0a3d2ab0da4f753b5726cc7f64387f",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 24.72,
+      "tools": [
+        "review_projects",
+        "review_history"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "gd3",
+      "trace": "16b45396f239b14f311110e3ab219ece9dd34c769f3842b72799a63d3d2f4875",
+      "result": "04e3ce52c003105a8674c5a59e870795a2f5ad7eedbc79dc4f27103bb38fdba6",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 17.37,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "gd4",
+      "trace": "c277f35b38e690430056cb4760660dd5789e80115bd0e7d4c750b7afd7848f16",
+      "result": "7ceda39994d985cb7ff126a836cb865e8770743bc5e08c0c0cf86bcdb79c6773",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 28.29,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_materials"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "gz1",
+      "trace": "86afcd16be1dd1b89b77623c14125c2431463ff4692fa05f4277818c8fe53f68",
+      "result": "83f4031086d0cec3ff0eb7728e271b713457591f2669dee59b8072d02ce7a991",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 41.82,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 1,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "gz2",
+      "trace": "aa1884fcc81f2ab9b5d821874e24f1b7383d30a8e0f5d98dead7f5cfdba2c824",
+      "result": "60aa56901a212b35379ce917e0e1ba41079d3ffdd996d1cd48c805dc82ce9d2b",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 33.46,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "gz5",
+      "trace": "1c707d2cd6d547e049480ea94fa1eb7f36b1bab1339a5e224ecc9169c90e7814",
+      "result": "c6789f15537eeb6a7fe1c761cb211b66790a5df7bdeb08c57f3a7eeecbfa76e7",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 25.47,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "N1",
+      "trace": "d3456fc69e80db4b1ec402f43ab03db2b231f37753eaae1e065fa98700efaab7",
+      "result": "0a166633c76e29eb9c41e8bda9e22fbd644a035fe401033600a81c0ed34fcf7f",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 19.45,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "N2",
+      "trace": "38f3f947514259d742acd0318cd47e69bc8da5f04664005f68c1235aa1f52822",
+      "result": "6ccb45091705a427d98547264388809a651c3ece6e8757383d96af2d2a844025",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 22.74,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "N3",
+      "trace": "37e16ae8c7994c6d06c8e2bd0235dd32e7e36ef6e4496a69a84e53d1253e2874",
+      "result": "7ff293943f20c2a6d7ed4fc4c1d288ab38ab7478c078bdd573e03409f6a3192a",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 17.88,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "southA",
+      "trace": "4a62210239227174d14800e99fb6f95dfaf349e7d940acb2127c8312ec0d54fd",
+      "result": "a5ca49acdd353ffa39d3f4eb72231335022021158633e0107cc504a08f55140c",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 21.37,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "westA",
+      "trace": "ee7d94c98bba322c0e3149c65ff5ba64dc2872962ef1ad269e1d59529de25522",
+      "result": "acdb8c5ba2fb99cafa9b6b51b7796421a770c949cd8b9db9810a7ac0384402d3",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 29.19,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "westB",
+      "trace": "5fc89642d103e4bfe8a6e71c010583e35b5a03ea091e0e4763e6a68f4c071c7d",
+      "result": "54b625adf9d2c8f4843668d0c362a8e7b38047430d500d7a89b0e9f089ccb175",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 23.0,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "westC",
+      "trace": "68111c7c9e10029d522843259379dc3daece690ba1e91ab7db2bdbcdbf812eff",
+      "result": "cc514b81b21b1a420bb397d541289c255a82919794eb83f9f26bbe32d4d37d3a",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 24.1,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-after",
+      "case": "westNegative",
+      "trace": "dc1c513b7e2fe8678f331610a8f485e12d9a4af54b889990574bc8747d0ff9f2",
+      "result": "ea6a4840c8c19075d2e7be285a64a197905114287fa285e287eb91c402daacb7",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 33.75,
+      "tools": [
+        "review_projects"
+      ],
+      "invalid": 0,
+      "workflow_ok": false,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-channel-retry",
+      "case": "N3",
+      "trace": "35cab3ad109f0b86d90fc32c4ea50d2998ace244896eb6567490c5e529bbac4b",
+      "result": "d16820d098b27773cd6e67d42268caed7bbe3d647e4804fdc5f72fd46a773cd6",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 20.35,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-channel-retry",
+      "case": "westB",
+      "trace": "8164eeccf5bda79a78a621a74957b980dbb06fd820694b10edef0cb59dbdfbbd",
+      "result": "f86af16a15fb5a8bfa64a13b7238a566bb72c369c0d8cc8fd25a3c1f13712aa7",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 18.46,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-control",
+      "case": "extra3",
+      "trace": "61044ffb37e506be8be92f4606cb056440259ba193556badea8495009e025a2d",
+      "result": "e1f13325650f23a4b7d4f6ba8f99eb677ba0a28d953327f367e0ffb69820fb67",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 34.5,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-control",
+      "case": "gz2",
+      "trace": "8b6ba5c8642ee81c563aa664983137a83c633d3f42b8237c7714e6ae3b52b424",
+      "result": "ddcd33c4c67fd4ad406ee624044f4f2d660dbe80d52a545ca6620ca0f3e3672e",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 29.28,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-control",
+      "case": "southA",
+      "trace": "689659062cf517b99e35d00ae9f81cbf552cfbe2e6e73687c2535d72282a1664",
+      "result": "78dce7b9b84d1f70dfbf01b36d4e3f8ae49527732ae12122cf3e28ce92d1f399",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 27.56,
+      "tools": [
+        "review_projects",
+        "review_history",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-control",
+      "case": "westB",
+      "trace": "b04016c5ded1ca1a5724ddd757d12eb52e14bfe5694cb1443bd06b18e831b810",
+      "result": "530c492094888771d18a01a1c8ce257ee727d7984e636d674f6d3e5507f45833",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 31.18,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-control",
+      "case": "westC",
+      "trace": "9088a7eab6642f1204a87c8d7c3d963b7c0e4e982b883b6597d8543280de5824",
+      "result": "2f6cd316da8150e8445333393a90f0169fedbd81ac8fc5a4f451c81d93e80b86",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 41.45,
+      "tools": [
+        "review_projects",
+        "review_materials",
+        "review_checklist",
+        "review_history"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "eastA",
+      "trace": "11de4e8b95ef7c772a9b86d65ef4cdc5cba965a5d4dbaf064cd9634b226cb48f",
+      "result": "cd6c4159d0bf5c12fe7d2604b1f53a83fa15da85992b34d71dc8df34fcc7343c",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 23.13,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "eastB",
+      "trace": "bf6921d1909f4c27e22ada2b53e62b633479fb88d9e609734a1c3b91d19c5347",
+      "result": "e87ba1e45263983d53f858b63893cef7e654f3ecf0335ba23a5d12cd34760e56",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 74.8,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_checklist",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "extra1",
+      "trace": "10556b40dd656ecb5cba9fd81323058bf3680dd20884caa1f64d1965347a0e98",
+      "result": "ce5a74357382f5cd11fb4ca7a1583f5eb79ae34cc5dfd7afc980ada1640140fd",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 31.46,
+      "tools": [
+        "review_projects",
+        "review_materials",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "extra3",
+      "trace": "c4fe1dcc5fa553d1f4b7b32520f3bd2ddd0f3ef7c00241adc604a665b09a136f",
+      "result": "b30a0b6f2d62ff3d397a7361cf9e08cf3130cb018b106d9edfbc74fce8051f22",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 26.82,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "extra4",
+      "trace": "639fec78a3074403c3eec275b8784125bb704fcc796c8675512c956aa581e486",
+      "result": "5c9f0825c07801729c467969cd365d6033931f8777b7de36e32a0362e2773839",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 39.8,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "gd0",
+      "trace": "62386e30695b142a37316730ae6eaf230a3ba31f36f3ce358a4e16d8c7ea4699",
+      "result": "4e6589be9949645b18b4e799973c07f9472cf8a430eb55cf48d83007eb7a0f63",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 49.76,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "gd1",
+      "trace": "b0506e9642f20903838108a9c0f31161a09e3c7888281e112ba143caf0c2116c",
+      "result": "f0a7df0fa64de8a1c7ac47dd683327bfb652f24f75c0678291143c8aa42a8084",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 19.61,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "gd2",
+      "trace": "9c2a418978fb60adb6b208300a47e5c2068b951446d2f1b9c0f2f2272ffef37d",
+      "result": "40f0d2ad22b711b0cb4b52937ca4683cbd07629f286b4409d076b557cc8b2823",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 43.15,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "gd3",
+      "trace": "73cd6a2b56597a9c028d50e5a78fd52e2420da4f3a68d0ace3050271ac1e9273",
+      "result": "72d2c1b8b1304ff9026c2dbc96daff832f38c17a12ca80a34f95fec6f0eac88e",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 20.01,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "gd4",
+      "trace": "0150d884efb83446781459c522d125b9e7b189569f4c79ae4511f676bb0a8a2f",
+      "result": "a719dd9287637c265b865e4223d37377b432fbef7ed67a311bce25815e54192a",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 17.36,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "gz1",
+      "trace": "305d5bafad154d90a5957f9fa9283d029733bf634c831623a721b762ba269a45",
+      "result": "c4890cc685685473bb12a4ac7f435d43117b308a958fd0e988d7bad58839e8d9",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 38.84,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "gz2",
+      "trace": "ad21225754d59d3f130caa5cfb658a4d39f42b9d3f25e57ad849a67067665344",
+      "result": "9bde7a8a16b6ea44277efdacc495859f3f931d617cd28d499dd44612abefb50b",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 23.2,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "gz5",
+      "trace": "ab9d2c1f5779d458a75fa2d631c26647b371e78f1b7bb792c5a369fab86c4966",
+      "result": "c8a7e690f4111fd0f0498e8f135120980c5dec37415c625efbc641ea6b99b845",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 26.07,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "N1",
+      "trace": "c35b960d0e289d0d03f19b3a49f4bb1471514c97fa022c3fd7976bdb8920841b",
+      "result": "2c8578b6251f490ef5f1ad538f1a793329c3ecfcf0cf2a7b2e8e440d0d15b956",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 23.66,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "N2",
+      "trace": "b13836cd63b4a69e49469d28315d1eaf9065a75ee058da4275aa8917298484c0",
+      "result": "8ae108069745259efcac1189f90afc0ae941f45ee39494f8df3dbfa07ec5cd44",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 27.44,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "N3",
+      "trace": "7a069155ea35a80be0512bf521db0a5d81598d5b5e62c20641752cb4bf1ea082",
+      "result": "a7491424e7d62466402d20820519866f84954027a1d2d190d01ba519e9e89f5d",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 16.03,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "southA",
+      "trace": "dfae160c9884a6c3a06879d0463f9f56f4e1bd35ae8274ab827b83ff4a3aa2fa",
+      "result": "00b263bb4f8e65f498ea3a0a5a2969f383f4fc15f92ae99796628f3debe877d1",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 39.39,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_checklist",
+        "review_checklist",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "westA",
+      "trace": "d56aa3694fb3f3801265ecf753a53b8f935f8a210ef3056f7ed08a54ba43ceb2",
+      "result": "8c930c452de31c53fe8373bfeb85c1b5fdc1d7a755e5f17f35949905b9513037",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 29.84,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "westB",
+      "trace": "42dd37977873d9f4a734f8be35db8227cb313c6a58b277b3d6a9d47e6ddf3f18",
+      "result": "292ba69f0192ed1b534a63dfd7b92efa00ab364a876283274974291e9eba4c3d",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 16.81,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "westC",
+      "trace": "410aa8913b8e7262508b6429cc4dac5900ef0d4e2343de3fc97da737cc4964dc",
+      "result": "88aa5c51f0469d6a31b4827b69ea7af28657698bcedcf6bb5f83f790b431724f",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 22.02,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-first",
+      "case": "westNegative",
+      "trace": "23c493c2f86e2dc5d5e6c2583d4e4002bee02307cfb784c51dca1277b6406dd6",
+      "result": "2c85b10c44ca532cc06697a10aacd2fcf93b6b13647569d2cf5eebeda36bc423",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 30.73,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-history",
+      "case": "eastA",
+      "trace": "c358709ea05818833916fadc0c95a94e0b1cc594672f2e90b2526907cff268ac",
+      "result": "1b4d907b548940f02e7f55488ef357fb02e910b1b41ed3206e993e7e7317d07e",
+      "question": "这家厂现在跟原来报的一样吗？哪些地方得找他们核实？",
+      "seconds": 34.17,
+      "tools": [
+        "review_projects",
+        "review_history",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-history",
+      "case": "eastB",
+      "trace": "0f66d2203716b10b9030469b74cfa6e274884fa6c284162b98a4d3bf249e48e8",
+      "result": "483a0e228d34408d957a719954dba2e6402de0990ab85c5ebd2100bb3d9b2c6b",
+      "question": "这家厂现在跟原来报的一样吗？哪些地方得找他们核实？",
+      "seconds": 32.24,
+      "tools": [
+        "review_projects",
+        "review_history",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-history",
+      "case": "southA",
+      "trace": "cde311bf5c7c880e12d19578681d8cd98c728474dafb54f106caf4ac257fdaee",
+      "result": "e3edc2f1e427b6113e580ac109f0ecf1d6c2d01c8ac3cd23684330030801ed7e",
+      "question": "这家厂现在跟原来报的一样吗？哪些地方得找他们核实？",
+      "seconds": 27.05,
+      "tools": [
+        "review_projects",
+        "review_history",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-read",
+      "case": "gz2",
+      "trace": "080c643540eead8fa84e016523d8b6fff2c000af48305ed1863ae58e6fcde2fb",
+      "result": "a08099934c69d3b045bfb030ad91ebea97c37879099070209d342bd5c5a709bd",
+      "question": "他们这份材料里，活性炭的账算得对吗？",
+      "seconds": 32.42,
+      "tools": [
+        "review_projects",
+        "review_graph",
+        "review_repair",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-reader-final",
+      "case": "gz2",
+      "trace": "5b4b551f405d29ab70c6db69b2a44ea8a491f575cdcbed20dd94b35903a07ea0",
+      "result": "4cf1354aba014b908525289f35fbc4ae3ef80eeda4e493a6600a87da18aa5974",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 25.14,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-reader-final",
+      "case": "N3",
+      "trace": "bb9a4e9aa2526ecf01969f2e4f78ff6f4e667df3eb248513d276adb43b69f44e",
+      "result": "2afa9d629eda619fe7fd56d985c70792d2274b67e4ccad816b1b033e36ba2592",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 30.94,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-reader-final",
+      "case": "southA",
+      "trace": "9dae9338a47ebee0b3534f95e88dc611498eec6979f635fb29f074a866331d4c",
+      "result": "97b135eb25a117226fafd1b56c9047e0977a73a29a1accf1143cc6a4a91081f7",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 18.11,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-reader-final",
+      "case": "westB",
+      "trace": false,
+      "log_sha256": "1a926c92ce34b954c402910231d8d0bbc86865e6f05fdc813b48d32db7e6f24a"
+    },
+    {
+      "run": "team-retry",
+      "case": "gz1",
+      "trace": "b52f8f35fdee2d38a3027cb1f452dc2fc5b57a33f49dfb3e0c30567f37ed14be",
+      "result": "9665ca09d7771a8ce810501c482501afd50e8ee45f5232b3f2b6332b53d38c78",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 17.42,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-retry",
+      "case": "westNegative",
+      "trace": "b5915551a666def20d27d31721ec41a2ac45d991c30ea0f4f798d8bc883ed4f0",
+      "result": "2f531d8a25323aa953236a32266651a7d7624ddd9d09c9345ec9f0544c89df98",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 24.38,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-review",
+      "case": "extra3",
+      "trace": "3aa54d7eb76c96350f9cb565a6f6c1912c136709110f487fcdbe17dc9e560c02",
+      "result": "2d86a42e718d548d6d880f244049f5c5d2b80c123c3944dfd373514ad4412a4e",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 22.92,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-review",
+      "case": "extra4",
+      "trace": "520f694ebcfb28ba67703708b4bd95fdec36f25b491aa00853ce23145f458cab",
+      "result": "7fb34147d810c383dea92cf139480e2fefcd9b76ebc6488bafc356720a4ed68a",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 27.95,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-review",
+      "case": "gd1",
+      "trace": "f73b9c344b35c8659e31ade5032f6527450adac16e64c33182948fdd013a3735",
+      "result": "f3cda53bf1b113922a6896a9e43db7fa2babead207b33e49ab5e566dfc79424a",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 21.87,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-review",
+      "case": "gz2",
+      "trace": "c03b9a31f92b347079c73e3373c5944f44b740b83e3fd667cbe411af3f292c53",
+      "result": "522e651a0ce165f05974d995a97679acf7c2715af1661774a217a44ac3f1eca1",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 20.57,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-review",
+      "case": "N1",
+      "trace": "104606befa2ae047fdc804466df3a207f86be88cba2f000472c6b1081bb8c2c2",
+      "result": "3c6b6aec65e93361ad281340941ae5a63905670872e611ca147c89030a4377c6",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 25.18,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-review",
+      "case": "N2",
+      "trace": "fec70c11a6acf3c1d6743d3b73ed20e5b2673c62be12a3e88e1cec35d3a203c6",
+      "result": "ac95c5d9157d62bc48aa43397704466812caf4cbd112998bbd111a229decebe4",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 28.83,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-review",
+      "case": "N3",
+      "trace": "3a7fb77ad5726f01d3a0c0d725c51fce0f5df67d00cc33b4769d52449441d2ca",
+      "result": "b030a941553454b0110a51a5ad3b5dc1d5428eac615d481024b45dbf7363cf0b",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 33.17,
+      "tools": [
+        "review_projects"
+      ],
+      "invalid": 0,
+      "workflow_ok": false,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-review",
+      "case": "westB",
+      "trace": "2b8729546dfc5adb36419e2c73aa3b9e2c1fa101bc16a4ecce93f24837d7baa3",
+      "result": "08c1570ad10df584278b1118e0f8be84ab7d887f524fd4be5a345d72c3106070",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 21.58,
+      "tools": [
+        "review_projects",
+        "review_checklist"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-review",
+      "case": "westC",
+      "trace": "f358a4bd652d2760f79ac39dd08870c899f7b929f5f85ac0bfff43b1119eacdd",
+      "result": "90462a2180970ab8b761ca57d851d5e131759c0464add65c52d0e38977dd184b",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 23.64,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-route",
+      "case": "eastB",
+      "trace": "14873c45d86d140351e1d6ab445c539eeae4f46a99adfc71407586318819a70c",
+      "result": "3bf72528edea495d8deb9348bf407ed28daa231fae9d7e9cca381367dd970fa4",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 27.72,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-transfer",
+      "case": "southA",
+      "trace": "e804f23d65b1f8171501ecb5bd47f7966b3f2cbd838dd93cbea82ad609e0e158",
+      "result": "a6892b8184f9c1776876d6e15a4aa0bcbf93f56276e1fb805d27a2faed70ba51",
+      "question": "他们的固废产生量和处置量，在表里能对得上吗？",
+      "seconds": 37.92,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-transfer-empty",
+      "case": "southA",
+      "trace": "372c011b05e31beed94abccf5e84fe8b72c347a9d865a5acaea6833176833345",
+      "result": "b37401427c5a5488277906fed6d301eb4cb1b5061fc93322d79ac0eb6d14f1db",
+      "question": "他们的固废产生量和处置量，在表里能对得上吗？",
+      "seconds": 34.11,
+      "tools": [
+        "review_projects",
+        "review_graph",
+        "review_materials"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 0,
+      "all_five": 0
+    },
+    {
+      "run": "team-transfer-fixed",
+      "case": "southA",
+      "trace": "0d197eec88907e04de65f83e5dbf82b749d387562702661c2b220d2faf3ee29d",
+      "result": "a13bdb0a28e7394801eb905b5f888a7958180bbc1b8f72e7a14450715384e806",
+      "question": "他们的固废产生量和处置量，在表里能对得上吗？",
+      "seconds": 25.56,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-transfer-fixed",
+      "case": "westC",
+      "trace": "86d25e902a884f6975bc677d1bc2346686586290003cab436e5de3c5970b1424",
+      "result": "75d81b9fa9258ead473f29d9a3c658019b7a51460295006cb5a67e1bb96410c4",
+      "question": "他们的固废产生量和处置量，在表里能对得上吗？",
+      "seconds": 25.33,
+      "tools": [
+        "review_projects",
+        "review_graph",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-zip",
+      "case": "extra3",
+      "trace": "2177a5d817116a2f109da857031cf81821702eb8740b0501a9219f98642cdb60",
+      "result": "8ad12646c32cf789d12f1bbc6f49977fbd4d4d21eb28b41901055dde1dae2c0b",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 20.41,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-zip",
+      "case": "gd0",
+      "trace": "93cddc00363761dd898d31808f9df591b5c54528ce62695435ac99baf2622c7a",
+      "result": "7ff7c9e8a72be915cbec596abffbddfc09f5e2243a2079aeebe4d74e7d0076c4",
+      "question": "他们这份材料里，活性炭的账算得对吗？",
+      "seconds": 21.68,
+      "tools": [
+        "review_projects",
+        "review_graph",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-zip",
+      "case": "gz2",
+      "trace": "f9708b116dc67414ca2db1c0f6508c11f5c045f580a0864fcd6abe5875f7bd98",
+      "result": "8505d2c09e5809ff6490f8f20640eb5f16fa4e613a99062c9ad920b51348d52b",
+      "question": "他们这份材料里，活性炭的账算得对吗？",
+      "seconds": 32.85,
+      "tools": [
+        "review_projects",
+        "review_graph",
+        "review_verify",
+        "review_verify",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 3,
+      "all_five": 0
+    },
+    {
+      "run": "team-zip",
+      "case": "N1",
+      "trace": "fc6974c35d5ebc65af6dbd30627b273acb829578e6d9be0dcc62b752b499dc1d",
+      "result": "03d22373a2dc7646565cecaeaa8d16ba33d33584743be308ec12f74a2ba4b88f",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 19.85,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-zip",
+      "case": "N2",
+      "trace": "d49fdd3246e475c77589e6d9df1c2a7099639a69ee23e777a8e0b570c08c7c66",
+      "result": "3580f9a1a3aa50d58dffae1d8d4bf47d91f02e1ce981e6a25173aa37acedea7c",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 27.87,
+      "tools": [
+        "review_projects",
+        "review_materials",
+        "review_verify",
+        "review_verify",
+        "review_verify",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 4,
+      "all_five": 0
+    },
+    {
+      "run": "team-zip",
+      "case": "N3",
+      "trace": "69c5b8ea1ca94e07e69e952f2d087035143b7ae864fed940feb1f36c59ea9e6c",
+      "result": "57326fe5d2cd9cea4074dc23ce2a67f41211661e1d91e05f616cbd90377ca883",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 20.3,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-zip",
+      "case": "westB",
+      "trace": "9d53dbb250160a08b2a1dc1b1eded47f72ecd1d7de362d11ae7a5e6e220eebc4",
+      "result": "ed25c2a1cccb27975e367df4a38d683e09ab66c3db2917f429c49174858da8e8",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 18.11,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    },
+    {
+      "run": "team-zip",
+      "case": "westC",
+      "trace": "b033752f0b00d472f9614ae4ca49930f280f8af4e3af5bb3dbb7d8b9556baba3",
+      "result": "975817d7b0426b5d338932c679120454b502c8971f5322f2956f4e2cc9574976",
+      "question": "帮我看看这包材料有没有什么问题。",
+      "seconds": 20.28,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "invalid": 0,
+      "workflow_ok": true,
+      "verified": 1,
+      "all_five": 0
+    }
+  ],
+  "http": [
+    {
+      "run": "http-final",
+      "case": "N3",
+      "status": 200,
+      "question": "帮我看看这包材料有没有什么问题。",
+      "ingest_seconds": 17.16,
+      "seconds": 35.2,
+      "verified": 1,
+      "same_archive": true,
+      "reply": "112cbd1afbd34fdf6b91ef7634d2c9d461e735c5cef64e9b3b824735415cf604"
+    },
+    {
+      "run": "http-final",
+      "case": "westC",
+      "status": 200,
+      "question": "帮我看看这包材料有没有什么问题。",
+      "ingest_seconds": 3.58,
+      "seconds": 27.81,
+      "verified": 1,
+      "same_archive": true,
+      "reply": "117aa2d5410034e40be406749f7db5827b047d874ff3561ca53b4691085f8490"
+    }
+  ]
+}

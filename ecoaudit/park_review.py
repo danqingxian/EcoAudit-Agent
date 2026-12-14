@@ -1,0 +1,305 @@
+"""Park follow-up is a queue of evidence-backed issues, never a plant compliance score."""
+
+from collections import Counter
+from decimal import Decimal
+
+from ecoaudit.intake_identity import STAGES
+from ecoaudit.review_gate import digest
+
+LEVELS = ("优先核实排放记录", "核实治理能力", "核对原始记录", "书面确认", "暂无可排序事项")
+
+
+def issue_id(row):
+    # The same observation may move from F3 to F7 when an unrelated document is added.
+    anchors = sorted({(e["code"], aid) for e in row["evidence"] for aid in e["ids"]})
+    return "Q" + digest([row["category"], row.get("screen"), row.get("kind"), anchors])[:20]
+
+
+def track(previous, project, rows):
+    related = [p for p in previous if set(p["codes"]) & set(project["codes"])]
+    # If a formerly joined project splits, never carry unrelated evidence across the split.
+    old = {
+        issue_id(r): r
+        for p in related
+        if set(p["codes"]) <= set(project["codes"])
+        for r in p.get("audit", {}).get("findings", [])
+    }
+    new = {issue_id(r): r for r in rows}
+    changes = []
+    for key, row in new.items():
+        before = old.get(key)
+        state = (
+            ("首次记录" if not related else "新增")
+            if not before
+            else (
+                "依据或意见变化"
+                if before["text"] != row["text"] or before.get("quote_digest") != row.get("quote_digest")
+                else "仍保留"
+            )
+        )
+        changes.append(
+            dict(
+                issue=key,
+                state=state,
+                id=row["id"],
+                previous=before["id"] if before else "",
+                before=before["text"] if before and state == "依据或意见变化" else "",
+            )
+        )
+    for key, row in old.items():
+        if key not in new:
+            changes.append(
+                dict(
+                    issue=key,
+                    state="本版未复现，需确认，不能自动销项",
+                    previous=row["id"],
+                    before=row["text"],
+                    id="",
+                )
+            )
+    return sorted(changes, key=lambda x: x["state"] == "仍保留")
+
+
+def assessment(row):
+    """Return a follow-up level and an action only for a concrete signal."""
+    if not row.get("evidence"):
+        return
+    annual = row.get("annual")
+    if annual and Decimal(annual["value"]) > Decimal(annual["limit"]):
+        return (
+            0,
+            f"请环保负责人核对{annual['year']}年{annual['point']}许可副本、执行报告和实际排放量计算底表。",
+        )
+    comp = row.get("comparison", {})
+    if comp.get("over") is True:
+        if "验收" in comp.get("period_kind", "") or "实测" in comp.get("period_kind", ""):
+            return 0, "请监测负责人核原始采样记录、同日负荷及折算条件，必要时现场核实排口。"
+        return 1, "请设计单位复核预测输入、收集效率和治理能力，不能用预测判断实际超标。"
+    kind = row.get("kind")
+    screen = row.get("screen")
+    if row.get("status") == "conflict" and kind == "capacity":
+        return 1, "请运维负责人核实本套装置的装填称重、允许运行上限和换炭台账，再比较整改方案。"
+    if kind == "annual_note":
+        return 2, "请编制单位对照表格和脚注，提供折算依据、原始台账和保留小数位的规则。"
+    if kind == "period_discrepancy":
+        return 2, "请编制单位核对正文、表注与月度台账的起止月份，先确认范围再核对数量。"
+    if kind == "period_question":
+        return 2, "请向固废负责人索取按月的转移记录与库存表，核对处置列的单位和统计期。"
+    if kind == "wastewater_route" and row.get("status") != "consistent":
+        return 2, "请核对废水管线图、分质收集方案和调节池运行记录，确认改接后的处理能力。"
+    if kind == "equipment_volume" and row.get("status") != "consistent":
+        return 2, "请设备负责人核对铭牌、技术协议和每批投料量，确认设备规格变化是否影响产能和废气收集。"
+    if kind == "production_scope" and row.get("status") != "consistent":
+        return 3, "请对照分期投产清单及本次验收范围，先核实未投产部分。"
+    if kind in ("waste_stock", "waste_columns") and row.get("status") == "needs_evidence":
+        return 3, "请危废或固废管理人员对照产生台账、转移记录及期初期末库存，解释两列差异。"
+    if screen == "basis_conflict":
+        basis = row.get("basis_replay", {})
+        if basis.get("reported_over") is True or basis.get("trial_over") is True:
+            return (
+                0,
+                "请监测负责人优先调取监测原始数据、同日用料和折算底表。结果涉及表列限值，须复核适用口径。",
+            )
+        return 2, "请车间和监测负责人核对采样当日分项用料、运行时间和折算底表。"
+    if kind == "procurement" and row.get("status") == "conflict":
+        return 2, "请采购和运维负责人对照同一设施的技术协议、到货单和首次装填记录，不能把订购量当作实装量。"
+    if kind == "scope_review":
+        return 2, "请运维负责人按设施编号核对各箱装填记录，分清单箱与整套后再算。"
+    if row.get("status") == "conflict":
+        return 2, "请编制单位对照原始台账解释计算差异，先核统计范围，再核修改依据。"
+    if screen == "route":
+        if "已说明" in row["text"]:
+            return 3, "合并已有说明。查采样点位图确认监测覆盖，不按编号不同认定漏测。"
+        return 2, "请编制单位核对工艺、治理设施和排口对应图，必要时现场核管路。"
+    if row["category"] == "materials":
+        if "相差" in row["text"] and "台" in row["text"]:
+            return 2, "请设备负责人核本期投产清单与原备注，确认未解释的台数。"
+        if "统计期不同" in row["text"]:
+            return 3, "先看已有危废台账，向运维人员确认分批换炭的日期及报表统计月份。"
+
+
+def _specificity(row):
+    return (row.get("screen") != "basis_conflict", row.get("kind") == "ledger", not bool(row.get("formula")))
+
+
+def focus_rows(rows, question):
+    """An explicit waste-account question should not be answered with an equipment change."""
+    import re
+
+    if (
+        re.search(r"固废|固体废物|危废|危险废物", question)
+        and re.search("产生量|处置量|去向|转移|库存|对账|对得上|多少", question)
+        and not re.search("废气|废水|排口|设备|产能|活性炭|排放|整改|优先", question)
+    ):
+        kinds = {
+            "period_repeat",
+            "annual_note",
+            "waste_stock",
+            "waste_columns",
+            "period_question",
+            "period_discrepancy",
+            "register",
+            "spent",
+            "waste_sum",
+        }
+        relevant = [r for r in rows if r.get("kind") in kinds]
+        return sorted(
+            relevant,
+            key=lambda r: r.get("kind")
+            not in ("period_discrepancy", "annual_note", "period_question", "waste_columns", "waste_stock"),
+        )
+    return rows
+
+
+def first_check(project, question=""):
+    """Attach one traceable check to a general package review; never invent an alert."""
+    original = project["audit"]["findings"]
+    rows = focus_rows(original, question)
+    if rows is not original and not rows:
+        return dict(
+            findings=[],
+            focus="尚未定位到能对账的固废产生与处置记录",
+            next_step="请核实固废名称、统计期及产废和转移台账。",
+        )
+    ranked = [
+        (match[0], _specificity(r), n, r, match[1]) for n, r in enumerate(rows) if (match := assessment(r))
+    ]
+    if ranked:
+        rank, _, _, row, action = min(ranked)
+        label = LEVELS[rank]
+    else:
+        row = min(
+            (
+                r
+                for r in rows
+                if (r["category"] == "graph" or r.get("kind") in ("period_repeat", "approval_reference"))
+                and r["evidence"]
+            ),
+            key=lambda r: (
+                r.get("kind") not in ("box_fresh", "waste_columns", "period_repeat"),
+                "废活性炭" not in r["text"],
+            ),
+            default=None,
+        )
+        label = "本次已核的一项计算，不能据此排除其他风险" if row else "暂未定位到可复算的项目"
+        action = project.get("action", "")
+    findings = (
+        []
+        if not row
+        else [dict(id=row["id"], text=row["text"], pages=sorted({a["page"] for a in row["evidence"]}))]
+    )
+    if row and row.get("kind") == "period_repeat":
+        action = "请对照本项目与全厂的统计范围和同期产废台账，不要重复相加。"
+    if row and row.get("kind") == "approval_reference":
+        label = "批复引用核对，仅限文号"
+        action = "请核对批复附件与工程实际落实情况。"
+    if row and row.get("kind") == "waste_columns":
+        action = "请对照同一统计期的固废台账、期初期末库存和转移记录，核实表列处置量。"
+    return dict(findings=findings, focus=label, next_step=action)
+
+
+def queue(projects, validate, offset=0, limit=5):
+    if type(offset) is not int or offset < 0:
+        raise ValueError("分页起点无效")
+    pending = []
+    unconfirmed = []
+    for p in projects:
+        audit = p["audit"]
+        key = audit["key"]
+        if not p["company"] or not p["project"]:
+            unconfirmed.append(key)
+            continue
+        candidates = [
+            (match[0], i, r, match[1]) for i, r in enumerate(audit["findings"]) if (match := assessment(r))
+        ]
+        candidates.sort(key=lambda entry: (entry[0], _specificity(entry[2]), entry[1]))
+        pending.append((candidates[0][0] if candidates else 4, p, candidates))
+    # A tie is not broken by number of alerts. Priority attaches to a project and issue.
+    pending.sort(key=lambda x: (x[0], x[1]["company"], x[1]["project"]))
+    rows = []
+    for rank, p, choices in pending[offset : offset + limit]:
+        key = p["audit"]["key"]
+        record = dict(
+            key=key,
+            company=p["company"],
+            project=p["project"],
+            level=LEVELS[rank],
+            action="仅核过所列资料，仍需确认未读页和检查范围。",
+            reason="暂未检出可排序的具体差异。",
+            pages=[],
+        )
+        if choices:
+            _, _, row, action = choices[0]
+            proof = validate(key, row["id"])
+            if (
+                proof.get("status") in ("拒绝", None)
+                or proof.get("text") != row["text"]
+                or any(proof.get("checks", {}).get(k) is not True for k in ("version", "quote", "scope"))
+                or False in proof["checks"].values()
+            ):
+                raise ValueError("待办依据发生变化，请先重建核查结果")
+            record.update(
+                id=row["id"],
+                issue=issue_id(row),
+                reason=row["text"],
+                action=action,
+                pages=[
+                    dict(code=c, page=n) for c, n in sorted({(e["code"], e["page"]) for e in row["evidence"]})
+                ],
+                verification=proof["status"],
+            )
+        rows.append(record)
+    return dict(
+        projects=len(projects),
+        companies=len({p["company"] for _, p, _ in pending}),
+        unassigned=len(unconfirmed),
+        levels=dict(Counter(LEVELS[i] for i, _, _ in pending)),
+        items=rows,
+        next_offset=offset + limit if offset + limit < len(pending) else None,
+        boundary="只排授权项目各自最需跟进的一项。同级不分先后。缺件、未读不升级为高风险。不得认定企业违规或全面达标。",
+    )
+
+
+def history(project, docs, offset=0):
+    if type(offset) is not int or offset < 0:
+        raise ValueError("分页起点无效")
+    audit = project["audit"]
+    changes = audit.get("tracking", [])
+    stages = {k: [] for k in STAGES}
+    stages["unknown"] = []
+    for d in sorted(docs, key=lambda d: (str(d.get("year") or "9999"), d.get("added", 0))):
+        stages[d["stage"]].append(
+            dict(
+                code=d["code"],
+                kind=d["kind"],
+                year=d["year"],
+                phase=d["phase"],
+                received=d.get("added"),
+                anchors=d.get("identity_ids", [])[:2],
+            )
+        )
+    rows = []
+    for r in audit["findings"]:
+        links = {e["code"] for e in r["evidence"]}
+        if len(links) > 1 or assessment(r):
+            rows.append(
+                dict(
+                    id=r["id"],
+                    issue=issue_id(r),
+                    text=r["text"],
+                    sources=[
+                        dict(code=e["code"], page=e["page"], role=e.get("role", ""))
+                        for e in r["evidence"][:5]
+                    ],
+                )
+            )
+    rows.sort(key=lambda r: len({e["code"] for e in r["sources"]}) < 2)
+    return dict(
+        key=audit["key"],
+        timeline={STAGES.get(k, "待归属"): values for k, values in stages.items()},
+        findings=rows[offset : offset + 5],
+        total=len(rows),
+        next_offset=offset + 5 if offset + 5 < len(rows) else None,
+        changes=dict(Counter(c["state"] for c in changes)),
+        boundary="按独立文件列阶段，附件须另核。采购不代表已投用，转引不代表实测。变化需再查审批，账差不说明主观意图。",
+    )

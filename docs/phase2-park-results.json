@@ -1,0 +1,1008 @@
+{
+  "frozen_parser": "7b2bdebf34014a59f27a01c4ce2fc5f4f8af4fdf",
+  "public_eia_samples": [
+    {
+      "company": "江苏百门新材料有限公司",
+      "url": "https://www.sheyang.gov.cn/module/download/downfile.jsp?classid=0&filename=18b0d144131b464d8fbaa4e999e724b6.pdf",
+      "sha256": "b8271fffd30c14849a8ccb17cac95de8c35064e11a1059b42ced66281b6ed1b2",
+      "first": 0,
+      "regression": 1,
+      "proofs": [
+        {
+          "pages": [
+            49,
+            50
+          ],
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "kind": "fresh"
+        }
+      ],
+      "reader": {
+        "model-ablation": {
+          "calls": 0,
+          "retained": 0,
+          "in_ledger": 0,
+          "new_quantities": 0,
+          "calculations": 0
+        },
+        "model-process-verified": {
+          "calls": 0,
+          "retained": 0,
+          "in_ledger": 0,
+          "new_quantities": 0,
+          "calculations": 0
+        },
+        "model-process-after": {
+          "calls": 0,
+          "retained": 0,
+          "in_ledger": 0,
+          "new_quantities": 0,
+          "calculations": 1
+        }
+      }
+    },
+    {
+      "company": "广州化龙永光橡胶制品有限公司",
+      "url": "https://sthjj.gz.gov.cn/attachment/7/7848/7848268/10340997.pdf",
+      "sha256": "cc3c2b2192e58c98bc1c4485ad0a66f56b7d57ed40f35234230e5bd431b99a9f",
+      "first": 0,
+      "regression": 1,
+      "proofs": [
+        {
+          "pages": [
+            140
+          ],
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "kind": "spent"
+        }
+      ],
+      "reader": {
+        "model-ablation": {
+          "calls": 1,
+          "retained": 0,
+          "in_ledger": 0,
+          "new_quantities": 0,
+          "calculations": 0
+        },
+        "model-process-verified": {
+          "calls": 1,
+          "retained": 0,
+          "in_ledger": 0,
+          "new_quantities": 0,
+          "calculations": 0
+        },
+        "model-process-after": {
+          "calls": 1,
+          "retained": 0,
+          "in_ledger": 0,
+          "new_quantities": 0,
+          "calculations": 1
+        }
+      }
+    },
+    {
+      "company": "希美克(广州)实业有限公司",
+      "url": "https://sthjj.gz.gov.cn/attachment/7/7894/7894379/10315406.pdf",
+      "sha256": "8a168531b220d0103fb4a34680f917153c58738008a561ad79f325e6e83de612",
+      "first": 0,
+      "regression": 5,
+      "proofs": [
+        {
+          "pages": [
+            93
+          ],
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "kind": "fresh"
+        },
+        {
+          "pages": [
+            116
+          ],
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "kind": "fresh"
+        },
+        {
+          "pages": [
+            116
+          ],
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "kind": "fresh"
+        },
+        {
+          "pages": [
+            116
+          ],
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "kind": "fresh"
+        },
+        {
+          "pages": [
+            116
+          ],
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "kind": "sum"
+        }
+      ],
+      "reader": {
+        "model-ablation": {
+          "calls": 3,
+          "retained": 0,
+          "in_ledger": 0,
+          "new_quantities": 0,
+          "calculations": 0
+        },
+        "model-process-verified": {
+          "calls": 3,
+          "retained": 9,
+          "in_ledger": 9,
+          "new_quantities": 8,
+          "calculations": 0
+        },
+        "model-process-after": {
+          "calls": 2,
+          "retained": 0,
+          "in_ledger": 0,
+          "new_quantities": 0,
+          "calculations": 5
+        }
+      }
+    }
+  ],
+  "downloads_excluded": [
+    {
+      "url": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3037/site/attach/0/0b1deace835e4d5bac3b938112cee5dc.pdf",
+      "reason": "未取得原件"
+    },
+    {
+      "url": "https://sthjt.zj.gov.cn/module/download/downfile.jsp?classid=0&filename=582e5834fe424a3393cb4d79136acab2.pdf",
+      "reason": "未取得原件"
+    }
+  ],
+  "records": {
+    "first": {
+      "seconds": 164.89,
+      "documents": 3,
+      "projects": 3,
+      "issues": [],
+      "seal": "cdcaef0fff43dcbded28279fe3bda905a868fea0e42a18519c4eb313ab4d9e5a",
+      "freeze": "7dfc87ea124ff313a1b5cbb9f5b83f25a359744ea5bb9233dc50075d69451d35"
+    },
+    "zip-regression": {
+      "seconds": 175.88,
+      "documents": 3,
+      "projects": 3,
+      "issues": [],
+      "seal": "2b5bf09532c4e7b9e8d837e226b1f12d323f0f581d35707ec32b77b5ced0f7aa",
+      "freeze": "e09f58d070b7e229ef6c93e5b74142718cc0620126625fda851fc99afe7d2199"
+    }
+  },
+  "platform_runs_not_semantic_scores": [
+    {
+      "archived_run": "approved-5zeex4b5",
+      "task": "approved",
+      "version": 3,
+      "seconds": 95.31,
+      "business_calls": [
+        "review_projects",
+        "review_priorities",
+        "review_checklist",
+        "review_checklist",
+        "review_checklist",
+        "review_checklist",
+        "review_checklist",
+        "review_checklist",
+        "review_history",
+        "review_materials",
+        "review_history",
+        "review_materials",
+        "review_history",
+        "review_priorities",
+        "review_checklist",
+        "review_materials",
+        "review_materials",
+        "review_materials",
+        "review_materials",
+        "review_materials",
+        "review_checklist",
+        "review_checklist"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 0,
+        "knowledge_hits": 0,
+        "final": false,
+        "release_blocked": false
+      },
+      "trace_sha256": "e31fbf7d57ef9cbf51fa440bbe7d4cd0f01b7b45a7e653291c5f435c45e381c2"
+    },
+    {
+      "archived_run": "approved-rtsojxvc",
+      "task": "approved",
+      "version": 4,
+      "seconds": 18.37,
+      "business_calls": [
+        "review_projects",
+        "review_backscan"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 0,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "78af6f4258d1d305150e1c18edd18f30fcbc1fcdc426e34d0f040881150db1e0"
+    },
+    {
+      "archived_run": "basis-68h8ijh8",
+      "task": "basis",
+      "version": 4,
+      "seconds": 24.17,
+      "business_calls": [
+        "review_projects",
+        "review_standards",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 1,
+        "knowledge_hits": 3,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "79b529283559218edcaaa1fe254bb747faa6dc7b2e0d2bb6f45279e24882f202"
+    },
+    {
+      "archived_run": "basis-jwkyorgn",
+      "task": "basis",
+      "version": 5,
+      "seconds": 50.28,
+      "business_calls": [
+        "review_projects",
+        "review_graph",
+        "review_repair",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 1,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "7c6117290c26d4e57fe8a430546916ca6e023f6fbec0891e9db8f3f0c360fbfa"
+    },
+    {
+      "archived_run": "basis-vtq1pz7_",
+      "task": "basis",
+      "version": 3,
+      "seconds": 208.97,
+      "business_calls": [
+        "review_projects",
+        "review_graph",
+        "review_materials",
+        "review_repair",
+        "review_graph",
+        "review_verify",
+        "review_verify",
+        "review_verify",
+        "review_verify",
+        "review_verify",
+        "review_verify",
+        "review_verify",
+        "review_verify",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 9,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "3256bb5017f03d6972349d6f606b0680900cea3a7d82da4cb0afc61cbcfeb5aa"
+    },
+    {
+      "archived_run": "basis-walxi9rj",
+      "task": "basis",
+      "version": 6,
+      "seconds": 32.24,
+      "business_calls": [
+        "review_projects",
+        "review_standards"
+      ],
+      "metrics": {
+        "invalid_calls": 1,
+        "source_verified": 0,
+        "knowledge_hits": 3,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "3d6a5f26d87f470270a6fdedb992d54a146adb85ca5e9e36db13cb425373337b"
+    },
+    {
+      "archived_run": "basis-wxzme7in",
+      "task": "basis",
+      "version": 6,
+      "seconds": 26.35,
+      "business_calls": [
+        "review_projects",
+        "review_standards",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 1,
+        "knowledge_hits": 3,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "26058c0540732933bf468ea5295fef4422a6ce58f19b958d143d1ca8b2d8517b"
+    },
+    {
+      "archived_run": "bulletin-00oqfn7b",
+      "task": "bulletin",
+      "version": 4,
+      "seconds": 66.46,
+      "business_calls": [
+        "review_projects",
+        "review_backscan",
+        "review_standards",
+        "review_graph",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 1,
+        "knowledge_hits": 3,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "a03d873702e96e3d66c52463de2452fba0ad0c909f16924fe6c7c4349be58a64"
+    },
+    {
+      "archived_run": "history-475wy6_t",
+      "task": "history",
+      "version": 6,
+      "seconds": 19.76,
+      "business_calls": [
+        "review_projects",
+        "review_history",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 1,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "bd6150c6ccdb13f0689d214692f60d950f2cbb4b9c15e299173b3bfa0b0a6236"
+    },
+    {
+      "archived_run": "history-e92llza4",
+      "task": "history",
+      "version": 4,
+      "seconds": 21.2,
+      "business_calls": [
+        "review_projects",
+        "review_history",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 1,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "bb9915c6da216aa0c7b5bb4e8b99da93d5541d6dc230e165f3f4b15f2e381600"
+    },
+    {
+      "archived_run": "history-v0w8iayc",
+      "task": "history",
+      "version": 3,
+      "seconds": 79.17,
+      "business_calls": [
+        "review_projects",
+        "review_materials",
+        "review_search",
+        "review_search",
+        "review_history",
+        "review_search",
+        "review_materials",
+        "review_changes",
+        "review_materials",
+        "review_history",
+        "review_history",
+        "review_search",
+        "review_search",
+        "review_search",
+        "review_search",
+        "review_changes",
+        "review_search",
+        "review_checklist",
+        "review_search"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 0,
+        "knowledge_hits": 0,
+        "final": false,
+        "release_blocked": false
+      },
+      "trace_sha256": "0dfd72856e4f1c866b14f37e5a572be37889080292a5344f916539299e524837"
+    },
+    {
+      "archived_run": "history-v3zf1rtx",
+      "task": "history",
+      "version": 5,
+      "seconds": 27.61,
+      "business_calls": [
+        "review_projects",
+        "review_history",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 1,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "4ea7277a8df970344b485d02faeca1ffa9c2a07b1c4d56f4e944f79948c4a62e"
+    },
+    {
+      "archived_run": "learning-556z6z2c",
+      "task": "learning",
+      "version": 4,
+      "seconds": 40.74,
+      "business_calls": [
+        "review_projects",
+        "review_learning",
+        "review_changes",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 1,
+        "source_verified": 0,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": true
+      },
+      "trace_sha256": "0f7091f81667951b70cec0f28c907eb01a8f30087ca7fe8541a9d69d01203d50"
+    },
+    {
+      "archived_run": "learning-5japua8m",
+      "task": "learning",
+      "version": 6,
+      "seconds": 23.73,
+      "business_calls": [
+        "review_projects",
+        "review_learning"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 0,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "11a94bf99ac81168757a664e95bdafda5184a27de9e068785890953eae7282be"
+    },
+    {
+      "archived_run": "learning-ak6gi6xa",
+      "task": "learning",
+      "version": 5,
+      "seconds": 23.18,
+      "business_calls": [
+        "review_projects",
+        "review_learning"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 0,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "ae15d0acc504ca2f1507cd69c5433d8564c5559980879a39d139e9a9b6a1b30a"
+    },
+    {
+      "archived_run": "learning-bui9w561",
+      "task": "learning",
+      "version": 3,
+      "seconds": 94.85,
+      "business_calls": [
+        "review_projects",
+        "review_materials",
+        "review_search",
+        "review_search",
+        "review_history",
+        "review_search",
+        "review_history",
+        "review_search",
+        "review_search",
+        "review_search",
+        "review_search",
+        "review_search",
+        "review_search",
+        "review_projects",
+        "review_materials",
+        "review_history",
+        "review_materials",
+        "review_search",
+        "review_search",
+        "review_changes",
+        "review_history",
+        "review_search"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 0,
+        "knowledge_hits": 0,
+        "final": false,
+        "release_blocked": false
+      },
+      "trace_sha256": "79d3cfc9aa52d758300709465b794094af525d42ba6cb5c472584715edea06d4"
+    },
+    {
+      "archived_run": "learning-xf_xepjt",
+      "task": "learning",
+      "version": 4,
+      "seconds": 39.87,
+      "business_calls": [
+        "review_projects",
+        "review_learning",
+        "review_backscan"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 0,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "20b8f05901b2d4be9496d5c8b308330f092182cd0df79aab96e4daf83449f8ad"
+    },
+    {
+      "archived_run": "notice-366qsy7b",
+      "task": "notice",
+      "version": 3,
+      "seconds": 39.57,
+      "business_calls": [
+        "review_projects",
+        "review_backscan",
+        "review_backscan"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 0,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "a1c5ec8710b1e12c0d9c0b0c19f517c85fc824e868944ff467fc08d262436f26"
+    },
+    {
+      "archived_run": "package-8z08d2q6",
+      "task": "package",
+      "version": 3,
+      "seconds": 111.76,
+      "business_calls": [
+        "review_projects",
+        "review_checklist",
+        "review_materials",
+        "review_history",
+        "review_search",
+        "review_search",
+        "review_search",
+        "review_search",
+        "review_search",
+        "review_search",
+        "review_search",
+        "review_search",
+        "review_history",
+        "review_checklist",
+        "review_materials",
+        "review_verify",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 2,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "f1dc98482ab166038c7bdbf257076e1a87b20955cb0f432ad393672e1295f706"
+    },
+    {
+      "archived_run": "package-q1o7f87j",
+      "task": "package",
+      "version": 4,
+      "seconds": 43.05,
+      "business_calls": [
+        "review_projects",
+        "review_checklist",
+        "review_history",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 1,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "aec553530744f3955f337084644a998c1eba14ef5911a924795bc9b04f8f72f8"
+    },
+    {
+      "archived_run": "park-46mj2kjg",
+      "task": "park",
+      "version": 6,
+      "seconds": 53.66,
+      "business_calls": [
+        "review_projects",
+        "review_priorities",
+        "review_checklist",
+        "review_checklist",
+        "review_checklist",
+        "review_checklist",
+        "review_checklist",
+        "review_verify",
+        "review_verify",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 3,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "c76fd9fd8d35a929686dd4f93dbd0b3eb47e09f4542e0ca49bd35ff4bb6aaa97"
+    },
+    {
+      "archived_run": "park-c3gm1ihy",
+      "task": "park",
+      "version": 5,
+      "seconds": 32.99,
+      "business_calls": [
+        "review_projects",
+        "review_priorities",
+        "review_verify",
+        "review_verify",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 3,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "c8548cb0f136d5c559785c8d0e73382badbdc807cc2837ac8887ce632829feb5"
+    },
+    {
+      "archived_run": "park-dev3_unr",
+      "task": "park",
+      "version": 4,
+      "seconds": 26.59,
+      "business_calls": [
+        "review_projects",
+        "review_priorities",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 1,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "5c58c254f413df404522e9566ba248291970736f395a25af92435c83564141f5"
+    },
+    {
+      "archived_run": "park-rm78elcp",
+      "task": "park",
+      "version": 3,
+      "seconds": 28.33,
+      "business_calls": [
+        "review_projects",
+        "review_priorities",
+        "review_materials",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 0,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": true
+      },
+      "trace_sha256": "6d3725248f311b5d4f7ae876df72f5a1708a7b0506699425bfbb90c713560e9d"
+    },
+    {
+      "archived_run": "park-zlrxll0p",
+      "task": "park",
+      "version": 6,
+      "seconds": 21.24,
+      "business_calls": [
+        "review_projects",
+        "review_priorities"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 0,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "2c3cdc87196a9e290485bdf95d3a036f0f26c9ef582037abe5791889394f3a2f"
+    },
+    {
+      "archived_run": "repair-a_071d47",
+      "task": "repair",
+      "version": 4,
+      "seconds": 8.26,
+      "business_calls": [
+        "review_projects"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 0,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "4bdf7337f2662eb9fd1987be7f1983060b3541f92e25c9ebef0e2900b100f715"
+    },
+    {
+      "archived_run": "repair-uyq0yuhl",
+      "task": "repair",
+      "version": 4,
+      "seconds": 34.33,
+      "business_calls": [
+        "review_projects",
+        "review_graph",
+        "review_repair",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 1,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "9814b250df228c21a216381b406902a4f66968dfb548615b961c7e3f1a07fcc1"
+    },
+    {
+      "archived_run": "combined-team",
+      "task": "combined-team",
+      "version": 4,
+      "seconds": 27.26,
+      "business_calls": [
+        "review_projects",
+        "review_backscan",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 1,
+        "source_verified": 0,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": true
+      },
+      "trace_sha256": "f94a6aaf715c3b25ba3cc49f833a993482dc9c86d9f1893b194367da314b88df"
+    },
+    {
+      "archived_run": "combined-v5",
+      "task": "combined-v5",
+      "version": 5,
+      "seconds": 38.8,
+      "business_calls": [
+        "review_projects",
+        "review_backscan"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 0,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "937eba7ed8380116a10b145d07d7726c4af26f1f4da519140c8bd5118ca3be48"
+    },
+    {
+      "archived_run": "combined-v6",
+      "task": "combined-v6",
+      "version": 6,
+      "seconds": 30.06,
+      "business_calls": [
+        "review_projects",
+        "review_backscan"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 0,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "030cd8f671f5b3841b039c0cbeb3e40a2d9146a58a0d1d466102513a2aa0e7a7"
+    },
+    {
+      "archived_run": "design-team",
+      "task": "design-team",
+      "version": 4,
+      "seconds": 25.35,
+      "business_calls": [
+        "review_projects",
+        "review_graph",
+        "review_repair",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 1,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "c9d6746a5dfc796609e1b81b08fcb766c559a17e59f6e46e3231f22a77711a5f"
+    },
+    {
+      "archived_run": "web-a4-probe",
+      "task": "web-a4-probe",
+      "version": 4,
+      "seconds": 37.55,
+      "business_calls": [
+        "review_projects",
+        "review_checklist",
+        "review_history",
+        "review_standards"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 0,
+        "knowledge_hits": 3,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "2597c9773e9b48e9906cdf99f2386f738037b199f7668f629e2d73c7623bc045"
+    },
+    {
+      "archived_run": "web-a4-v6",
+      "task": "web-a4-v6",
+      "version": 6,
+      "seconds": 20.52,
+      "business_calls": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 1,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "543c4685a4ff433de0b9f9d6c71720f59a2226b6d3f7e56cefd2fbf7af7dbc75"
+    },
+    {
+      "archived_run": "zip-team",
+      "task": "zip-team",
+      "version": 4,
+      "seconds": 18.89,
+      "business_calls": [
+        "review_projects",
+        "review_graph",
+        "review_verify"
+      ],
+      "metrics": {
+        "invalid_calls": 0,
+        "source_verified": 1,
+        "knowledge_hits": 0,
+        "final": true,
+        "release_blocked": false
+      },
+      "trace_sha256": "8177d8d5113c20c6bc986ad957cac482f96bf0c9fbd2d36b04190a96d7c13eeb"
+    }
+  ],
+  "public_archive_preview": {
+    "mode": "notice_preview",
+    "counts": {
+      "need_evidence": 8,
+      "excluded": 2
+    },
+    "coverage": {
+      "authorized_documents": 10,
+      "authorized_projects": 8,
+      "authorized_companies": 8,
+      "scanned_documents": 10,
+      "unread_documents": 0,
+      "partial_documents": 6,
+      "unassigned_documents": 0,
+      "not_scanned": 0,
+      "conditions": 1,
+      "scanned_companies": 8,
+      "scanned_projects": 8,
+      "companies_with_leads": 0,
+      "documents_with_leads": 0
+    }
+  },
+  "http_replay": [
+    {
+      "zip": [
+        "edff8acfc15252543e8dafaafa70901ca1fbd5fbfb60183036e3c7e7f1a3dde0"
+      ],
+      "question": "帮我看看这包材料有什么隐患。",
+      "status": 503,
+      "seconds": 40.31,
+      "tools": []
+    },
+    {
+      "zip": [
+        "edff8acfc15252543e8dafaafa70901ca1fbd5fbfb60183036e3c7e7f1a3dde0"
+      ],
+      "question": "帮我看看这包材料有什么隐患。",
+      "status": 200,
+      "seconds": 32.0,
+      "tools": [
+        "review_projects",
+        "review_checklist",
+        "review_verify"
+      ]
+    }
+  ],
+  "pytest": {
+    "baseline": 1037,
+    "passed": 1159,
+    "added": 122
+  }
+}

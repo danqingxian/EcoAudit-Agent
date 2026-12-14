@@ -20,6 +20,16 @@ def engineering_inputs(idx):
             "kg/年",
             "年削减目标",
         ),
+        "max_fill_kg": (
+            r"(?:装填量?上限|最大装填量)(?:为|:)?(\d+(?:\.\d+)?)(kg|千克|吨|t)(?![a-zA-Z/])",
+            "kg",
+            "装填上限",
+        ),
+        "fill_step_kg": (
+            r"(?:装填量?(?:调节|调整|增量)?步长|每档增加装填量)(?:为|:)?(\d+(?:\.\d+)?)(kg|千克|吨|t)(?![a-zA-Z/])",
+            "kg",
+            "装填调整步长",
+        ),
         "max_times_per_year": (
             r"(?:每年最多更换|年更换次数上限|年最大更换次数)(?:为|:)?([1-9]\d*)次",
             "次/年",
@@ -36,6 +46,11 @@ def engineering_inputs(idx):
         ):
             continue
         for key, (pattern, unit, scope) in patterns.items():
+            if key in {"max_fill_kg", "fill_step_kg"} and re.search(
+                "单箱|单层|单级|每箱|每级|每层|每床|单床|每台|单台|全厂|不允许|不得|估计|暂定|拟议|试验|实装|预计|历史|可选|待核|否定",
+                text,
+            ):
+                continue
             matches = list(re.finditer(pattern, text))
             if len(matches) != 1:
                 continue
@@ -45,7 +60,7 @@ def engineering_inputs(idx):
                 value /= 100
                 if not 0 < value <= 1:
                     continue
-            if key == "removed_kg_y" and match[2] in ("t", "吨"):
+            if key in {"removed_kg_y", "max_fill_kg", "fill_step_kg"} and match[2] in ("t", "吨"):
                 value *= 1000
             if 0 < value < 10**12:
                 yield dict(
@@ -61,17 +76,26 @@ def engineering_inputs(idx):
                 )
 
 
-def _run(ledger, cid, rows, upper):
+def _run(ledger, cid, rows, upper, fill=(), *, expand=False):
     constraint = ledger.constraints[cid]
     variables = {k: dict(var=r["var"], permission="LOCKED") for k, r in rows.items()}
     variables["capacity"] = dict(permission="DERIVED", expr="m*n*s", unit="kg/年", label="年吸附容量")
     variables["annual"] = dict(permission="DERIVED", expr="m*n", unit="kg/年", label="年用炭量")
+    if fill:
+        maximum, step = fill
+        variables["max_m"] = dict(var=maximum["var"], permission="LOCKED")
+        variables["step_m"] = dict(var=step["var"], permission="LOCKED")
     if upper:
+        variables["bound"] = dict(var=upper["var"], permission="LOCKED")
+    if expand:
+        variables["m"].update(
+            permission="TUNABLE", min=rows["m"]["value"], max=maximum["value"], step=step["value"]
+        )
+    elif upper:
         # Future integer runs only. Never change the historical observations.
         variables["n"].update(
             permission="TUNABLE", min=rows["n"]["value"], max=upper["value"], step=1, integer=True
         )
-        variables["bound"] = dict(var=upper["var"], permission="LOCKED")
     scenario = dict(
         variables=variables, ledger_phases={cid: "compliance"}, diagnosis={"constraint": constraint.id}
     )
@@ -92,10 +116,51 @@ def _run(ledger, cid, rows, upper):
                 values=choice["values"],
                 verified=True,
                 edits=choice["blast_radius"],
-                criterion="只比较换炭次数调整幅度，未提供费用依据",
+                action="增加单次装填量" if expand else "加密更换",
+                criterion=(
+                    "保持更换频次，在原件上限内按给定步长增加装填量，需核风阻、停留时间与设备承重"
+                    if expand
+                    else "保持装填量，只增加未来换炭次数"
+                )
+                + "。未提供费用依据。",
             )
         )
     return result, plans
+
+
+def _fill_bounds(rows, by_var):
+    """Only a unique design limit AND adjustment step on the same physical facility."""
+    mass = rows["m"]
+    if (
+        not mass["facility"]
+        or mass["derived"]
+        or mass["unit"] != "kg"
+        or mass["role"] != "环评设计"
+        or mass["stage"] != "eia"
+        or mass["value"] <= 0
+    ):
+        return ()
+    bound = []
+    for field in ("max_fill_kg", "fill_step_kg"):
+        records = [
+            r
+            for r in by_var.values()
+            if r["field"] == field
+            and r["unit"] == "kg"
+            and not r["derived"]
+            and all(
+                r[k] == mass[k]
+                for k in ("document", "facility", "outlet_or_facility", "period", "role", "stage")
+            )
+        ]
+        if len({r["value"] for r in records}) != 1:
+            return ()
+        bound.append(records[0])
+    high, step = (Decimal(str(r["value"])) for r in bound)
+    low = Decimal(str(mass["value"]))
+    if high <= low or step <= 0 or high - low >= 10000 * step:
+        return ()
+    return tuple(bound)
 
 
 def simulate_bound(ledger, checks, by_var, evidence):
@@ -127,16 +192,36 @@ def simulate_bound(ledger, checks, by_var, evidence):
             not float(bound["value"]).is_integer() or not n["value"] <= bound["value"] <= 10000
         ):
             bound = None
+        fill = _fill_bounds(rows, by_var) if check["status"] == "conflict" else ()
         if check["status"] == "consistent":
             bound = None
-        elif bound is None:
-            missing.append(n["outlet_or_facility"] + "允许的年更换次数上限")
-        result, choices = _run(ledger, cid, rows, bound)
-        status = (
-            result["status"]
-            if bound
-            else ("capacity_met" if check["status"] == "consistent" else "needs_evidence")
-        )
+        elif not bound and not fill:
+            missing.append(
+                n["outlet_or_facility"] + "允许的年更换次数上限，或同一设施装填量上限及调整步长"
+            )
+        # Compare two independent one-control routes. No combined change is implied.
+        result, choices = _run(ledger, cid, rows, bound, fill, expand=bool(fill and not bound))
+        evaluated = result["search"]["evaluated"]
+        routes = {}
+        if bound:
+            routes["加密更换"] = result["status"]
+        if fill:
+            other = result
+            if bound:
+                other, expanded = _run(ledger, cid, rows, bound, fill, expand=True)
+                evaluated += other["search"]["evaluated"]
+                choices.extend(expanded)
+            routes["增加单次装填量"] = other["status"]
+        if check["status"] == "consistent":
+            status = "capacity_met"
+        elif not routes:
+            status = "needs_evidence"
+        elif choices:
+            status = "feasible"
+        else:
+            status = (
+                "infeasible" if all(s == "infeasible" for s in routes.values()) else "needs_evidence"
+            )
         scenarios.append(
             dict(
                 id=cid,
@@ -144,9 +229,12 @@ def simulate_bound(ledger, checks, by_var, evidence):
                 status=status,
                 original=result["original"]["values"],
                 physical=result["physical"]["values"],
-                evidence=check["evidence"] + ([evidence(bound)] if bound else []),
+                evidence=check["evidence"]
+                + ([evidence(bound)] if bound else [])
+                + [evidence(q) for q in fill],
+                routes=routes,
                 plans=[c["id"] for c in choices],
-                evaluated=result["search"]["evaluated"],
+                evaluated=evaluated,
             )
         )
         plans.extend(dict(c, facility=n["outlet_or_facility"], constraint=cid) for c in choices)
@@ -156,13 +244,13 @@ def simulate_bound(ledger, checks, by_var, evidence):
         status = (
             "partial" if missing or any(s["status"] == "infeasible" for s in scenarios) else "feasible"
         )
-        reason = "在有原件上限的设施上试算未来换炭批次，仅核算吸附容量，未评估费用、其他工况或法定合规。"
+        reason = "按原件许可范围分别试算可调参数。只复核吸附容量，未评估费用、其他工况或法定合规。"
     elif missing:
         status = "needs_evidence"
         reason = "需先核实" + "、".join(missing) + "。不代填数据或提出无依据的改造方案。"
     elif any(s["status"] == "infeasible" for s in scenarios):
         status = "infeasible"
-        reason = "按原件许可的年更换上限，仅增加换炭次数无可行方案。"
+        reason = "在原件支持的单项调整范围内未找到可行方案，未评估组合改造。"
     else:
         status = "capacity_met"
         reason = "本次可算的设计容量达到所列目标，不能推定实际运行达标。"

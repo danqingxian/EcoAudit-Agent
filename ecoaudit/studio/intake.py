@@ -9,6 +9,7 @@ import logging
 from pathlib import Path
 import re
 import secrets
+import subprocess
 from threading import Lock, Thread
 
 from starlette.concurrency import run_in_threadpool
@@ -22,10 +23,10 @@ from ecoaudit.parser.loader import fingerprint, read_report
 from ecoaudit.parser.scanned_intake import scan as _ocr
 from ecoaudit.parser.semantic_cells import enrich
 from ecoaudit.scope import DocumentScope
+from ecoaudit.studio.intake_package import DOCUMENT_SUFFIXES, MIB, unpack
 
 LOG = logging.getLogger(__name__)
 COOKIE = "eco_intake"
-MIB = 1024 * 1024
 HEADERS = {
     "Cache-Control": "private, no-store",
     "X-Content-Type-Options": "nosniff",
@@ -47,17 +48,45 @@ def _read(path):
     return json.loads(path.read_text(encoding="utf8"))
 
 
-def _parse(path, code, model, vision):
+def _parse(path, code, model, vision, trial=None):
     with _PARSE:
-        idx, _, _ = read_report(path, code)
+        idx, _, routing = read_report(path, code, uploaded=True)
         warnings = _ocr(idx, path) if path.suffix == ".pdf" else []
+        warnings.extend(routing.get("notes", []))
         doc = analyse(idx)
-        if model:
-            client = get_llm(True)
+        if "sheets" in routing:
+            doc["sheets"] = routing["sheets"]
+        if trial is not None and idx.assets:
+            from ecoaudit.parser.table_learning import discover
+
+            info = discover(idx, path, doc, preview=trial[0], expected=trial[1])
+            doc["trial_version"] = trial[1]
+            warnings.append(
+                f"试用表头词表 {trial[1][:10]}，匹配 {info['rows']} 行。仅用本企业原件核算，未发布到正式库。"
+            )
+        if model and idx.assets:
+            if model == "nexent":
+                from scripts.park_reader import reader
+
+                try:
+                    client = reader()
+                except (OSError, RuntimeError, subprocess.SubprocessError):
+                    client = None
+                doc["reader"] = "Nexent 文字辅助" if client else "本地解析"
+                vision = False
+            else:
+                client = get_llm(True)
             if client is None:
                 warnings.append("未配置辅助读表模型，保留本地解析结果。")
             else:
-                enrich(idx, path, client, doc, vision=vision)
+                enrich(idx, path, client, doc, vision=vision and path.suffix == ".pdf")
+                if model == "nexent" and trial is None:
+                    from ecoaudit.parser.table_learning import discover
+
+                    extra = discover(idx, path, doc, client)
+                    doc["model_calls"] += extra["calls"]
+                    if extra["errors"]:
+                        doc["warnings"].append("部分表格未取得列名映射，仍保留逐格核查结果。")
     doc["warnings"].extend(warnings)
     return doc, idx
 
@@ -115,6 +144,7 @@ class Task:
             else dict(
                 revision=0,
                 documents=[],
+                inventory=[],
                 issues=[],
                 projects=[],
                 question="",
@@ -151,19 +181,22 @@ class Task:
         finally:
             self.lock.unlink(missing_ok=True)
 
-    def process(self, files, question="", model=False, vision=False):
+    def process(self, files, question="", model=False, vision=False, names=None, trial=None):
         with self.writing():
             prev = self.state()
             n = prev["revision"] + 1
             docs = list(prev["documents"])
             issues = []
             try:
-                for number, (tmp, suffix, digest) in enumerate(files, 1):
+                inventory = list(prev.get("inventory", []))
+                batch = unpack(files, names, n, inventory)
+                for number, (tmp, suffix, digest, item) in enumerate(batch, 1):
                     code = "U" + digest[:24]
                     found = next((d for d in docs if d["code"] == code), None)
                     if found:
                         if found["sha256"] != digest:
                             raise ValueError
+                        item.update(status="duplicate", code=code, detail="与已存文件完全相同，未重复计入。")
                         issues.append(f"第 {number} 份文件已存在，已去重，保留原版本。")
                         continue
                     path = self.root / (code + suffix)
@@ -172,18 +205,36 @@ class Task:
                         if fingerprint(tmp) != digest:
                             raise ValueError
                         tmp.replace(path)
-                        doc, idx = _parse(path, code, model, vision)
+                        doc, idx = (
+                            _parse(path, code, model, vision, trial)
+                            if trial
+                            else _parse(path, code, model, vision)
+                        )
                         if idx.source_sha256 != digest:
                             raise ValueError
                         idx.to_json(index_path)
-                        docs.append(
-                            dict(doc, suffix=suffix, index_sha256=fingerprint(index_path), added=n)
+                        docs.append(dict(doc, suffix=suffix, index_sha256=fingerprint(index_path), added=n))
+                        readable = any(
+                            a.kind in {"TXT", "ROW", "CELL", "TBL"} and a.text.strip() for a in idx.assets
+                        )
+                        item.update(
+                            code=code,
+                            status="indexed" if readable else "unread",
+                            detail="已建档" if readable else "已保存原件，未读到可用于核对的内容。",
                         )
                     except Exception:
+                        item.update(status="failed", detail="未能读取，请补交清晰且未加密的原件。")
                         LOG.exception("Document parse failed at position %s", number)
                         issues.append(
                             f"第 {number} 份文件无法解析，已保留独立失败记录，请补传清晰、未加密的原件。"
                         )
+                skipped = sum(
+                    1
+                    for row in inventory
+                    if row["added"] == n and row["status"] in {"skipped", "failed", "unread"}
+                )
+                if skipped:
+                    issues.append(f"本批有 {skipped} 项未能读取。请展开收件清单查看原因。")
                 scope, loader = self.grant({"documents": docs})
                 indexes = scope.indexes(loader)
                 projects, refused = review(docs, indexes.__getitem__)
@@ -192,6 +243,7 @@ class Task:
                 snapshot = dict(
                     revision=n,
                     documents=docs,
+                    inventory=inventory,
                     projects=projects,
                     issues=issues,
                     question=question,
@@ -215,7 +267,11 @@ def reply(body, status=200):
     return JSONResponse(body, status_code=status, headers=HEADERS)
 
 
-def register(mcp, out_dir):
+def register(mcp, out_dir, *, trial=None):
+    if trial is not None:
+        from ecoaudit.parser.table_learning import validate_profile
+
+        validate_profile(*trial)
     root = Path(out_dir) / "private-intake"
 
     def current(request):
@@ -234,9 +290,12 @@ def register(mcp, out_dir):
 
     @mcp.custom_route("/intake", methods=["GET"])
     async def intake(request):
-        res = HTMLResponse(
-            (Path(__file__).parent / "static/intake.html").read_text("utf8"), headers=HEADERS
-        )
+        html = (Path(__file__).parent / "static/intake.html").read_text("utf8")
+        if trial:
+            html = html.replace('id="trialRow" hidden', 'id="trialRow"').replace(
+                "TABLE_REVISION", trial[1][:10]
+            )
+        res = HTMLResponse(html, headers=HEADERS)
         try:
             current(request)
             return res
@@ -262,19 +321,24 @@ def register(mcp, out_dir):
         except FileExistsError:
             return reply(dict(error="正在核查前一批资料。"), 409)
         pending = []
+        names = []
         started = False
         try:
             if int(request.headers.get("content-length", 0)) > 301 * MIB:
                 raise ValueError("请分批上传，每批最多 300 MB。")
             async with request.form(max_files=12, max_fields=5) as form:
                 question = str(form.get("question", "")).strip()[:500]
-                model = form.get("model") == "on"
-                vision = model and form.get("vision") == "on"
+                model = "nexent" if form.get("model") == "nexent" else form.get("model") == "on"
+                vision = model is True and form.get("vision") == "on"
+                use_trial = form.get("trial") == "on"
+                if use_trial and (not trial or model):
+                    raise ValueError("试用词表需在服务器端锁定版本，并关闭本次辅助读表。")
                 total = 0
                 for file in form.getlist("files"):
                     suffix = Path(getattr(file, "filename", "") or "").suffix.lower()
-                    if suffix not in (".pdf", ".html", ".txt", ".docx"):
-                        raise ValueError("请选择 PDF、TXT、HTML 或 DOCX。")
+                    if suffix not in DOCUMENT_SUFFIXES and suffix != ".zip":
+                        raise ValueError("请选择 ZIP、PDF、DOCX、XLSX、TXT、HTML、JPG 或 PNG。")
+                    names.append(Path(file.filename.replace("\\", "/")).name[:255])
                     tmp = task.root / (secrets.token_hex(12) + ".part")
                     pending.append((tmp, suffix, None))
                     h = hashlib.sha256()
@@ -292,7 +356,11 @@ def register(mcp, out_dir):
                     pending[-1] = (tmp, suffix, h.hexdigest())
                 if not pending and not (question and task.state()["documents"]):
                     raise ValueError("请先上传报告。")
-            Thread(target=task.process, args=(pending, question, model, vision), daemon=True).start()
+            Thread(
+                target=task.process,
+                args=(pending, question, model, vision, names, trial if use_trial else None),
+                daemon=True,
+            ).start()
             started = True
             return reply(dict(busy=True), 202)
         except ValueError as e:
@@ -339,9 +407,7 @@ def register(mcp, out_dir):
             return reply(dict(error="本机已有一次授权复核在进行。请稍后再试。"), 409)
         except Exception:
             return reply(
-                dict(
-                    error="Nexent 未完成本次授权核查。请检查原件、专用团队和服务状态。本地清单仍可查看。"
-                ),
+                dict(error="Nexent 未完成本次授权核查。请检查原件、专用团队和服务状态。本地清单仍可查看。"),
                 503,
             )
 
@@ -385,7 +451,7 @@ def register(mcp, out_dir):
         return await run_in_threadpool(read, request)
 
 
-def application(out_dir):
+def application(out_dir, *, trial=None):
     """Serve the same endpoints for a private local preview or an HTTP integration test."""
     from starlette.applications import Starlette
     from starlette.routing import Route
@@ -400,7 +466,7 @@ def application(out_dir):
 
             return add
 
-    register(Router(), out_dir)
+    register(Router(), out_dir, trial=trial)
     from starlette.responses import RedirectResponse
 
     async def home(request):

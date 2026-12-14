@@ -6,6 +6,7 @@ import hashlib
 from dataclasses import replace
 from pathlib import Path
 
+from ecoaudit.parser.attachments import IMAGES, check_office, image_index, workbook_index
 from ecoaudit.parser.assets import Asset, AssetIndex, build_index
 from ecoaudit.parser.text_report import TOC_RE, build_index_from_text, route_sections, select_core
 
@@ -81,18 +82,40 @@ def fingerprint(path: Path) -> str:
         return hashlib.file_digest(fh, "sha256").hexdigest()
 
 
-def read_report(path: str | Path, code: str, core_only: bool = False):
+def read_report(path: str | Path, code: str, core_only: bool = False, *, uploaded: bool = False):
     path = Path(path)
     before = fingerprint(path)
     with path.open("rb") as stream:
         is_pdf = stream.read(5) == b"%PDF-"
+    ext = path.suffix.lower()
+    if uploaded:
+        if is_pdf != (ext == ".pdf"):
+            raise ValueError("文件内容与格式不符。")
+        if ext == ".docx":
+            check_office(path)
+        elif ext in (".html", ".txt"):
+            from ecoaudit.parser.word import sniff
+            if sniff(path) not in ("text", "html"):
+                raise ValueError("请选择文本或网页原件。")
     if is_pdf:
         tables = {}
-        idx = build_index(path, code, tables=tables)
+        layers = {}
+        idx = build_index(path, code, tables=tables, layers=layers)
         routing = pdf_routing(idx)
+        if layers:
+            notes = {
+                "diagonal": "已分离跨页重复的斜向水印，正文和表格仍按原页定位。",
+                "hidden": "已排除与可见正文混排或无对应图像的隐藏文字，必要时核对原件。",
+                "ocr": "扫描件内嵌的文字为识别结果，单位名称和数值需回原页确认。",
+            }
+            routing.update(pdf_layers=layers, notes=[notes[k] for k in layers])
         add_logical_rows(idx, tables)
+    elif ext == ".xlsx" or ext in IMAGES:
+        read = workbook_index if ext == ".xlsx" else image_index
+        idx, routing = read(path, code)
+        tables = _word_tables(idx) if ext == ".xlsx" else {}
     else:
-        idx, routing = build_index_from_text(path, code, core_only=core_only)
+        idx, routing = build_index_from_text(path, code, core_only=core_only, allow_external=not uploaded)
         tables = _word_tables(idx)
     if fingerprint(path) != before:
         raise ValueError("建档期间原件发生变化，请确认版本后重新建档。")

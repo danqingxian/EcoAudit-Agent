@@ -23,20 +23,23 @@ def main():
         scope = approved(req["sha256"], req["revision"])
         if args.ephemeral and not req["url"]:
             raise ValueError
-        data = run_request(req["question"], scope, ephemeral_url=req.get("url"))
+        data = run_request(req["question"], scope, ephemeral_url=req.get("url"), recover=args.ephemeral)
         checks = data["checks"]
         if checks["release_blocked"]:
-            print(
-                json.dumps(
-                    {"error": "有关键依据未通过复核，答复已拦截。请核对当前档案和标准版本后重试。"}
-                )
-            )
+            print(json.dumps({"error": "有关键依据未通过复核，答复已拦截。请核对当前档案和标准版本后重试。"}))
             return 1
         if not all(checks[k] for k in ("completed", "delegated", "located", "read", "scope", "final")):
             raise ValueError("Incomplete team run")
         if checks["incomplete_finish"] or (checks["observed_findings"] and not checks["source_verified"]):
             raise ValueError("No matching finding submitted for verification")
-        result = dict(answer=data["answer"], tools=data["tools"], verified_items=data["verified_items"])
+        result = dict(
+            answer=data["answer"],
+            recovered_from_skill_loop=data.get("recovered_from_skill_loop", False),
+            tools=data["tools"],
+            verified_items=data["verified_items"],
+            park_items=data.get("park_items", []),
+            readbacks=data.get("readbacks", []),
+        )
     except Exception:
         print(json.dumps({"error": "未获得完整的授权核查结果。请核对任务版本、授权范围和 Nexent 服务。"}))
         return 1

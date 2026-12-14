@@ -147,8 +147,9 @@ def test_capacity_and_unit_load_are_not_interchangeable():
             x.add(Asset(f"cell{i}-{j}", 4, "CELL", t, [], table="t", row=i, col=j))
     issues = assess([doc], {"a": x})[0]
     assert any("喷漆" in r["text"] for r in issues)
-    assert {r["comparison"]["peak"] for r in issues if "comparison" in r} == {"22", "0.49"}
-    assert any("仅 0.01" in r["text"] for r in issues)
+    assert {r["comparison"]["peak"] for r in issues if "comparison" in r} == {"22"}
+    assert any(r.get("unit_scope") == "unconfirmed" and "0.49" in r["text"] for r in issues)
+    assert not any("仅 0.01" in r["text"] for r in issues)
 
 
 @pytest.fixture

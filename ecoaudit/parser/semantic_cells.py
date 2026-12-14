@@ -30,10 +30,12 @@ waste_kg_y 是年废活性炭产生量。区分最小量、环评、实际、折
 按该行类别选取相应含义，质量和年度单位可以在数值格本身。分别保留项目与全厂的列。
 这类表格必须指向同行废物名称 label_id、同列上方的 header_id，facility_id 缺失时填 null。
 只返回 JSON 对象 {"choices":[{"field":"fill_kg","value_id":"R2C3",
-"header_id":"R1C3","label_id":null,"facility_id":"R2C1"}]}。
+"header_id":"R1C3","label_id":"R2C1","facility_id":null}]}。
 value_id 指向原数值，header_id 指向同列上方的指标表头，label_id 可选同行行名
 （例如废活性炭）。横排参数表可反向选同行左侧的指标名及同列上方的列名。
-facility_id 只选对应行或列的 TA/DA 设备或排口编号。只用给出的 ID，不写数值
+工序、生产线、治理设施的中文名称填 label_id，只有原文是 TA 或 DA 加数字的
+编号才能填 facility_id。缺少编号时必须填 null，禁止把中文名称当编号。
+不选小计、合计行。只用给出的 ID，不写数值
 或说明。找不到明确的原文数值和单位时跳过。没有合适结果时返回 {"choices":[]}。"""
 _UNITS = {"fill_kg": "kg", "waste_kg_y": "kg/年", "cycles": "次/年"}
 _CARBON = re.compile(r"活性[炭碳]|废炭|炭箱|换炭|装炭|新炭")
@@ -182,7 +184,7 @@ def _quantity(field: str, text: str, header: str) -> float | int | None:
         return None
     unit = bases.pop()
     annual = any("/" in u for u in units) or bool(
-        re.search(r"年(?:度)?(?:更换|换炭|产生|产量|用量|消耗)", head)
+        re.search(r"年(?:度)?(?:新增)?(?:更换|换炭|产生|产量|用量|消耗)", head)
     )
     if field == "cycles":
         if (
@@ -342,7 +344,7 @@ _RATE = re.compile(r"更换|替换|换炭|频次|换装")
 _SCOPE_LIMIT = re.compile(
     r"最大|最小|不低于|不小于|不得|不得少于|建议|上限|下限|贮存|暂存|库存|贮量|贮存量|处置|转运|转移|原有|现有|变动|削减|增量|调整前|上期|试运行|调试|预计|折算|本次改造前|核定|[<>≤≥]"
 )
-_PROCESS_LABEL = re.compile("工序|装置名称|位置|生产线|治理设施|废气处理设施|设施名称|车间")
+_PROCESS_LABEL = re.compile("工序|装置名称|位置|生产线|(?:废气)?治理设施|废气处理设施|设施名称|车间")
 _WASTE_AMOUNT = re.compile("年产生|产生量|年产量|年生成量|年排出|年量|年产生|废活性[炭碳][（(]")
 _CYCLE_NAME = "times_per_year"
 
@@ -471,32 +473,67 @@ def _verified(idx, cells, choice, item, stage):
     title = [
         a for a in idx.page_assets(ref.page) if a.table == ref.table and a.row == 0 and a.kind == "TBL"
     ]
-    if any(_SCOPE_LIMIT.search(a.text) for a in title):
+    # An addition is a separate process scope, never the whole facility.
+    # Require agreement between the caption and the column family, including
+    # siblings not selected by the model. A mixed before/after table stays pending.
+    headers = [a for a in cells.values() if a.row == header.row] if vertical else [header]
+    additions = [a for a in headers if "新增" in a.text]
+    extra = any("新增" in a.text for a in title)
+    if extra or additions:
+        if (
+            not vertical
+            or len(title) != 1
+            or not extra
+            or not additions
+            or not _CARBON.search(title[0].text)
+            or any(
+                _SCOPE_LIMIT.search(a.text.replace("新增", ""))
+                or re.search("全厂|合计|建成后|改造后|扩建后", a.text)
+                for a in (*title, *headers)
+            )
+        ):
+            return pending("新增与全厂口径未能独立区分")
+        item["ids"].extend(a.asset_id for a in title)
+        item["ids"].extend(r.asset_id for a in additions for r in originals(a))
+    elif any(_SCOPE_LIMIT.search(a.text) for a in title):
         return pending("表题含其他统计范围")
     # A TA identifier is never inferred from a DA number, or vice versa.
     devices = [x for x in peers if _FACILITY.fullmatch(_clean(x.text))]
     if len(devices) > 1 or any(len(_FACILITY.findall(x.text)) > 1 for x in peers):
         return pending("设施或排口对应关系不唯一")
     process = [
-        x
-        for x in peers
-        if not _number_like(x)
-        and any(
-            (h.col == x.col and h.row < x.row if vertical else h.row == x.row and h.col < x.col)
-            and _PROCESS_LABEL.fullmatch(h.text)
-            for h in cells.values()
-        )
+        (x, h)
+        for x in peers if not _number_like(x)
+        for h in cells.values()
+        if (h.col == x.col and h.row < x.row if vertical else h.row == x.row and h.col < x.col)
+        and _PROCESS_LABEL.fullmatch(h.text)
     ]
     fact_roles = {"eia": "环评设计", "acceptance": "转引设计"}
     if stage == "acceptance" and not re.search("引用设计|设计值|设计方案|转引设计", units_scope):
         return pending("验收材料中的实测、转引或折算属性不明")
+    if extra and (devices or len(process) != 1):
+        return pending("新增量需单独核实对应工序")
     if devices:
         device = devices[0]
         item["facility"] = _clean(device.text).upper()
         item["ids"].extend(r.asset_id for r in originals(device))
     elif len(process) == 1:
-        name = process[0]
-        item["scope"] = name.text + " · " + units_scope
+        name, process_header = process[0]
+        if re.search("合计|总计|小计", name.text):
+            return pending("汇总行与分项需分别核对")
+        if extra and (
+            not re.search("工序|设施|生产线|厂房", name.text)
+            or sum(
+                a.table == ref.table and a.kind == "CELL" and a.col == name.col
+                and _clean(a.text) == _clean(name.text) for a in idx.page_assets(ref.page)
+            ) != 1
+            or choice.get("label_id") and cells[choice["label_id"]] != name
+        ):
+            return pending("新增量缺少唯一的工序名称")
+        if choice.get("label_id") and cells[choice["label_id"]] == name:
+            units_scope = header.text
+        item["scope"] = name.text + ("（新增）" if extra else "") + " · " + units_scope
+        item["ids"].extend(r.asset_id for r in originals(process_header))
         item["ids"].extend(r.asset_id for r in originals(name))
     elif field != "waste_kg_y" or not re.search(r"全厂|本项目合计|项目总量", units_scope):
         return pending("请核实对应设施、工序或项目合计范围")

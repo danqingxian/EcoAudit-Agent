@@ -8,7 +8,7 @@ provisional and never licenses a change to the underlying observations.
 from __future__ import annotations
 
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from copy import deepcopy
 from itertools import combinations
 
@@ -17,6 +17,7 @@ from ecoaudit.core.units import number
 from ecoaudit.ontology.graph_store import _materialize, compile_ledger, summary
 from ecoaudit.ontology.phyreg_aligner import _ranks
 from ecoaudit.parser.carbon_balance import carbon_balances
+from ecoaudit.parser.table_learning import observations as table_observations
 from ecoaudit.reason.ledger import Ledger, ScopeBridgeAssumption
 from ecoaudit.reason.lifecycle import LABEL, STAGES, _key, _links
 from ecoaudit.reason.supported_scenario import engineering_inputs, simulate_bound
@@ -129,6 +130,7 @@ def _inputs(documents, indexes):
         links=[],
     )
     items = []
+    stage_count = Counter("log" if d.get("kind") == "运行记录" else d["stage"] for d in documents)
     for doc in documents:
         code, stage = doc["code"], doc["stage"]
         idx = indexes[code]
@@ -156,10 +158,15 @@ def _inputs(documents, indexes):
         if stage == "eia":
             facts = carbon_balances(idx, facts)
             facts.extend(engineering_inputs(idx))
+        facts.extend(table_observations(doc, idx))
         for f in facts:
             if "待核" in f["role"] and f["role"] != "验收记载待核":
                 continue
             row = _observation(doc, idx, f, positions)
+            if f.get("single_assembly"):
+                bucket = "log" if doc.get("kind") == "运行记录" else stage
+                row["assembly_stage"] = bucket if stage_count[bucket] == 1 else ""
+                row["document_year"] = doc.get("year")
             parsed["observations"].append(row)
             addr = row["address"]
             key = (addr["facility"], addr["outlet"], tuple(addr["process"]))
@@ -252,8 +259,79 @@ def _registers(rows):
                 )
 
 
+def _contracts(rows):
+    """Report the difference between two claims. Do not grant operational status to a contract."""
+    groups = defaultdict(lambda: defaultdict(list))
+    for r in rows:
+        stage = r.get("assembly_stage")
+        if (
+            not stage
+            or r["field"] != "fill_kg"
+            or r["unit"] != "kg"
+            or r["derived"]
+            or not r["facility"]
+            or any(len(p) > 1 for p in r["period"])
+        ):
+            continue
+        groups[r["facility"], r["address"]["phase"]][stage].append(r)
+    for (facility, _), group in groups.items():
+        for start, end in [("eia", "procurement"), ("procurement", "log")]:
+            if len(group[start]) != 1 or len(group[end]) != 1:
+                continue
+            a, b = group[start][0], group[end][0]
+            if a["outlet"] and b["outlet"] and a["outlet"] != b["outlet"]:
+                continue
+            later = int(b["scope"][:4]) if end == "log" else b["document_year"]
+            if a["document_year"] and later and a["document_year"] > later:
+                continue
+            yield _rule("procurement", facility + " 整套单次装填量记载核对", "x", dict(x=a, target=b))
+
+
+def _mapped(rows):
+    by_row = defaultdict(dict)
+    for r in rows:
+        if not r.get("column_role"):
+            continue
+        group = r["document"], r["page"], *r["column_group"]
+        by_row[group][r["column_role"]] = r
+    for (_, page, table, line), b in by_row.items():
+        first = next(iter(b.values()))
+        label = f"第{page}页表{table}中 {first['column_subject']}"
+        if set(b) == {"fill", "times", "annual"}:
+            yield _rule(
+                "box_fresh",
+                label + " 单箱或单行年用炭量（不合并其他行）",
+                "m*n",
+                dict(m=b["fill"], n=b["times"], target=b["annual"]),
+            )
+        elif set(b) == {"batch_generated", "batch_handled", "stored"}:
+            yield _rule(
+                "waste_stock",
+                label + f"（{first['column_note']}）",
+                "x+z",
+                dict(x=b["batch_handled"], z=b["stored"], target=b["batch_generated"]),
+            )
+        elif set(b) == {"batch_generated", "batch_handled"}:
+            yield _rule(
+                "waste_columns",
+                label + f"（{first['column_note']}）表列产生量与处置量",
+                "x",
+                dict(x=b["batch_generated"], target=b["batch_handled"]),
+            )
+        elif set(b) == {"generated", "disposed"}:
+            yield _rule(
+                "waste_columns",
+                label + " 表列产生量与处置量",
+                "x",
+                dict(x=b["generated"], target=b["disposed"]),
+            )
+
+
 def _bind(rows, domain, key_for):
+    yield from _mapped(rows)
+    rows = [r for r in rows if not r.get("column_role")]
     yield from _registers(rows)
+    yield from _contracts(rows)
     groups, totals = _groups(rows)
     parts = defaultdict(dict)
     for (code, subject, outlet, process, period, balance), group in groups.items():
@@ -283,6 +361,13 @@ def _bind(rows, domain, key_for):
                         yield _rule("repeat", subject + " 同口径装填量", "x", dict(x=a, target=b))
         if waste and not balance:
             parts[code, waste["page"], period].setdefault(subject, []).append(waste)
+        if balance and fresh and waste and removed and not mass:
+            yield _rule(
+                "waste_sum",
+                f"第{waste['page']}页 废活性炭年产生量（本段所列年更换量加吸附量）",
+                "x+y",
+                dict(x=fresh, y=removed, target=waste),
+            )
         if mass and n:
             if fresh:
                 yield _rule("fresh", subject + " 年用炭量", "m*n", dict(m=mass, n=n, target=fresh))
@@ -296,12 +381,7 @@ def _bind(rows, domain, key_for):
                     "m*n+r",
                     dict(m=mass, n=n, r=removed, target=waste),
                 )
-            if (
-                ratio
-                and removed
-                and 0 < ratio["value"] <= 1
-                and re.fullmatch(r"(?:TA|DA|AC|FA)\d+", subject)
-            ):
+            if ratio and removed and 0 < ratio["value"] <= 1 and re.fullmatch(r"(?:TA|DA|AC|FA)\d+", subject):
                 yield _rule(
                     "capacity",
                     subject + " 设计年吸附容量",
@@ -353,9 +433,7 @@ def _bind(rows, domain, key_for):
                 and q["unit"] == total["unit"]
                 and not q["outlet_or_facility"]
             ):
-                yield _rule(
-                    "quote", "验收中转引的环评废炭总量（非实测）", "x", dict(x=total, target=q)
-                )
+                yield _rule("quote", "验收中转引的环评废炭总量（非实测）", "x", dict(x=total, target=q))
 
 
 def _evidence(row):
@@ -380,9 +458,7 @@ def _result(ledger, by_var):
         names = re.findall("[a-z][a-z0-9]*", rule["lhs"])
         rows = [by_var[bindings[k]] for k in names + ["target"]]
         evidence = [_evidence(r) for r in rows]
-        formula = re.sub(
-            "[a-z][a-z0-9]*", lambda m, names=names: f"e{names.index(m[0]) + 1}", rule["lhs"]
-        )
+        formula = re.sub("[a-z][a-z0-9]*", lambda m, names=names: f"e{names.index(m[0]) + 1}", rule["lhs"])
         caption = re.sub(
             "[a-z][a-z0-9]*",
             lambda m, bindings=bindings: f"{by_var[bindings[m[0]]]['value']:.12g}",
@@ -412,9 +488,31 @@ def _result(ledger, by_var):
                 result["text"] = (
                     f"{c['label']}，两表分别为 {c['lhs']:.12g} 和 {c['rhs']:.12g} {unit}，{note}。"
                 )
-            result["formula"] = dict(
-                expression=formula, result=c["lhs"], values=[r["value"] for r in rows]
-            )
+            if rule["id"] == "waste_stock":
+                handled, stored, generated = rows
+                result["text"] = (
+                    f"{c['label']}，表列处置量 {handled['value']:.12g} kg 加暂存量 {stored['value']:.12g} kg，"
+                    f"合计 {c['lhs']:.12g} kg，与产生量 {generated['value']:.12g} kg 数值{note}。"
+                    "仅按表注复算，统计期须与正文核对。暂存量可能含期初存量，不能直接认定漏报。"
+                )
+                if c["status"] == "conflict":
+                    result["status"] = "needs_evidence"
+            if rule["id"] == "waste_columns":
+                result["text"] = (
+                    f"{c['label']}分别为 {c['lhs']:.12g}、{c['rhs']:.12g} {unit}，数值{note}。"
+                    "仅核本行记载，需结合期初期末库存与转移联单核实实际去向。"
+                )
+                if c["status"] == "conflict":
+                    result["status"] = "needs_evidence"
+            if rule["id"] == "procurement":
+                left, right = rows
+                date = right["scope"] if right["role"] == "运行记录" else ""
+                result["text"] = (
+                    f"{c['label']}，{left['role']}第{left['page']}页 {c['lhs']:.12g} kg，"
+                    f"{date}{right['role']}第{right['page']}页 {c['rhs']:.12g} kg，记载{note}。"
+                    "采购要求不能证明到货或实际投用。请核对合同版本、到货清单与当次装填称重记录。"
+                )
+            result["formula"] = dict(expression=formula, result=c["lhs"], values=[r["value"] for r in rows])
         yield result
 
 
@@ -485,15 +583,19 @@ def _diagnostics(g, ledger, by_var):
             hypotheses=_ranks(hypothetical, report["diagnoses"]),
         )
     for sub in ledger.clusters():
+        # A difference between generation and disposal can be a legitimate inventory movement.
+        if all(
+            c.spec and c.spec.get("rule", {}).get("id") in ("waste_columns", "waste_stock")
+            for c in sub.constraints.values()
+        ):
+            continue
         if sub.evaluate(frozenset())[0]:
             continue
         report = sub._diagnose_one(max_nodes=300, max_diagnoses=8)
         implicated = {
             v
             for s in report["symptoms"]
-            for v in (
-                sub.constraints[s["id"]].vars if s["id"] in sub.constraints else [s["id"][4:]]
-            )
+            for v in (sub.constraints[s["id"]].vars if s["id"] in sub.constraints else [s["id"][4:]])
         }
         rows = [r for r in ledger.lifecycle["observations"] if r["var"] in implicated]
         yield dict(
@@ -521,7 +623,9 @@ def review_snapshot(graph):
     ledger = compile_ledger(graph)
     rows = ledger.lifecycle["observations"]
     by_var = {r["var"]: r for r in rows}
-    checks = list(_result(ledger, by_var))
+    from ecoaudit.parser.waste_period import warnings as period_warnings
+
+    checks = list(_result(ledger, by_var)) + list(period_warnings(rows, _evidence))
     diagnostics = list(_diagnostics(graph, ledger, by_var))
     sandbox = simulate_bound(ledger, checks, by_var, _evidence)
     if any(d["kind"] == "scope_review" for d in diagnostics) and not sandbox["plans"]:

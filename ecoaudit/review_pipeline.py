@@ -6,6 +6,7 @@ from pathlib import Path
 from ecoaudit.ontology.graph_store import add_anchor
 from ecoaudit.ontology.intake_graph import compile_review, review_snapshot
 from ecoaudit.ontology.snapshots import SnapshotStore
+from ecoaudit.park_review import track
 from ecoaudit.review_emissions import assess
 from ecoaudit.review_gate import anchors, digest
 
@@ -88,6 +89,7 @@ def build_reviews(projects, documents, indexes, root, previous=()):
             references=refs,
             sandbox=replay["sandbox"],
             findings=rows,
+            tracking=track(previous, p, rows),
             changes=changes or ["核查结论未变。"],
         )
         p["findings"] = list(dict.fromkeys(p["findings"] + [r["text"] for r in rows]))

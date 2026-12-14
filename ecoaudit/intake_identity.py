@@ -6,10 +6,16 @@ import re
 
 from ecoaudit.equipment import _identity, cover_identity
 from ecoaudit.intake_facts import clean
+from ecoaudit.intake_decisions import (
+    official_cover,
+    corroborated_owner,
+    opinion_owner,
+    owner_from_declarations,
+)
 from ecoaudit.reason.lifecycle import infer_stage
 
 STAGES = {"eia": "环评", "procurement": "采购", "permit": "许可", "acceptance": "验收与运行"}
-ORG = r"[\u4e00-\u9fffA-Za-z0-9()·&-]{2,65}?(?:有限公司|股份公司|集团公司|公司|制品厂|加工厂|厂|合作社|研究院)"
+ORG = r"[\u4e00-\u9fffA-Za-z0-9()·&-]{2,65}?(?:有限公司|股份公司|集团公司|公司|制品厂|加工厂|厂|合作社|研究院(?!有限公司|股份有限公司))"
 PHASE = r"先行|分期|[第]?[一二三四五六七八九十\d]+(?:期|阶段)"
 
 
@@ -58,6 +64,8 @@ def _company(idx, lines, ids, warnings):
         if not field:
             continue
         name = field.string[field.end():]
+        if "_OCR_" in a.asset_id and name.startswith(("【", "[")):
+            name = name[1:]
         # In an acceptance opinion, “建设单位于…委托…公司” names a contractor.
         if re.match(r"(?:于\d|已有|已经|委托|负责|应当|联系人|统一社会信用|地址)", name):
             continue
@@ -80,6 +88,66 @@ def _company(idx, lines, ids, warnings):
     return ""
 
 
+def _acceptance_body(idx, company):
+    """A sparse cover alone or an attachment list cannot identify an acceptance report."""
+    pages = defaultdict(list)
+    for a in idx.assets:
+        if a.page <= 18 and a.kind == "TXT" and "_OCR_" not in a.asset_id:
+            pages[a.page].append(a)
+    if not any(clean(a.text) == company for a in pages[1]):
+        return
+    contents = [p for p, lines in pages.items() if p <= 6 and any(clean(a.text) == "目录" for a in lines)]
+    if len(contents) != 1:
+        return
+    toc = contents[0]
+    proof = []
+    for topic in ("验收监测内容", "验收监测结果", "验收监测结论"):
+        entry = next(
+            (
+                a
+                for a in pages[toc]
+                if re.match(r"^表[一二三四五六七八九十\d]+", clean(a.text)) and topic in clean(a.text)
+            ),
+            None,
+        )
+        if not entry:
+            return
+        proof.append(entry)
+    # Keep the title only when the basic-information page, owner and full EIA citation agree.
+    candidates = [
+        lines[:2]
+        for p, lines in pages.items()
+        if toc < p <= toc + 3
+        and len(lines) >= 2
+        and re.fullmatch(r"[^:。;《》|]{4,120}项目", clean(lines[0].text))
+        and clean(lines[1].text) == company
+    ]
+    if len(candidates) != 1:
+        return
+    title = clean(candidates[0][0].text)
+    proof.extend(candidates[0])
+    full = title if title.startswith(company) else company + title
+    citation = re.compile("《" + re.escape(full) + r"环境影响报告[表书]》")
+    declarations, citations = [], []
+    for p, lines in pages.items():
+        if p <= toc:
+            continue
+        for i, a in enumerate(lines):
+            if re.match(
+                r"本次(?:竣工)?(?:环境保护|环保)?(?:设施)?验收(?:为|范围|包括|对象)", clean(a.text)
+            ):
+                declarations.append(a)
+            block = lines[i : i + 3]
+            if "《" in a.text and citation.search("".join(clean(b.text) for b in block)):
+                citations.extend(block)
+    if not citations or not declarations:
+        return
+    phases = {m[0] for a in declarations if (m := re.search(PHASE, clean(a.text)))}
+    if len(phases) > 1:
+        return
+    return title, next(iter(phases), ""), [a.asset_id for a in proof + citations + declarations]
+
+
 def identify(idx):
     lines = sorted((a for a in idx.assets if a.page <= 4 and a.kind in ("TXT","ROW","OCR")),
                    key=lambda a: a.page)
@@ -87,6 +155,17 @@ def identify(idx):
     front = "".join(clean(a.text) for a in cover)[:680]
     heading = cover_identity(idx) or {}
     names = _identity(idx)
+    decision = official_cover(cover, ORG)
+    scanned = any("_OCR_" in a.asset_id for a in cover)
+    eia_hint = (
+        scanned and re.search(r"环境影响报告[书表]|污染影响类", front[:110]) and "验收" not in front[:110]
+    )
+    if eia_hint:
+        # A cover may be illegible or the actual title table can follow many pages of declarations.
+        for line in idx.assets:
+            if 8 < line.page <= 20 and line.kind == "ROW" and "_OCR_" not in line.asset_id:
+                if m := re.fullmatch(r"(?:建设)?项目名称:?([^:;|。]{4,120}项目)", clean(line.text)):
+                    names.setdefault(m[1], []).append(line.asset_id)
     _corroborate_title(idx, names)
     ids, warnings = [], []
     # A printed project-name cell outranks competing OCR transcriptions.
@@ -109,7 +188,56 @@ def identify(idx):
                 title = m[1]
                 ids.append(a.asset_id)
                 break
-    company = _company(idx, lines, ids, warnings)
+    if decision and decision["kind"] == "环评批复":
+        title = decision["project"]
+        ids.extend(decision["ids"])
+    elif decision and not title and not primary:
+        title = decision["project"]
+        ids.extend(decision["ids"])
+    owner_ids = []
+    company = _company(idx, lines, owner_ids, warnings)
+    ids.extend(owner_ids)
+    if eia_hint and (not owner_ids or all("_OCR_" in i for i in owner_ids)):
+        full, refs = corroborated_owner(idx, ORG)
+        if full and company != full and (not company or (len(company) >= 7 and full.endswith(company))):
+            company = full
+            ids.extend(refs)
+            warnings.append("封面单位识别不全，已标出正文对建设单位的明确说明，请核对原件。")
+        if not company:
+            company, proof = owner_from_declarations(idx, ORG, title)
+            if company:
+                ids.extend(proof)
+                warnings.append("封面单位不清，已核对正文项目原名、委托声明及单位声明，请复核。")
+    event_year = None
+    if decision and decision["kind"] == "验收意见":
+        owner, event_year, proof = opinion_owner(cover, ORG)
+        if owner and (not company or normal(owner) == normal(company)):
+            company = owner
+            ids.extend(proof)
+    if decision and decision["kind"] == "环评批复":
+        recipients = decision["recipients"]
+        company = recipients[0] if len(recipients) == 1 else ""
+
+    if eia_hint and company and owner_ids and all("_OCR_" in ref for ref in owner_ids):
+        # A scan can lose or substitute a character. Do not use edit distance to join enterprises.
+        # An original labelled project cell and two independent owner declarations must agree.
+        if (candidate := re.match(r"^(" + ORG + r")", title)) and normal(candidate[1]) != normal(company):
+            exact = candidate[1]
+            original = [
+                ref for ref in names.get(title, []) if "_OCR_" not in ref and idx.get(ref).kind == "ROW"
+            ]
+            markers = ("我单位" + exact + "(统一社会信用代码", "我单位受" + exact + "(建设单位)")
+            confirmations = [
+                next(
+                    (a for a in idx.assets if a.page <= 20 and a.kind == "TXT" and marker in clean(a.text)),
+                    None,
+                )
+                for marker in markers
+            ]
+            if original and all(confirmations) and len({a.page for a in confirmations}) == 2:
+                ids.extend(original[:1] + [a.asset_id for a in confirmations])
+                warnings.append("封面转写单位与正文不符，按项目名称栏及两份建设单位声明列示，请回看原件。")
+                company = exact
     if m := re.match(r"^("+ORG+")(?!区|房|址|界|内|外)",title):
         # A masked cover can omit characters from the middle of the company.
         full = m[1]
@@ -121,6 +249,9 @@ def identify(idx):
         elif normal(company) != normal(full):
             warnings.append("封面单位与项目标题不一致，不自动跨档合并。")
             company = ""
+    if decision and decision["kind"] == "环评批复" and len(decision["recipients"]) > 1:
+        warnings.append("批复包含多个收件单位，需要核对项目主体。")
+        company = ""
     aliases = []
     numbers = set()
     for a in idx.assets:
@@ -136,21 +267,49 @@ def identify(idx):
             ids.append(a.asset_id)
     stage = infer_stage(idx)
     role = heading.get("document_kind") or STAGES.get(stage,"文种待确认")
-    if re.search(r"(?:活性炭更换|换炭|运行|活性炭运行)(?:记录|台账)",front[:90]):
+    if decision and decision["kind"] in ("环评批复", "验收意见"):
+        stage, role = decision["stage"], decision["kind"]
+    elif re.search(r"(?:活性炭更换|换炭|运行|活性炭运行)(?:记录|台账)",front[:90]):
         stage, role = "acceptance", "运行记录"
     elif heading.get("stage") != "eia" and re.search(r"验收(?:监测|调查)?(?:报告[表书]?|意见)|环保设施验收",front[:180]):
         stage = "acceptance"
         role = "验收意见" if "验收意见" in front[:180] else "验收报告"
-    elif stage == "unknown" and re.search(r"环境影响报告[书表]",front[:100]):
-        stage,role = "eia","环评报告"
-    phase = (re.search(PHASE, heading.get("phase") or "") or re.search(PHASE, title) or
-             re.search(r"(?:先行|分期|第?[一二三四五六七八九十\d]+(?:期|阶段))(?=\)?[\da-zA-Z.]{0,14}(?:竣工|验收))",
-                       front[:175]))
+    elif stage == "unknown" and (eia_hint or re.search(r"环境影响报告[书表]", front[:100])):
+        stage, role = "eia", "环评报告"
+    body_phase = ""
+    if stage == "unknown" and company and not title and not primary:
+        body = _acceptance_body(idx, company)
+        if body:
+            title, body_phase, proof = body
+            stage, role = "acceptance", "验收报告"
+            names[title] = proof
+            ids.extend(proof)
+            warnings.append("封面信息不完整，已核对验收目录、正文项目名称、建设单位及所引环评全称。")
+    phase = (
+        re.search(PHASE, body_phase or (decision or {}).get("phase") or heading.get("phase") or "")
+        or re.search(PHASE, title)
+        or re.search(
+            r"(?:先行|分期|第?[一二三四五六七八九十\d]+(?:期|阶段))(?=\)?[\da-zA-Z.]{0,14}(?:竣工|验收))",
+            front[:175],
+        )
+    )
     if not company or not title:
         warnings.append("企业或工程身份未读清，暂按独立文件保留。")
-    if len(numbers)>1:
+    if len(numbers) > 1:
         warnings.append("申报代码存在冲突，暂不合并。")
-    return dict(company=company, project=title, stage=stage, kind=role, year=_year(cover),
+    year = event_year or _year(cover)
+    if role == "环评批复":
+        signed = [
+            (a, m)
+            for a in idx.assets
+            if a.kind == "TXT" and a.page >= max(1, idx.n_pages - 1)
+            if (m := re.fullmatch(r"(20\d\d)年\d{1,2}月\d{1,2}日", clean(a.text)))
+        ]
+        year = None
+        if len(signed) == 1:
+            ids.append(signed[0][0].asset_id)
+            year = int(signed[0][1][1])
+    return dict(company=company, project=title, stage=stage, kind=role, year=year,
                 phase=phase[0] if phase else "", aliases=sorted(set(aliases)), numbers=sorted(numbers),
                 identity_ids=list(dict.fromkeys(ids + [a.asset_id for a in cover[:12]])),
                 titles=list(names), warnings=warnings)

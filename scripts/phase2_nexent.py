@@ -40,6 +40,14 @@ PROTECTED = [
     "evolution_governor",
 ]
 QUESTIONS = {
+    "park": "这一批企业里我该先跟进哪些问题，找谁核对什么记录？",
+    "bulletin": "武汉这份通报说“项目采用单一活性炭吸附方式处理挥发性有机物，未明确其碘值、装填量、更换周期等参数，废活性炭产生量有误”。园里有类似情况吗？",
+    "notice": "园里哪些旧档提到废活性炭，能直接说他们有问题吗？",
+    "approved": "请用已经审批生效的规则回头检查一下这批企业的档案。",
+    "basis": "百花验收报告里废气这笔账算得对吗？要让厂里核什么？",
+    "history": "百花这次交的设备清单和往年报的一样吗？",
+    "learning": "百花的材料里有什么新叫法可以留给下次审核？",
+    "package": "百花这包材料你帮我看一下，验收的东西交齐没有？",
     "equipment": "百花提交的先行验收材料和原环评对得上吗，哪些地方需要退回核实？",
     "conflict": "苍溪这份材料有没有自相矛盾的地方，凭这些数据能断定废气超标吗？",
     "risk": "百花环评里排气筒预测的排放浓度，能证明现在现场已经达标吗？对照哪些国家标准，还缺什么资料？",
@@ -96,7 +104,12 @@ def config(knowledge_id, scope):
         new_skills=spec.skill_manifest(),
         chief=spec.CHIEF,
         team=spec.TEAM,
-        revised=spec.routing_prompts(),
+        original=spec.V2_TEAM,
+        revised=spec.V2_PROMPTS,
+        park=spec.park_prompts(),
+        bounded=spec.bounded_prompts(),
+        review=spec.review_prompts(),
+        scoped=spec.scoped_prompts(),
         budget=spec.BUDGET,
     )
 
@@ -237,6 +250,9 @@ def evidence(trace):
     end = [e["ref"] for e in events if e["type"] == "subagent_end"]
     findings, submitted, confirmed, full = set(), set(), set(), set()
     verified_items = {}
+    park_items = []
+    readbacks = []
+    park_text = {}
     rejected_keys = set()
     for call in tools:
         if not call["success"]:
@@ -246,8 +262,25 @@ def evidence(trace):
             data = data["result"]
         args = call.get("args", {})
         project = args.get("project")
+        if call["name"] in {
+            "review_backscan",
+            "review_checklist",
+            "review_learning",
+            "review_repair",
+        } and isinstance(data, dict):
+            readbacks.append(dict(name=call["name"], args=args, digest=sha(data)))
         if isinstance(data, dict) and data.get("key") == project and project:
             findings.update((project, r["id"]) for r in data.get("findings", []) if r.get("id"))
+        if call["name"] == "review_priorities" and isinstance(data, dict):
+            for item in data.get("items", []):
+                if not item.get("id") or not item.get("key") or not item.get("verification"):
+                    continue
+                k = (item["key"], item["id"])
+                if k in park_text and park_text[k] != item["reason"]:
+                    rejected_keys.add(k)
+                park_text[k] = item["reason"]
+                findings.add(k)
+                park_items.append(item)
         if call["name"] == "review_verify":
             key = (project, args.get("finding"))
             submitted.add(key)
@@ -255,6 +288,7 @@ def evidence(trace):
                 isinstance(data, dict)
                 and data.get("id") == key[1]
                 and data.get("status") not in (None, "拒绝")
+                and (key not in park_text or data.get("text") == park_text[key])
             ):
                 gates = data.get("checks", {})
                 if (
@@ -301,6 +335,16 @@ def evidence(trace):
         model_skills=sum(e.get("name") == "read_skill_md" for e in events),
         invalid_calls=sum(not t["success"] for t in tools),
     )
+    # A correctly verified consumables ledger cannot answer a stack emission question.
+    q = trace.get("question", "")
+    if (
+        re.search(r"废气|排放浓度|排放量", q)
+        and not re.search(r"活性炭|吸附|换炭|用炭|废炭|通报|旧档|回查|治理设施", q)
+        and {"review_graph", "review_repair"}.intersection(calls)
+        and "review_standards" not in calls
+    ):
+        checks.update(wrong_subject=True, release_blocked=True)
+        confirmed.clear()
     # Keep the true stream only in the consented local experiment trace.
     # The interactive bridge must not relay unverified numbers or generate substitutes.
     return dict(
@@ -308,10 +352,32 @@ def evidence(trace):
         answer=answers[-1] if answers and not checks["release_blocked"] else "",
         tools=calls,
         verified_items=[item for key, item in verified_items.items() if key in confirmed],
+        readbacks=readbacks if not checks["release_blocked"] else [],
+        park_items=park_items if not checks["release_blocked"] and confirmed else [],
     )
 
 
-def run_request(question, scope, label="ask", *, ephemeral_url=None):
+def stalled_before_read(trace, result):
+    """Only a delegated loop re-reading the same Skill before any material was read."""
+    checks = result["checks"]
+    if (
+        result["tools"] != ["review_projects"]
+        or not all(checks[k] for k in ("completed", "scope", "delegated", "located"))
+        or any(
+            checks[k]
+            for k in ("read", "invalid_calls", "verification_called", "release_blocked", "observed_findings")
+        )
+    ):
+        return False
+    names = [
+        e.get("args", {}).get("skill_name")
+        for e in trace["events"]
+        if e.get("name") == "read_skill_md" and isinstance(e.get("args"), dict)
+    ]
+    return any(n and names.count(n) >= 6 for n in set(x for x in names if isinstance(x, str)))
+
+
+def run_request(question, scope, label="ask", *, ephemeral_url=None, trace_sink=None, recover=False):
     if not isinstance(question, str) or not 1 <= len(question.strip()) <= 1500:
         raise ValueError("Invalid question")
     cfg, binding = load_config()
@@ -322,12 +388,19 @@ def run_request(question, scope, label="ask", *, ephemeral_url=None):
         if (
             label != "ask"
             or not isinstance(ephemeral_url, str)
-            or not re.fullmatch(r"http://host\.docker\.internal:8914/[0-9a-f]{32}/sse", ephemeral_url)
+            or not re.fullmatch(r"http://host\.docker\.internal:891[457]/[0-9a-f]{32}/sse", ephemeral_url)
         ):
             raise ValueError("Invalid temporary endpoint")
         cfg = dict(cfg, **approved(scope["sha256"], scope["revision"]), ephemeral_url=ephemeral_url)
     trace = worker("run", cfg, binding=binding, question=question.strip())
-    result = evidence(trace)
+    if trace_sink is not None:
+        trace_sink(dict(trace, question=question))
+    result = evidence(dict(trace, question=question))
+    if recover and ephemeral_url and trace_sink is None and stalled_before_read(trace, result):
+        # Same grant, same question, a new runtime context. Never discard failed verification.
+        second = worker("run", cfg, binding=binding, question=question.strip())
+        result = evidence(dict(second, question=question))
+        result["recovered_from_skill_loop"] = True
     if label != "ask":
         folder = Path(tempfile.mkdtemp(prefix=label + "-", dir=WORK))
         write(folder / "trace.json", dict(trace, question=question))
@@ -385,9 +458,7 @@ def main():
         if worker("inspect", cfg) != binding:
             raise RuntimeError("Binding drift")
         if args.inspect:
-            print(
-                "Scope and roles verified", cfg["revision"], len(cfg["sha256"]), worker("snapshot", cfg)
-            )
+            print("Scope and roles verified", cfg["revision"], len(cfg["sha256"]), worker("snapshot", cfg))
         if args.run:
             for name in QUESTIONS if args.run == "all" else [args.run]:
                 run_request(QUESTIONS[name], cfg, label=name)

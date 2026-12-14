@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pdfplumber
 
+from .pdf_layers import reading_layer, repeated_layers
+
 def norm_text(s: str) -> str:
     """只规范化康熙部首（U+2F00–2FDF）与 CJK 兼容字（U+F900–FAFF），如“⽣”→“生”；全角标点保持原样。"""
     import unicodedata
@@ -102,14 +104,22 @@ def _is_table_row(line: dict, page_width: float, min_gaps: int = 1) -> bool:
 
 
 def build_index(pdf_path: str | Path, project_code: str,
-                pages: list[int] | None = None, *, tables: dict | None = None) -> AssetIndex:
+                pages: list[int] | None = None, *, tables: dict | None = None, layers: dict | None = None) -> AssetIndex:
     pdf_path = Path(pdf_path)
     with pdfplumber.open(pdf_path) as pdf:
         idx = AssetIndex(project_code, pdf_path.name, len(pdf.pages))
         page_nums = pages or list(range(1, len(pdf.pages) + 1))
         previous = None
+        patterns = repeated_layers(pdf, page_nums)
         for pn in page_nums:
-            page = pdf.pages[pn - 1]
+            original = pdf.pages[pn - 1]
+            page, from_ocr, diagonal, hidden = reading_layer(original, patterns)
+            if layers is not None:
+                if diagonal:
+                    layers.setdefault("diagonal", []).append(pn)
+                if from_ocr or hidden:
+                    layers.setdefault("ocr" if from_ocr else "hidden", []).append(pn)
+            text_tag = "OCR_EMBEDDED" if from_ocr else "TXT"
             lines = page.extract_text_lines(return_chars=True)
             cur_table, cur_title, row_no = None, None, 0
             for li, line in enumerate(lines, start=1):
@@ -118,7 +128,9 @@ def build_index(pdf_path: str | Path, project_code: str,
                     continue
                 bbox = [round(line["x0"], 1), round(line["top"], 1),
                         round(line["x1"], 1), round(line["bottom"], 1)]
-                m = CAPTION_RE.match(text)
+                # An embedded transcription stays a marked OCR line. It must
+                # never acquire an unmarked native table/cell evidence ID.
+                m = CAPTION_RE.match(text) if not from_ocr else None
                 if m:
                     cur_table = re.sub(r"\s|[－—]", lambda s: "" if s.group().isspace() else "-", m.group(1))
                     cur_title, row_no = m.group(2).strip(), 0
@@ -141,10 +153,10 @@ def build_index(pdf_path: str | Path, project_code: str,
                     continue
                 else:
                     cur_table = None
-                idx.add(Asset(f"{project_code}_P{pn:03d}_TXT_L{li:03d}", pn, "TXT", text, bbox))
+                idx.add(Asset(f"{project_code}_P{pn:03d}_{text_tag}_L{li:03d}", pn, "TXT", text, bbox))
             if tables is not None:
-                previous = _add_page_tables(idx, page, pn, tables, previous)
-            page.close()
+                previous = None if from_ocr else _add_page_tables(idx, page, pn, tables, previous)
+            original.close()
     return idx
 
 
@@ -158,10 +170,12 @@ def add_struct_tables(idx: AssetIndex, pdf_path: str | Path, pages: list[int] | 
     tables: dict[str, list[list[Asset | None]]] = {}
     previous = None
     with pdfplumber.open(pdf_path) as pdf:
-        for pn in pages or range(1, len(pdf.pages) + 1):
-            page = pdf.pages[pn - 1]
-            previous = _add_page_tables(idx, page, pn, tables, previous, max_cell_chars)
-            page.close()
+        nums = pages or range(1, len(pdf.pages) + 1)
+        patterns = repeated_layers(pdf, nums)
+        for pn in nums:
+            page, from_ocr, _, _ = reading_layer(pdf.pages[pn - 1], patterns)
+            previous = None if from_ocr else _add_page_tables(idx, page, pn, tables, previous, max_cell_chars)
+            pdf.pages[pn - 1].close()
     return tables
 
 

@@ -8,6 +8,10 @@ import re
 
 from ecoaudit.intake_identity import identify, normal, STAGES
 from ecoaudit.intake_changes import changes
+from ecoaudit.intake_decisions import (
+    letter_matches, period_discrepancies, period_repeats, production_changes, volume_changes, wastewater_changes,
+)
+from ecoaudit.intake_procurement import add_explicit_fills, procurement_title
 from ecoaudit.intake_equipment import inventory
 from ecoaudit.intake_facts import attach_outlets, clean, fact, mass, observations
 
@@ -42,6 +46,11 @@ def analyse(idx):
         candidates=[],
         facts=[],
     )
+    if doc["stage"] == "unknown" and procurement_title(idx):
+        doc.update(stage="procurement", kind="采购")
+    if doc["kind"] in ("环评批复", "验收意见"):
+        # An approval or opinion is not an independent design, measurement or operating record.
+        return doc
     if doc["kind"] == "运行记录":
         doc["facts"] = list(_log(idx))
     elif doc["stage"] in ("eia", "acceptance"):
@@ -50,6 +59,7 @@ def analyse(idx):
                 doc["candidates"].append(f)
             else:
                 doc["facts"].append(f)
+    add_explicit_fills(doc, idx)
     attach_outlets(idx, doc["facts"])
     if not doc["facts"]:
         doc["warnings"].append("未定位到可直接核实的活性炭参数，不能按零填报。")
@@ -231,14 +241,21 @@ def _project(group, load):
     slots = {s: [x["code"] for x in group if x["stage"] == s] for s in STAGES}
     checks, equipment, written_changes = [], [], []
 
-    def record(text, *evidence):
+    def record(text, *evidence, **detail):
         if text not in {x["text"] for x in checks}:
-            checks.append(dict(text=text, evidence=[_proof(doc, f) for doc, f in evidence]))
+            checks.append(dict(text=text, evidence=[_proof(doc, f) for doc, f in evidence], **detail))
 
-    plans = [x for x in group if x["stage"] == "eia"]
-    acc = [x for x in group if x["stage"] == "acceptance" and x["kind"] != "运行记录"]
+    approvals = [x for x in group if x["kind"] == "环评批复"]
+    opinions = [x for x in group if x["kind"] == "验收意见"]
+    plans = [x for x in group if x["stage"] == "eia" and x["kind"] != "环评批复"]
+    acc = [x for x in group if x["stage"] == "acceptance" and x["kind"] not in ("运行记录", "验收意见")]
     logs = [x for x in group if x["kind"] == "运行记录"]
     _computed(group, record)
+    for report in acc:
+        for text, refs, metadata in period_discrepancies(report, load(report["code"])):
+            record(text, *refs, **metadata)
+        for text, refs, metadata in period_repeats(report, load(report["code"])):
+            record(text, *refs, **metadata)
     if len(plans) == len(acc) == 1:
         a, b = plans[0], acc[0]
         if b["phase"] and not a["phase"]:
@@ -249,6 +266,19 @@ def _project(group, load):
             record("验收早于本次环评，不能当作该环评的后续验收。")
         else:
             left, right = load(a["code"]), load(b["code"])
+            for text, refs, metadata in volume_changes(
+                a,
+                b,
+                left,
+                right,
+                (approvals if len(approvals) == 1 else []) + (opinions if len(opinions) == 1 else []),
+                load,
+            ):
+                record(text, *refs, **metadata)
+            for text, refs, metadata in production_changes(a, b, left, right):
+                record(text, *refs, **metadata)
+            for text, refs, metadata in wastewater_changes(a, b, left, right):
+                record(text, *refs, **metadata)
             equipment = inventory(left, right)
             written_changes = changes(left, right)
             if written_changes:
@@ -318,10 +348,14 @@ def _project(group, load):
                     )
     elif len(plans) > 1 or len(acc) > 1:
         record("存在多个同阶段版本，分别保留。需明确适用版本才能做跨期差额计算。")
+    for text, refs, metadata in letter_matches(approvals, acc + opinions, load):
+        record(text, *refs, **metadata)
     links = []
     for log in logs:
         for entry in log["facts"]:
             # Only compare an explicitly identified device with a single design mass.
+            if slots["procurement"] and (len(logs) != 1 or not entry.get("single_assembly")):
+                continue
             if len(plans) != 1 or plans[0]["phase"] != log["phase"]:
                 continue
             plan = plans[0]
@@ -332,7 +366,8 @@ def _project(group, load):
                 for r in plan["facts"]
                 if r["field"] == "fill_kg"
                 and r["facility"] == entry["facility"]
-                and r["scope"] in ("整套", "一次装填", "单次", "未注明")
+                and (not slots["procurement"] or r.get("single_assembly"))
+                and r["scope"] in ("整套", "一次装填", "单次", "未注明", "整套单次")
                 and r["role"] == "环评设计"
             ]
             if len({r["value"] for r in refs}) == 1:
@@ -349,8 +384,18 @@ def _project(group, load):
         action = "请向建设单位索取清晰封面和项目基本信息页，核对企业全称、项目名称、日期与分期。"
     elif len(plans) > 1 or len(acc) > 1:
         action = "请档案管理员确认本次适用版本、批复号及对应验收范围。"
+    elif not plans and approvals:
+        action = "本批已有环评批复，请补充批复所对应的环评报告及设备清单。"
     elif not plans:
         action = "请企业项目负责人提供本工程对应的环评批复及设备清单，注明分期和项目代码。"
+    elif any(r.get("kind") == "equipment_volume" for r in checks):
+        action = "请设备负责人核对设备铭牌、实际投料记录和配套废气收集能力。"
+    elif any(r.get("kind") == "production_scope" for r in checks):
+        action = "请项目负责人核对本次验收范围与分期投产清单。"
+    elif any(r.get("kind")=="wastewater_route" for r in checks):
+        action = "请环保负责人核对废水管线竣工图、分流记录和接收设施的负荷。"
+    elif slots["procurement"]:
+        action = "请采购和运维负责人核对合同版本、设施编号、整套单次装填口径及到货和当次称重记录。采购要求不能证明已投用。"
     elif any("不同位置" in x["text"] for x in checks):
         action = "请运维负责人提供逐箱装填记录，列出日期、设施编号、单箱与整套质量，核对两处口径。"
     elif links:

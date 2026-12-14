@@ -7,6 +7,7 @@ import re
 import yaml
 
 from ecoaudit.intake_facts import clean
+from ecoaudit.review_basis import denominator_conflicts, describe_basis
 
 CATALOG = Path(__file__).resolve().parents[1] / "domains/eco_eia/emission_review.yaml"
 CONTEXT = "原报告编制时与本次复核分开。地方标准、审批条件、许可限值及监测工况须另核。"
@@ -98,19 +99,55 @@ def _permit(idx):
             yield (m[1], m[2], m[3]), m[4], Decimal(m[5]) * (1 if m[6] == "kg" else 1000), a
 
 
+# Use an industry declaration, not the presence of a standards table (which
+# itself lists every resin type and all exceptions). A converter is not a
+# resin producer merely because it buys resin.
+PLASTICS = re.compile(
+    r"行业类别[:为]?(?:C?292\d?|塑料制品业)|本项目(?:属于|为)(?:C?292\d?|塑料制品业)|(?:^|[、,;])C292\d(?!\d)"
+)
+PRODUCER = re.compile(
+    r"行业类别[:为]?(?:C?2651|初级形态塑料及合成树脂制造)|本项目(?:属于|为)C?2651|(?:^|[、,;])C2651(?!\d)"
+)
+RESIN_SOURCE = re.compile(r"(?:树脂合成|聚合|缩聚)废气")
+PLASTIC_SOURCE = re.compile(r"(?:注塑|挤塑|吸塑|吹塑|造粒|挤出)废气")
+UNIT_EXCLUSION = "https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqgdwrywrwpfbz/201505/W020240612354056402310.pdf#page=20"
+
+
+def _unit_scope(rows, basis):
+    """GB 31572 §5.6 and tables 4/5. Only enable kg/t for a bound resin-production line."""
+    industry = {}
+    for a in rows:
+        t = clean(a.text)
+        if re.search("原有工程|其他项目|历史项目|原项目", t):
+            continue
+        if PLASTICS.search(t):
+            industry.setdefault("plastics", a)
+        if PRODUCER.search(t):
+            industry.setdefault("resin", a)
+    t = clean(basis.text)
+    if industry.keys() == {"plastics"} and PLASTIC_SOURCE.search(t) and not RESIN_SOURCE.search(t):
+        return "excluded_plastics", list(industry.values())
+    if industry.keys() == {"resin"} and RESIN_SOURCE.search(t) and not PLASTIC_SOURCE.search(t):
+        if "有机硅树脂" in t:
+            return "excluded_silicone", list(industry.values())
+        if re.search(r"(?:聚丙烯|聚乙烯|聚苯乙烯|ABS)树脂", t, re.I):
+            return "resin_production", list(industry.values())
+    return "unconfirmed", list(industry.values())
+
+
 def _resin_screen(idx, rows, standard, add, cutoff):
     """Use the report's declared table for a conditional check, not a jurisdiction decision."""
     routes = {}
     for a in rows:
         t = clean(a.text)
-        unit = re.search(r"(注塑|挤塑|吸塑|吹塑|造粒|挤出)废气", t)
+        unit = re.search(r"(注塑|挤塑|吸塑|吹塑|造粒|挤出|树脂合成|聚合|缩聚)废气", t)
         outlets = set(re.findall(r"DA\d{3,5}", t))
         tables = set(re.findall(r"31572[-—−]2015.{0,25}?表([45])", t))
         if (
             unit
             and len(outlets) == len(tables) == 1
             and "非甲烷总烃" in t
-            and "活性炭" in t
+            and ("活性炭" in t or RESIN_SOURCE.search(t))
             and not re.search("无组织|厂界|原有|故障|事故|焚烧", t)
         ):
             routes.setdefault((unit[1], outlets.pop(), tables.pop()), a)
@@ -124,6 +161,7 @@ def _resin_screen(idx, rows, standard, add, cutoff):
         if (
             other
             and "活性炭" in t
+            and "活性炭" in basis.text
             and process not in other[1]
             and other[1] in {"喷涂", "喷漆", "烘干", "涂装", "印刷", "调漆", "涂布", "粘合"}
         ):
@@ -204,19 +242,37 @@ def _resin_screen(idx, rows, standard, add, cutoff):
             if a.kind == "ROW" and re.search(r"单位产品非甲烷总烃排放量.*kg/t", clean(a.text), re.I)
         ]
         for a in rows:
-            if a.kind != "ROW" or (a.page, a.table) != key or len(limits) != 1:
+            if a.kind != "ROW" or (a.page, a.table) != key:
                 continue
             if m := re.fullmatch(
                 r"单位产品(?:非甲烷总烃)?有组织排放量[:为]?(" + N + r")kg/t", clean(a.text), re.I
             ):
+                scope, identities = _unit_scope(rows, basis)
+                if scope != "resin_production":
+                    why = {
+                        "excluded_plastics": "按现行 GB 31572 第5.6条，塑料制品工业不适用表4、表5的单位产品非甲烷总烃排放量指标。",
+                        "excluded_silicone": "表4、表5的单位产品非甲烷总烃排放量指标排除有机硅树脂，需另查氯化氢要求。",
+                        "unconfirmed": "单位产品指标涉及的行业、树脂种类或生产设施范围未核清。请先区分树脂生产和塑料制品加工。",
+                    }[scope]
+                    add(
+                        f"第{a.page}页记载单位产品有组织排放量 {m[1]} kg/t。{why}保留原值，不作该项限值比较。排放浓度和无组织要求另核。",
+                        evidence(idx, a),
+                        evidence(idx, *identities, basis),
+                        standard="resin",
+                        screen="unit_scope",
+                        unit_scope=scope,
+                    )
+                    continue
                 cap = standard[alt + "_kg_t"]
-                if not re.search(r"(?<![\d.])" + re.escape(cap) + r"(?![\d.])", clean(limits[0].text)):
+                if len(limits) != 1 or not re.search(
+                    r"(?<![\d.])" + re.escape(cap) + r"(?![\d.])", clean(limits[0].text)
+                ):
                     continue
                 numeric(
                     m[1],
                     "kg/t",
                     cap,
-                    evidence(idx, limits[0], a),
+                    evidence(idx, *identities, limits[0], a),
                     "表列单位产品有组织排放量",
                     "请确认污染物归属、产量分母、树脂种类及表注等效条件。",
                 )
@@ -254,7 +310,7 @@ def assess(documents, indexes):
             continue
         if resin and (not rubber or anchor(r"31572[-—−]2015.{0,20}(?:表[45]|修改单|限值)")):
             code = "resin"
-            standard = refs[code] = cfg[code]
+            standard = refs[code] = {**cfg[code], "scope_5_6": UNIT_EXCLUSION}
             if doc["stage"] == "eia":
                 _resin_screen(idx, text, standard, add, Decimal(str(cfg["review_margin"])))
             explicit = anchor(r"31572[-—−]2015.{0,15}表[45]")
@@ -294,6 +350,15 @@ def assess(documents, indexes):
         found = False
         for point, anchors, values, declared, process in _measurement_groups(idx, rubber):
             a = anchors[-1]
+            if doc["stage"] == "acceptance":
+                for replay, records in denominator_conflicts(idx, point, anchors):
+                    add(
+                        describe_basis(a.page, replay),
+                        evidence(idx, *records),
+                        screen="basis_conflict",
+                        priority=0,
+                        basis_replay=replay,
+                    )
             candidates = [
                 (p, b)
                 for p, b in outlet_proc.items()
@@ -415,7 +480,7 @@ def assess(documents, indexes):
             + "请查项目审批日期、建设性质及所涉条款。"
         )
         coverage.append(
-            "GB 31572—2015（含2024年修改单）5.6、表4/5仅按原件所引表初筛。单位产品项排除有机硅树脂，另查表注c、d去除效率及火焰区处理等效条件。"
+            "GB 31572—2015（含2024年修改单）5.6、表4/5仅按原件所引表初筛。塑料制品工业排除单位产品非甲烷总烃指标。合成树脂生产另排除有机硅树脂，另查表注c、d去除效率及火焰区处理等效条件。"
         )
     if "rubber" in refs:
         coverage.append(
@@ -425,5 +490,7 @@ def assess(documents, indexes):
         coverage.append("缺少同污染物、同排口、同年度的完整许可量与实排量，不能判定年总量。")
     coverage.append("排放速率、无组织排放仍需对应限值及监测记录，不能用有组织浓度或用炭量代替。")
     if not refs:
-        coverage.insert(0, "本次未匹配到已核实的行业标准条款，请补充行业、排放工序、执行标准与监测原表。")
+        coverage.insert(
+            0, "本次未匹配到已核实的行业标准条款，请补充行业、排放工序、执行标准与监测原表。"
+        )
     return sorted(issues, key=lambda r: r["priority"]), refs, coverage
