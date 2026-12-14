@@ -1,5 +1,9 @@
 # 环评智核 · EcoAudit-Agent
 
+**初赛产品设计 · 第一阶段审阅稿**　[下一期废活性炭，照旧安排够吗？](docs/phase1/README.md) · [公开案例与依据](docs/phase1/research.md) · [已通过的五阶段计划](docs/EcoAudit_3.0_Preliminary_Plan.md)
+
+以下是现有运行版本的说明。第一阶段的交互原型与拟议流程还没有接入运行版本。
+
 **面向工业涂装项目的环评送审前复核助手**　｜　华为 ICT 大赛创新赛 · 赛题三　｜　ModelEngine Nexent
 
 **Day 11–12**　[自然提问与冻结盲测验收](docs/day11-12.md) · [单体与分层实机对照](docs/day11-12-orchestration.md) · [四级消融](docs/day11-12-blindtest.md) · [真人建图计时](docs/day11-12-effort.md)
