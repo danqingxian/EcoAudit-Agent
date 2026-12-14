@@ -561,6 +561,7 @@ function renderEvolve(E){
 
 function renderUpload(U) {
   $("#app").innerHTML=`<div class="wrap up"><div class="crumb"><a href="${esc(L.home)}">报告</a> / 上传</div><h1>上传待核查报告</h1>
+    ${EA.static ? "" : `<p><a class="btn" href="/intake">多份报告一起核查 · 环评与验收对照 →</a></p>`}
     <p class="lede">每次提交一份完整环评报告，可另附同项目的设备清单。优先使用含文字层的 PDF，扫描件请先识别文字。</p>
     <form id="upf"><label class="drop" id="drop">
       <input type="file" id="file" name="file" aria-label="选择报告文件" accept="${esc(U.allowed.join(","))}" required>

@@ -1,0 +1,197 @@
+{
+  "page_budget": 4,
+  "text_only": true,
+  "candidates_require_review": true,
+  "reader_sha256": "cbb1b063d22c12523bd0b64c9c691bd3c3d4fcaf61319e9c11fe971f1b101a32",
+  "samples": {
+    "S1": {
+      "sha256": "d4daecaaa400bf141337ec98876582b7558516c81566fc6ecb3d8ee09ccfbfec",
+      "calls": 4,
+      "completed": 4,
+      "failed": 0,
+      "reader_errors": 0,
+      "proposed": 6,
+      "retained": 3,
+      "rejected_or_duplicate": 3,
+      "local": [
+        {
+          "page": 50,
+          "field": "cycles",
+          "value": 4.0,
+          "unit": "次/年",
+          "occurrences": 1
+        },
+        {
+          "page": 50,
+          "field": "fill_kg",
+          "value": 1718.5,
+          "unit": "kg",
+          "occurrences": 1
+        },
+        {
+          "page": 50,
+          "field": "fill_kg",
+          "value": 3437.0,
+          "unit": "kg",
+          "occurrences": 1
+        },
+        {
+          "page": 64,
+          "field": "waste_kg_y",
+          "value": 15033.2,
+          "unit": "kg/年",
+          "occurrences": 1
+        },
+        {
+          "page": 66,
+          "field": "waste_kg_y",
+          "value": 15033.2,
+          "unit": "kg/年",
+          "occurrences": 1
+        },
+        {
+          "page": 78,
+          "field": "waste_kg_y",
+          "value": 0.0,
+          "unit": "kg/年",
+          "occurrences": 1
+        },
+        {
+          "page": 78,
+          "field": "waste_kg_y",
+          "value": 15033.2,
+          "unit": "kg/年",
+          "occurrences": 1
+        }
+      ],
+      "semantic_candidates": [
+        {
+          "page": 64,
+          "field": "waste_kg_y",
+          "value": 15033.2,
+          "unit": "kg/年",
+          "occurrences": 1
+        },
+        {
+          "page": 66,
+          "field": "waste_kg_y",
+          "value": 15033.2,
+          "unit": "kg/年",
+          "occurrences": 1
+        },
+        {
+          "page": 78,
+          "field": "waste_kg_y",
+          "value": 15033.2,
+          "unit": "kg/年",
+          "occurrences": 1
+        }
+      ]
+    },
+    "S3": {
+      "sha256": "ff3a85525324d72b8b5a8ed72adac2cd94ca0361b42b809916a69b1eea66b96e",
+      "calls": 4,
+      "completed": 4,
+      "failed": 0,
+      "reader_errors": 0,
+      "proposed": 8,
+      "retained": 8,
+      "rejected_or_duplicate": 0,
+      "local": [
+        {
+          "page": 81,
+          "field": "cycles",
+          "value": 1.0,
+          "unit": "次/年",
+          "occurrences": 3
+        },
+        {
+          "page": 81,
+          "field": "fill_kg",
+          "value": 500.0,
+          "unit": "kg",
+          "occurrences": 1
+        },
+        {
+          "page": 81,
+          "field": "fill_kg",
+          "value": 2000.0,
+          "unit": "kg",
+          "occurrences": 2
+        },
+        {
+          "page": 81,
+          "field": "waste_kg_y",
+          "value": 1058.38,
+          "unit": "kg/年",
+          "occurrences": 1
+        },
+        {
+          "page": 81,
+          "field": "waste_kg_y",
+          "value": 4059.34,
+          "unit": "kg/年",
+          "occurrences": 1
+        },
+        {
+          "page": 81,
+          "field": "waste_kg_y",
+          "value": 4233.52,
+          "unit": "kg/年",
+          "occurrences": 1
+        },
+        {
+          "page": 81,
+          "field": "waste_kg_y",
+          "value": 9350.0,
+          "unit": "kg/年",
+          "occurrences": 1
+        },
+        {
+          "page": 81,
+          "field": "waste_kg_y",
+          "value": 9351.24,
+          "unit": "kg/年",
+          "occurrences": 1
+        },
+        {
+          "page": 101,
+          "field": "waste_kg_y",
+          "value": 9350.0,
+          "unit": "kg/年",
+          "occurrences": 1
+        }
+      ],
+      "semantic_candidates": [
+        {
+          "page": 81,
+          "field": "cycles",
+          "value": 1,
+          "unit": "次/年",
+          "occurrences": 3
+        },
+        {
+          "page": 81,
+          "field": "fill_kg",
+          "value": 500.0,
+          "unit": "kg",
+          "occurrences": 1
+        },
+        {
+          "page": 81,
+          "field": "fill_kg",
+          "value": 2000.0,
+          "unit": "kg",
+          "occurrences": 2
+        },
+        {
+          "page": 101,
+          "field": "waste_kg_y",
+          "value": 9350.0,
+          "unit": "kg/年",
+          "occurrences": 2
+        }
+      ]
+    }
+  }
+}

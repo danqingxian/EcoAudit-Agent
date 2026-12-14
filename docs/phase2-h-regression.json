@@ -1,0 +1,276 @@
+{
+  "experiment": "已开箱旧组回归，非首次泛化成绩",
+  "first_record_sha256": "a261e90afa890188d14ce000f700aad5910b0479c95187bfbdb0bf81bf8ba3ef",
+  "first_revision": "81da67d6797a967f1c6e5ccae616a4598c83a94c",
+  "baseline_revision": "d2a3086ac95738af792a1edeba2f87bef52c6379",
+  "totals": {
+    "documents": 11,
+    "groups": 8,
+    "refused_pairs": 52,
+    "joint_identity": 11,
+    "dates": 10,
+    "date_targets": 10,
+    "phase": 2,
+    "phase_targets": 2,
+    "first_stage": 9,
+    "before_stage": 11,
+    "after_stage": 11,
+    "reference_count": 34,
+    "before": 13,
+    "after": 34
+  },
+  "documents": {
+    "H1A": {
+      "stage": "eia",
+      "first_stage": "eia",
+      "before_stage": "eia",
+      "expected_stage": "eia",
+      "identity_match": true,
+      "phase": "",
+      "year": 2026,
+      "reference_count": 15,
+      "before": 1,
+      "after": 15,
+      "missed": [],
+      "review_only": []
+    },
+    "H1B": {
+      "stage": "acceptance",
+      "first_stage": "acceptance",
+      "before_stage": "acceptance",
+      "expected_stage": "acceptance",
+      "identity_match": true,
+      "phase": "",
+      "year": 2024,
+      "reference_count": 1,
+      "before": 0,
+      "after": 1,
+      "missed": [],
+      "review_only": []
+    },
+    "H2A": {
+      "stage": "eia",
+      "first_stage": "acceptance",
+      "before_stage": "eia",
+      "expected_stage": "eia",
+      "identity_match": true,
+      "phase": "",
+      "year": null,
+      "reference_count": 0,
+      "before": 0,
+      "after": 0,
+      "missed": [],
+      "review_only": []
+    },
+    "H2B": {
+      "stage": "acceptance",
+      "first_stage": "acceptance",
+      "before_stage": "acceptance",
+      "expected_stage": "acceptance",
+      "identity_match": true,
+      "phase": "第二阶段",
+      "year": 2017,
+      "reference_count": 0,
+      "before": 0,
+      "after": 0,
+      "missed": [],
+      "review_only": []
+    },
+    "H3A": {
+      "stage": "eia",
+      "first_stage": "unknown",
+      "before_stage": "eia",
+      "expected_stage": "eia",
+      "identity_match": true,
+      "phase": "",
+      "year": 2022,
+      "reference_count": 0,
+      "before": 0,
+      "after": 0,
+      "missed": [],
+      "review_only": []
+    },
+    "H3B": {
+      "stage": "acceptance",
+      "first_stage": "acceptance",
+      "before_stage": "acceptance",
+      "expected_stage": "acceptance",
+      "identity_match": true,
+      "phase": "",
+      "year": 2022,
+      "reference_count": 0,
+      "before": 0,
+      "after": 0,
+      "missed": [],
+      "review_only": []
+    },
+    "H4A": {
+      "stage": "acceptance",
+      "first_stage": "acceptance",
+      "before_stage": "acceptance",
+      "expected_stage": "acceptance",
+      "identity_match": true,
+      "phase": "",
+      "year": 2026,
+      "reference_count": 1,
+      "before": 0,
+      "after": 1,
+      "missed": [],
+      "review_only": []
+    },
+    "H4B": {
+      "stage": "acceptance",
+      "first_stage": "acceptance",
+      "before_stage": "acceptance",
+      "expected_stage": "acceptance",
+      "identity_match": true,
+      "phase": "",
+      "year": 2026,
+      "reference_count": 0,
+      "before": 0,
+      "after": 0,
+      "missed": [],
+      "review_only": []
+    },
+    "H5A": {
+      "stage": "eia",
+      "first_stage": "eia",
+      "before_stage": "eia",
+      "expected_stage": "eia",
+      "identity_match": true,
+      "phase": "二期",
+      "year": 2025,
+      "reference_count": 3,
+      "before": 1,
+      "after": 3,
+      "missed": [],
+      "review_only": []
+    },
+    "H6A": {
+      "stage": "eia",
+      "first_stage": "eia",
+      "before_stage": "eia",
+      "expected_stage": "eia",
+      "identity_match": true,
+      "phase": "",
+      "year": 2024,
+      "reference_count": 9,
+      "before": 8,
+      "after": 9,
+      "missed": [],
+      "review_only": [
+        "原有工程"
+      ]
+    },
+    "H7A": {
+      "stage": "eia",
+      "first_stage": "eia",
+      "before_stage": "eia",
+      "expected_stage": "eia",
+      "identity_match": true,
+      "phase": "",
+      "year": 2023,
+      "reference_count": 5,
+      "before": 3,
+      "after": 5,
+      "missed": [],
+      "review_only": [
+        "多列口径待核",
+        "原有工程"
+      ]
+    }
+  },
+  "grouping": [
+    {
+      "codes": [
+        "H1A"
+      ],
+      "equipment_rows": 0
+    },
+    {
+      "codes": [
+        "H1B"
+      ],
+      "equipment_rows": 0
+    },
+    {
+      "codes": [
+        "H2A",
+        "H2B"
+      ],
+      "equipment_rows": 0
+    },
+    {
+      "codes": [
+        "H3A",
+        "H3B"
+      ],
+      "equipment_rows": 0
+    },
+    {
+      "codes": [
+        "H4A",
+        "H4B"
+      ],
+      "equipment_rows": 0
+    },
+    {
+      "codes": [
+        "H5A"
+      ],
+      "equipment_rows": 0
+    },
+    {
+      "codes": [
+        "H6A"
+      ],
+      "equipment_rows": 0
+    },
+    {
+      "codes": [
+        "H7A"
+      ],
+      "equipment_rows": 0
+    }
+  ],
+  "written_comparisons": {
+    "H2": {
+      "reference": 2,
+      "returned": 2,
+      "correct": 2,
+      "pages": [
+        2,
+        6
+      ],
+      "missed": []
+    },
+    "H3": {
+      "reference": 10,
+      "returned": 9,
+      "correct": 9,
+      "pages": [
+        4,
+        2
+      ],
+      "missed": [
+        "减少项 · CO2电焊机"
+      ]
+    }
+  },
+  "method": [
+    "逐一核对 11 份原件、首次记录和首次 OCR 索引 SHA-256。同一缓存分别交给旧版和当前程序。未重跑 OCR。",
+    "企业全称和工程题名联合比对。日期仅计明确署年或验收日期，分期仅计两个明确标注。首次阶段沿用封存记录。",
+    "按人工读页选定的正例核对字段、归一单位、数值、物理页与原件资产锚点，跨页续表按数值页。同一记录复述只计一次。",
+    "有季度周期时按全年连续运行折算次数。未标注的表项不计，不统计总体精确率、设施配对或工程能力达标率。",
+    "书面分期和设备增减另按名称、方向、型号、两侧数量、单位与页码核对，不计入设备存量行或活性炭字段。"
+  ],
+  "review_notes": {
+    "H1": "两个不同项目。环评第 308 页按 7 个工序列核对。验收第 48 页体积不换算质量，第 54 页产废周期不当作换炭周期。",
+    "H2": "补充分析第 2 页与验收第 6 页有分期测试间数量。全厂规模不可与第二阶段作差。补充分析引用的历史验收年不作编制年。",
+    "H3": "第 4 页与第 2 页的设备增减不作存量。电焊机在扫描件识别为 C02，验收意见的 CO 与下标 2 分行，原页复核可辨，自动对照仍未匹配。",
+    "H4": "两份均为验收材料。报告第 25 页列单位，第 26 页列废炭数量。不能推为两阶段变化。",
+    "H5": "第 1 页 OCR 误作一期，第 11 页项目名称栏和第 18 页正文为二期。第 55 页用炭与废炭分列。",
+    "H6": "第 65–66、69、86 页区分注塑、危废暂存和全厂合计。第 42 页为改造前工程。",
+    "H7": "第 55 页一级和二级分别保留。二级是否为整套仍需补证。第 33、66 页不得以旧工程或混列值覆盖本项目。"
+  }
+}

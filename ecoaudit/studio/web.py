@@ -145,6 +145,8 @@ def register(mcp, out_dir: Path, reports_dir: Path, sse_url: str = "", n_tools: 
     out_dir, reports_dir = Path(out_dir), Path(reports_dir)
     ev_dir = out_dir / "evidence"
     img_url = lambda name: f"/evidence/{name}"  # noqa: E731
+    from ecoaudit.studio import intake
+    intake.register(mcp, out_dir)
     manual.register(mcp, out_dir, TOKEN, reports_dir)
     lifecycle.register(mcp, out_dir, reports_dir)
     sandbox.register(mcp, out_dir, reports_dir)

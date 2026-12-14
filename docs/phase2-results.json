@@ -1,0 +1,702 @@
+{
+  "first_sha256": "62a168d32cae310a0e9fd50ad3ad5b2425838a7db695926ad7e8b5424e57908b",
+  "archive_sha256": "7a0b8961b6301217e90364d9011cfd7c2d46513f345b06a5385dfa7db6038193",
+  "first_revision": "d2a3086ac95738af792a1edeba2f87bef52c6379",
+  "upload_sha256": "9f5fc84bf3781e7a97d99dc0c430ed170054e6533df88da1c9272cd71f9fdcb0",
+  "seconds_to_upload_and_parse": 186.72,
+  "http": {
+    "export": true,
+    "checks": 19,
+    "anchors": 51,
+    "equipment": 35,
+    "duplicate_ignored": true
+  },
+  "pairing": {
+    "before": {
+      "hits": 1,
+      "refused_unrelated": 8,
+      "missed": [
+        [
+          "P2a",
+          "P2b"
+        ]
+      ],
+      "incorrect": []
+    },
+    "after": {
+      "hits": 2,
+      "refused_unrelated": 8,
+      "missed": [],
+      "incorrect": []
+    }
+  },
+  "documents": {
+    "P1a": {
+      "pages": 200,
+      "first_ocr": [
+        2
+      ],
+      "upload_ocr": [
+        2,
+        170,
+        172,
+        177,
+        179
+      ],
+      "first_stage": true,
+      "upload_stage": true,
+      "first_unique_title": true,
+      "upload_identity": true,
+      "year": 2024,
+      "phase": ""
+    },
+    "P1b": {
+      "pages": 148,
+      "first_ocr": [],
+      "upload_ocr": [
+        137,
+        138,
+        139,
+        140,
+        141
+      ],
+      "first_stage": true,
+      "upload_stage": true,
+      "first_unique_title": true,
+      "upload_identity": true,
+      "year": 2026,
+      "phase": "先行"
+    },
+    "P2a": {
+      "pages": 133,
+      "first_ocr": [
+        1,
+        2
+      ],
+      "upload_ocr": [
+        1,
+        2,
+        20,
+        59,
+        79
+      ],
+      "first_stage": true,
+      "upload_stage": true,
+      "first_unique_title": false,
+      "upload_identity": true,
+      "year": 2023,
+      "phase": ""
+    },
+    "P2b": {
+      "pages": 105,
+      "first_ocr": [],
+      "upload_ocr": [
+        94,
+        95,
+        96,
+        97,
+        98
+      ],
+      "first_stage": true,
+      "upload_stage": true,
+      "first_unique_title": true,
+      "upload_identity": true,
+      "year": 2025,
+      "phase": "先行"
+    },
+    "S1": {
+      "pages": 88,
+      "first_ocr": [
+        3
+      ],
+      "upload_ocr": [
+        3,
+        45,
+        59,
+        66
+      ],
+      "first_stage": true,
+      "upload_stage": true,
+      "first_unique_title": true,
+      "upload_identity": true,
+      "year": 2026,
+      "phase": ""
+    },
+    "S2": {
+      "pages": 64,
+      "first_ocr": [],
+      "upload_ocr": [
+        32
+      ],
+      "first_stage": true,
+      "upload_stage": true,
+      "first_unique_title": true,
+      "upload_identity": true,
+      "year": 2024,
+      "phase": ""
+    },
+    "S3": {
+      "pages": 104,
+      "first_ocr": [],
+      "upload_ocr": [
+        75
+      ],
+      "first_stage": true,
+      "upload_stage": true,
+      "first_unique_title": true,
+      "upload_identity": true,
+      "year": 2026,
+      "phase": ""
+    }
+  },
+  "fixed_index_control": {
+    "pairs": 2,
+    "unrelated": 0,
+    "equipment": 35
+  },
+  "selected_positives": {
+    "n": 47,
+    "first": 20,
+    "same_index": 47,
+    "upload": 47
+  },
+  "anchor_details": [
+    {
+      "document": "P1a",
+      "page": 105,
+      "field": "fill_kg",
+      "value": 2200,
+      "unit": "kg",
+      "tag": "TA002",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1a",
+      "page": 105,
+      "field": "times_per_year",
+      "value": 4,
+      "unit": "次/年",
+      "tag": "TA002",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1a",
+      "page": 105,
+      "field": "removal_kg_y",
+      "value": 1132,
+      "unit": "kg/年",
+      "tag": "TA002",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1a",
+      "page": 105,
+      "field": "waste_kg_y",
+      "value": 9932,
+      "unit": "kg/年",
+      "tag": "TA002",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1a",
+      "page": 105,
+      "field": "fill_kg",
+      "value": 1100,
+      "unit": "kg",
+      "tag": "TA003",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1a",
+      "page": 105,
+      "field": "times_per_year",
+      "value": 4,
+      "unit": "次/年",
+      "tag": "TA003",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1a",
+      "page": 105,
+      "field": "removal_kg_y",
+      "value": 194,
+      "unit": "kg/年",
+      "tag": "TA003",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1a",
+      "page": 105,
+      "field": "waste_kg_y",
+      "value": 4594,
+      "unit": "kg/年",
+      "tag": "TA003",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1a",
+      "page": 105,
+      "field": "fill_kg",
+      "value": 2200,
+      "unit": "kg",
+      "tag": "TA004",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1a",
+      "page": 105,
+      "field": "times_per_year",
+      "value": 4,
+      "unit": "次/年",
+      "tag": "TA004",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1a",
+      "page": 105,
+      "field": "removal_kg_y",
+      "value": 733,
+      "unit": "kg/年",
+      "tag": "TA004",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1a",
+      "page": 105,
+      "field": "waste_kg_y",
+      "value": 9533,
+      "unit": "kg/年",
+      "tag": "TA004",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1a",
+      "page": 105,
+      "field": "fill_kg",
+      "value": 2200,
+      "unit": "kg",
+      "tag": "TA005",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1a",
+      "page": 105,
+      "field": "times_per_year",
+      "value": 9,
+      "unit": "次/年",
+      "tag": "TA005",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1a",
+      "page": 105,
+      "field": "removal_kg_y",
+      "value": 2928,
+      "unit": "kg/年",
+      "tag": "TA005",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1a",
+      "page": 105,
+      "field": "waste_kg_y",
+      "value": 22728,
+      "unit": "kg/年",
+      "tag": "TA005",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1a",
+      "page": 105,
+      "field": "waste_kg_y",
+      "value": 46787,
+      "unit": "kg/年",
+      "tag": "合计",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1b",
+      "page": 27,
+      "field": "trial_kg",
+      "value": 8610,
+      "unit": "kg",
+      "tag": "",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1b",
+      "page": 27,
+      "field": "times_per_year",
+      "value": 4,
+      "unit": "次/年",
+      "tag": "",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P1b",
+      "page": 27,
+      "field": "waste_kg_y",
+      "value": 34440,
+      "unit": "kg/年",
+      "tag": "",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P2a",
+      "page": 93,
+      "field": "fill_kg",
+      "value": 1500,
+      "unit": "kg",
+      "tag": "",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P2a",
+      "page": 93,
+      "field": "times_per_year",
+      "value": 5,
+      "unit": "次/年",
+      "tag": "",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P2a",
+      "page": 93,
+      "field": "waste_kg_y",
+      "value": 7500,
+      "unit": "kg/年",
+      "tag": "",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P2a",
+      "page": 93,
+      "field": "waste_kg_y",
+      "value": 8621,
+      "unit": "kg/年",
+      "tag": "",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P2b",
+      "page": 26,
+      "field": "fill_kg",
+      "value": 1690,
+      "unit": "kg",
+      "tag": "",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P2b",
+      "page": 26,
+      "field": "times_per_year",
+      "value": 4,
+      "unit": "次/年",
+      "tag": "",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "P2b",
+      "page": 26,
+      "field": "waste_kg_y",
+      "value": 6760,
+      "unit": "kg/年",
+      "tag": "",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S1",
+      "page": 50,
+      "field": "fill_kg",
+      "value": 3437,
+      "unit": "kg",
+      "tag": "整套",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S1",
+      "page": 50,
+      "field": "fill_kg",
+      "value": 1718.5,
+      "unit": "kg",
+      "tag": "单级",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S1",
+      "page": 50,
+      "field": "times_per_year",
+      "value": 4,
+      "unit": "次/年",
+      "tag": "",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S1",
+      "page": 50,
+      "field": "annual_kg",
+      "value": 13748,
+      "unit": "kg/年",
+      "tag": "",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S1",
+      "page": 64,
+      "field": "waste_kg_y",
+      "value": 15033.2,
+      "unit": "kg/年",
+      "tag": "",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S2",
+      "page": 42,
+      "field": "fill_kg",
+      "value": 3000,
+      "unit": "kg",
+      "tag": "",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S2",
+      "page": 42,
+      "field": "cycle_days",
+      "value": 180,
+      "unit": "天",
+      "tag": "",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S2",
+      "page": 49,
+      "field": "fill_kg",
+      "value": 366,
+      "unit": "kg",
+      "tag": "",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S2",
+      "page": 49,
+      "field": "cycle_months",
+      "value": 3,
+      "unit": "月",
+      "tag": "",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S2",
+      "page": 49,
+      "field": "waste_kg_y",
+      "value": 1830,
+      "unit": "kg/年",
+      "tag": "",
+      "first": true,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S3",
+      "page": 81,
+      "field": "waste_kg_y",
+      "value": 9351.24,
+      "unit": "kg/年",
+      "tag": "合计",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S3",
+      "page": 81,
+      "field": "fill_kg",
+      "value": 2000,
+      "unit": "kg",
+      "tag": "1#厂房",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S3",
+      "page": 81,
+      "field": "times_per_year",
+      "value": 1,
+      "unit": "次/年",
+      "tag": "1#厂房",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S3",
+      "page": 81,
+      "field": "waste_kg_y",
+      "value": 4233.52,
+      "unit": "kg/年",
+      "tag": "1#厂房",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S3",
+      "page": 81,
+      "field": "fill_kg",
+      "value": 500,
+      "unit": "kg",
+      "tag": "3#厂房",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S3",
+      "page": 81,
+      "field": "times_per_year",
+      "value": 1,
+      "unit": "次/年",
+      "tag": "3#厂房",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S3",
+      "page": 81,
+      "field": "waste_kg_y",
+      "value": 1058.38,
+      "unit": "kg/年",
+      "tag": "3#厂房",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S3",
+      "page": 81,
+      "field": "fill_kg",
+      "value": 2000,
+      "unit": "kg",
+      "tag": "硫化",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S3",
+      "page": 81,
+      "field": "times_per_year",
+      "value": 1,
+      "unit": "次/年",
+      "tag": "硫化",
+      "first": false,
+      "control": true,
+      "upload": true
+    },
+    {
+      "document": "S3",
+      "page": 81,
+      "field": "waste_kg_y",
+      "value": 4059.34,
+      "unit": "kg/年",
+      "tag": "硫化",
+      "first": false,
+      "control": true,
+      "upload": true
+    }
+  ],
+  "equipment": {
+    "P1": {
+      "rows": 28,
+      "selected": 6,
+      "matched": 6,
+      "different": 21
+    },
+    "P2": {
+      "rows": 7,
+      "selected": 7,
+      "matched": 7,
+      "different": 1
+    }
+  },
+  "followup": {
+    "unrelated_did_not_change": true,
+    "unrelated_unchanged": true,
+    "prior_question_kept": true,
+    "new_equipment_rows": 28
+  }
+}

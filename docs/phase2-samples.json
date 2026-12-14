@@ -1,0 +1,65 @@
+[
+  {
+    "file": "P1a.pdf",
+    "company": "浙江百花胶带有限公司",
+    "project": "浙江百花胶带有限公司年产7000万A米三角带和2500万A米切割带技改项目",
+    "stage": "eia",
+    "author": "浙江碧云天环境科技有限公司",
+    "url": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3221/site/attach/0/c35a3ad8583343b4967c1e68447a917d.pdf",
+    "sha256": "65ea7006ea3588375f6c7b925d326b4be5732de9ad16298865691d4c05f94e58"
+  },
+  {
+    "file": "P1b.pdf",
+    "company": "浙江百花胶带有限公司",
+    "project": "浙江百花胶带有限公司年产7000万A米三角带和2500万A米切割带技改项目",
+    "stage": "acceptance",
+    "author": "台州科正环境检测技术有限公司",
+    "url": "https://15269390.s21i.faiusr.com/61/ABUIABA9GAAg0bfMywYomJDTzQc.pdf",
+    "sha256": "d88f485e5f6f165ac9e6e002604a661bb412eadce1f009f69e3bb299a4702ce9"
+  },
+  {
+    "file": "P2a.pdf",
+    "company": "浙江台州合德新材料有限公司",
+    "project": "浙江台州合德新材料有限公司年产2万个气囊、500t中垫胶项目",
+    "stage": "eia",
+    "author": "浙江百诺数智环境科技股份有限公司",
+    "url": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3221/site/attach/0/f67b3c121a0a47a88c6d4ddaf6116675.pdf",
+    "sha256": "c2110e84a7acf383d7f3c7dc2fa4c62379283680f01c0c59bc2bbf19f1fe3cce"
+  },
+  {
+    "file": "P2b.pdf",
+    "company": "浙江台州合德新材料有限公司",
+    "project": "浙江台州合德新材料有限公司年产2万个气囊、500t中垫胶项目",
+    "stage": "acceptance",
+    "author": "台州科正环境检测技术有限公司",
+    "url": "https://15269390.s21i.faiusr.com/61/ABUIABA9GAAgyc3gwQYoupW_uQQ.pdf",
+    "sha256": "566baf3f627b2c5d8cf867c4325a4be7e3b4c51491e13e7378e035e11984ef4d"
+  },
+  {
+    "file": "S1.pdf",
+    "company": "中山市创新环保有限公司",
+    "project": "中山市创新环保有限公司年产珍珠棉底料10000吨异址新建项目",
+    "stage": "eia",
+    "author": "中山市环创企业管理服务有限公司",
+    "url": "https://zsepb.zs.gov.cn/attachment/0/569/569216/2617446.pdf",
+    "sha256": "d4daecaaa400bf141337ec98876582b7558516c81566fc6ecb3d8ee09ccfbfec"
+  },
+  {
+    "file": "S2.pdf",
+    "company": "苍溪县华禄泡沫塑料制品厂",
+    "project": "年产300吨泡沫箱（EPS）生产线建设项目",
+    "stage": "eia",
+    "author": "公开本未核实",
+    "url": "https://www.cncx.gov.cn/UploadFile/SiteFile/20150708164654/2024/09/10/d8170b3cb8d840a79c7f8f1df6e8f741.pdf",
+    "sha256": "1d681dca946226ec48f0373d9e6808aa19ed1deccd14adb478ba17171db5b285"
+  },
+  {
+    "file": "S3.pdf",
+    "company": "泉州市晖泓橡塑制品有限公司",
+    "project": "晖泓橡塑厂区建设项目",
+    "stage": "eia",
+    "author": "泉州众创阳光环保科技有限公司",
+    "url": "https://www.fjyc.gov.cn/zwgk/hjbh/jsxmhp/202601/P020260121528353289788.pdf",
+    "sha256": "ff3a85525324d72b8b5a8ed72adac2cd94ca0361b42b809916a69b1eea66b96e"
+  }
+]

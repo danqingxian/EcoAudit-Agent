@@ -1,0 +1,392 @@
+"""Append-only, task-private intake. Never register uploads in the shared demo catalogue."""
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+import hashlib
+import json
+import logging
+from pathlib import Path
+import re
+import secrets
+from threading import Lock, Thread
+
+from starlette.concurrency import run_in_threadpool
+from starlette.responses import FileResponse, HTMLResponse, JSONResponse
+
+from ecoaudit.intake import analyse, review, respond
+from ecoaudit.llm import get_llm
+from ecoaudit.parser.assets import AssetIndex
+from ecoaudit.parser.loader import fingerprint, read_report
+from ecoaudit.parser.ocr import ocr_index
+from ecoaudit.parser.semantic_cells import propose
+from ecoaudit.scope import DocumentScope
+
+LOG = logging.getLogger(__name__)
+COOKIE = "eco_intake"
+MIB = 1024 * 1024
+HEADERS = {
+    "Cache-Control": "private, no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+}
+# PDFium is not thread safe. Serialize document parsing even for different tasks.
+_PARSE = Lock()
+
+
+def _dump(path, data):
+    tmp = path.with_suffix(".pending")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, allow_nan=False), encoding="utf8")
+    if path.exists():
+        raise FileExistsError("历史版本不可覆盖")
+    tmp.rename(path)
+
+
+def _read(path):
+    return json.loads(path.read_text(encoding="utf8"))
+
+
+def _ocr(idx, path):
+    # Prioritize the cover, then pages adjacent to a relevant table. Keep a
+    # bounded cost on a scan-only book and explicitly report unread pages.
+    from collections import Counter
+
+    counts = Counter()
+    nearby = set()
+    for a in idx.assets:
+        if a.kind == "TXT":
+            counts[a.page] += len(a.text.strip())
+            if re.search("设备清单|主要设备|活性炭|项目基本情况|验收意见", a.text):
+                nearby.update((a.page - 1, a.page + 1))
+    poor = [p for p in range(1, idx.n_pages + 1) if counts[p] < 14]
+    selected = sorted(poor, key=lambda p: (p > 3, p not in nearby, p))[:5]
+    errors = []
+    if selected:
+        try:
+            for a in ocr_index(path, idx.project_code, pages=selected).assets:
+                idx.add(a)
+        except Exception:
+            errors.append("本机 OCR 未完成，请补传可检索的版本或清晰单页。")
+    if len(poor) > len(selected):
+        errors.append(f"另有 {len(poor)-len(selected)} 页文字稀少，未做识别，不能视为已核完。")
+    return errors
+
+
+def _parse(path, code, model, vision):
+    with _PARSE:
+        idx, _, _ = read_report(path, code)
+        warnings = _ocr(idx, path) if path.suffix == ".pdf" else []
+        doc = analyse(idx)
+        if model:
+            client = get_llm(True)
+            if client is None:
+                warnings.append("未配置辅助读表模型，保留本地解析结果。")
+            else:
+                result = propose(idx, path, client, vision=vision)
+                warnings.extend(result["errors"])
+                doc["model_calls"] = result["calls"]
+                doc["candidates"].extend(result["candidates"])
+    doc["warnings"].extend(warnings)
+    return doc, idx
+
+
+def differences(old, projects):
+    changes = []
+    for p in projects:
+        earlier = [o for o in old if set(o["codes"]) & set(p["codes"])]
+        label = (p["company"] or "身份待确认") + " · " + (p["project"] or "项目待确认")
+        if not earlier:
+            changes.append(label + "，本次新增。")
+            continue
+        before = {t for o in earlier for t in o["findings"]}
+        after = set(p["findings"])
+        if after == before and len(earlier) == 1 and p["action"] == earlier[0]["action"]:
+            changes.append(label + "，原判断和补证要求未变。")
+        else:
+            changes.extend(label + "，新增判断：" + s for s in sorted(after - before))
+            changes.extend(label + "，此前意见已更新：" + s for s in sorted(before - after))
+            if before & after:
+                changes.append(label + f"，保留 {len(before & after)} 项判断。")
+            if len(earlier) == 1 and p["action"] != earlier[0]["action"]:
+                changes.append(label + "，下一步改为" + p["action"])
+    return changes
+
+
+class Task:
+    """The server resolves a task from an opaque cookie, never from form fields."""
+
+    def __init__(self, root, key):
+        if not re.fullmatch("[0-9a-f]{64}", key):
+            raise ValueError
+        self.root = root / hashlib.sha256(key.encode()).hexdigest()
+        if not self.root.is_dir():
+            raise ValueError
+        self.lock = self.root / "writing"
+
+    @classmethod
+    def new(cls, root):
+        key = secrets.token_hex(32)
+        (root / hashlib.sha256(key.encode()).hexdigest()).mkdir(parents=True)
+        return cls(root, key), key
+
+    def state(self, revision=None):
+        last = max((int(p.stem[1:]) for p in self.root.glob("r[0-9]*.json")), default=0)
+        n = last if revision is None else int(revision)
+        if n < 0 or n > last:
+            raise ValueError
+        state = (
+            _read(self.root / f"r{n}.json")
+            if n
+            else dict(
+                revision=0,
+                documents=[],
+                issues=[],
+                projects=[],
+                question="",
+                answer="",
+                changes=[],
+                refused=[],
+            )
+        )
+        return dict(state, busy=self.lock.exists(), latest=last)
+
+    def grant(self, state, codes=None):
+        docs = {d["code"]: d for d in state["documents"]}
+        scope = DocumentScope({c: d["sha256"] for c, d in docs.items()})
+        if codes is not None:
+            scope = DocumentScope({c: scope.digests[scope.require(c)] for c in codes})
+
+        def load(code):
+            digest = scope.digests[scope.require(code)]
+            doc = docs[code]
+            path = self.root / (code + ".json")
+            if (
+                fingerprint(path) != doc["index_sha256"]
+                or fingerprint(self.root / (code + doc["suffix"])) != digest
+            ):
+                raise ValueError("原件或索引版本不符")
+            return AssetIndex.from_json(path)
+
+        return scope, load
+
+    @contextmanager
+    def writing(self):
+        try:
+            yield
+        finally:
+            self.lock.unlink(missing_ok=True)
+
+    def process(self, files, question="", model=False, vision=False):
+        with self.writing():
+            prev = self.state()
+            n = prev["revision"] + 1
+            docs = list(prev["documents"])
+            issues = []
+            try:
+                for number, (tmp, suffix, digest) in enumerate(files, 1):
+                    code = "U" + digest[:24]
+                    found = next((d for d in docs if d["code"] == code), None)
+                    if found:
+                        if found["sha256"] != digest:
+                            raise ValueError
+                        issues.append(f"第 {number} 份文件已存在，已去重，保留原版本。")
+                        continue
+                    path = self.root / (code + suffix)
+                    index_path = self.root / (code + ".json")
+                    try:
+                        if fingerprint(tmp) != digest:
+                            raise ValueError
+                        tmp.replace(path)
+                        doc, idx = _parse(path, code, model, vision)
+                        if idx.source_sha256 != digest:
+                            raise ValueError
+                        idx.to_json(index_path)
+                        docs.append(
+                            dict(doc, suffix=suffix, index_sha256=fingerprint(index_path), added=n)
+                        )
+                    except Exception:
+                        LOG.exception("Document parse failed at position %s", number)
+                        issues.append(
+                            f"第 {number} 份文件无法解析，已保留独立失败记录，请补传清晰、未加密的原件。"
+                        )
+                scope, loader = self.grant({"documents": docs})
+                projects, refused = review(docs, lambda c: scope.load(c, loader))
+                question = question or prev["question"] or "这些材料有哪些需要核实的差异，还要补什么？"
+                snapshot = dict(
+                    revision=n,
+                    documents=docs,
+                    projects=projects,
+                    issues=issues,
+                    question=question,
+                    answer=respond(projects, question),
+                    changes=differences(prev["projects"], projects),
+                    refused=refused,
+                    companies=len({x["company"] for x in docs if x["company"]}),
+                    received=[digest for _, _, digest in files],
+                )
+            except Exception:
+                LOG.exception("Task revision failed")
+                snapshot = dict(prev, revision=n, issues=["本次核查未完成，原版本已保留。"])
+            finally:
+                for tmp, _, _ in files:
+                    tmp.unlink(missing_ok=True)
+            _dump(self.root / f"r{n}.json", snapshot)
+
+
+def reply(body, status=200):
+    return JSONResponse(body, status_code=status, headers=HEADERS)
+
+
+def register(mcp, out_dir):
+    root = Path(out_dir) / "private-intake"
+
+    def current(request):
+        return Task(root, request.cookies.get(COOKIE, ""))
+
+    def fresh(res):
+        _, key = Task.new(root)
+        res.set_cookie(COOKIE, key, httponly=True, samesite="strict", path="/", max_age=30 * 86400)
+        return res
+
+    def allowed(request):
+        origin = request.headers.get("origin")
+        return request.headers.get("x-intake") == "1" and (
+            not origin or origin == str(request.base_url).rstrip("/")
+        )
+
+    @mcp.custom_route("/intake", methods=["GET"])
+    async def intake(request):
+        res = HTMLResponse(
+            (Path(__file__).parent / "static/intake.html").read_text("utf8"), headers=HEADERS
+        )
+        try:
+            current(request)
+            return res
+        except ValueError:
+            return fresh(res)
+
+    @mcp.custom_route("/api/intake/new", methods=["POST"])
+    async def reset(request):
+        if not allowed(request):
+            return reply(dict(error="请从本机工作台新建任务。"), 403)
+        return fresh(reply(dict(revision=0)))
+
+    @mcp.custom_route("/api/intake", methods=["POST"])
+    async def upload(request):
+        if not allowed(request):
+            return reply(dict(error="请从本机工作台上传。"), 403)
+        try:
+            task = current(request)
+        except ValueError:
+            return reply(dict(error="请重新打开上传页。"), 403)
+        try:
+            task.lock.touch(exist_ok=False)
+        except FileExistsError:
+            return reply(dict(error="正在核查前一批资料。"), 409)
+        pending = []
+        started = False
+        try:
+            if int(request.headers.get("content-length", 0)) > 301 * MIB:
+                raise ValueError("请分批上传，每批最多 300 MB。")
+            async with request.form(max_files=12, max_fields=5) as form:
+                question = str(form.get("question", "")).strip()[:500]
+                model = form.get("model") == "on"
+                vision = model and form.get("vision") == "on"
+                total = 0
+                for file in form.getlist("files"):
+                    suffix = Path(getattr(file, "filename", "") or "").suffix.lower()
+                    if suffix not in (".pdf", ".html", ".txt", ".docx"):
+                        raise ValueError("请选择 PDF、TXT、HTML 或 DOCX。")
+                    tmp = task.root / (secrets.token_hex(12) + ".part")
+                    pending.append((tmp, suffix, None))
+                    h = hashlib.sha256()
+                    with tmp.open("xb") as dest:
+                        while data := await file.read(MIB):
+                            if not dest.tell() and data.startswith(b"%PDF-") != (suffix == ".pdf"):
+                                raise ValueError("文件类型与内容不符。")
+                            total += len(data)
+                            if total > 300 * MIB or dest.tell() + len(data) > 100 * MIB:
+                                raise ValueError("每份最多 100 MB，每批最多 300 MB。")
+                            dest.write(data)
+                            h.update(data)
+                        if not dest.tell():
+                            raise ValueError("上传文件为空。")
+                    pending[-1] = (tmp, suffix, h.hexdigest())
+                if not pending and not (question and task.state()["documents"]):
+                    raise ValueError("请先上传报告。")
+            Thread(target=task.process, args=(pending, question, model, vision), daemon=True).start()
+            started = True
+            return reply(dict(busy=True), 202)
+        except ValueError as e:
+            return reply(dict(error=str(e)), 400)
+        except Exception:
+            return reply(dict(error="上传失败，请检查文件及每批 12 份的限制。"), 400)
+        finally:
+            if not started:
+                for tmp, _, _ in pending:
+                    tmp.unlink(missing_ok=True)
+                task.lock.unlink(missing_ok=True)
+
+    def read(request):
+        try:
+            task = current(request)
+            q = request.query_params
+            state = task.state(q.get("revision"))
+            op = request.path_params.get("op")
+            if not op:
+                return reply(state)
+            scope, loader = task.grant(state)
+            if op == "export":
+                # Refuse a stale export, even if the memoized result is still readable.
+                for code in scope.codes:
+                    scope.load(code, loader)
+                res = reply(state)
+                res.headers["Content-Disposition"] = 'attachment; filename="intake.json"'
+                return res
+            if op == "search":
+                return reply(scope.search(q["q"], loader, codes=q.getlist("code") or None))
+            if op == "cite":
+                return reply(scope.cite(q["code"], q["aid"], loader))
+            if op == "source":
+                code = q["code"]
+                scope.load(code, loader)
+                suffix = next(d["suffix"] for d in state["documents"] if d["code"] == code)
+                return FileResponse(
+                    task.root / (code + suffix),
+                    filename=code + suffix,
+                    content_disposition_type="inline" if suffix == ".pdf" else "attachment",
+                    headers=HEADERS,
+                )
+        except (KeyError, ValueError, OSError):
+            pass
+        return reply(dict(error="无法在当前授权任务中读取此版本或引文。"), 404)
+
+    @mcp.custom_route("/api/intake", methods=["GET"])
+    @mcp.custom_route("/api/intake/{op}", methods=["GET"])
+    async def retrieve(request):
+        return await run_in_threadpool(read, request)
+
+
+def application(out_dir):
+    """Serve the same endpoints for a private local preview or an HTTP integration test."""
+    from starlette.applications import Starlette
+    from starlette.routing import Route
+
+    routes = []
+
+    class Router:
+        def custom_route(self, path, methods):
+            def add(fn):
+                routes.append(Route(path, fn, methods=methods))
+                return fn
+
+            return add
+
+    register(Router(), out_dir)
+    from starlette.responses import RedirectResponse
+
+    async def home(request):
+        return RedirectResponse("/intake")
+
+    routes.extend(Route(path, home) for path in ("/", "/upload"))
+    return Starlette(routes=routes)

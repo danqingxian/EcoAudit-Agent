@@ -15,6 +15,7 @@ from ecoaudit.ontology.phyreg_aligner import diagnose_ledger
 from ecoaudit.reason.builders import build_ledger
 from ecoaudit.reason.counterfactual import plan_summary
 from ecoaudit.reason.sandbox_cases import CASES
+from ecoaudit.scope import DocumentScope
 
 from . import v2_projects as projects, v2_public as public
 
@@ -407,7 +408,7 @@ class V2Tools:
 
     def v2_backscan(self, project: str, version: str = "", kg_version: str = "",
                     offset: int = 0, limit: int = 5) -> dict:
-        """只读回放图谱已批关系，按当前或指定已批 kg_version 规则对存量原件回扫。未审批规则不能参与。"""
+        """仅回扫本项目快照绑定的原件，使用当前或指定已批 kg_version 规则。hits 含相符及缺证项，待核文档数见 review_report_count。"""
         _bounds(offset, limit)
         s, v = projects.session(self.host, project, version)
         graph = s._read(v)
@@ -425,22 +426,19 @@ class V2Tools:
                 raise ValueError("该版本无已审批的规则快照")
             entries = json.loads(path.read_text(encoding="utf8"))
             active = [r for r in entries if r.get("status") == "active" and rules.validated(r)[0] == "可提交审批"]
-        rows, skipped, scanned = [], [], 0
-        if active:
-            for path in sorted(self.host.OUT.glob("*_assets.json")):
-                code = path.name.removesuffix("_assets.json")
-                try:
-                    idx = self.host._index(code)
-                except (ValueError, KeyError, OSError, TypeError):
-                    skipped.append(code)
-                    continue
-                scanned += 1
-                rows.extend(rules.backscan([idx], active))
+        # _read verified these source hashes against the session. Never discover
+        # extra documents by listing the host's shared output directory.
+        scope = DocumentScope({node["document"]: node["sha256"]
+                               for _, node in graph.nodes(data=True) if node["kind"] == "Document"})
+        scan = scope.backscan(s.indexes.__getitem__, active)
+        skipped = scan["skipped"]
         return dict(version=v, snapshot_kg=graph.graph["kg_version"], kg_version=kg,
-                    active_rules=[r["rule_id"] for r in active], scanned=scanned,
+                    active_rules=[r["rule_id"] for r in active], scanned=scan["scanned"],
+                    document_count=len(scope.codes), check_counts=scan["counts"],
+                    review_report_count=len(scan["review_reports"]),
                     skipped_count=len(skipped), skipped=skipped[:5],
                     approved=_page([_compact(r) for r in approved], offset, limit),
-                    hits=_page(rows, offset, limit))
+                    hits=_page(scan["records"], offset, limit))
 
 
 V2_NAMES = tuple(name for name in vars(V2Tools) if name.startswith("v2_"))
