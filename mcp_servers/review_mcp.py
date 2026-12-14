@@ -59,6 +59,33 @@ def authorized(binding):
     return file.parent, data
 
 
+def _read_scope(doc, index):
+    """Coverage is an inventory of the file, not proof that all its pages were checked."""
+    structure = doc.get("structure")
+    if not structure:
+        from ecoaudit.parser.evidence_grid import inventory
+
+        structure = inventory(index)
+    recovery = structure.get("recovery", {})
+    info = doc.get("relations", {})
+    unread = structure["pages_without_text"]
+    unknown = recovery.get("unrecognized_pages", [])
+    return dict(
+        code=doc["code"],
+        total_pages=index.n_pages,
+        native_pages=structure["native_pages"],
+        ocr_only_pages=structure["ocr_only_pages"],
+        pages_without_text=len(unread),
+        no_text_examples=unread[:5],
+        table_pages=structure["table_pages"],
+        unresolved_table_pages=len(unknown),
+        unresolved_examples=unknown[:5],
+        recovered_columns=recovery.get("recovered_columns"),
+        candidate_relations=info.get("available"),
+        unresolved_relations=info.get("unresolved"),
+    )
+
+
 def _loader(root, docs):
     scope = DocumentScope({d["code"]: d["sha256"] for d in docs})
     by_code = {d["code"]: d for d in docs}
@@ -130,13 +157,16 @@ class ReviewTools:
         if type(offset) != int or offset < 0:
             raise ValueError("分页起点无效")
         audit = p["audit"]
-        from ecoaudit.park_review import focus_rows
+        from ecoaudit.park_review import focus_rows, review_order
 
         source = (
             focus_rows(audit["findings"], self.question)
             if category in {"graph", "materials"}
             else audit["findings"]
         )
+        if category == "graph":
+            primary, rest = review_order([r for r in source if r["category"] == "graph"])
+            source = primary + rest
         rows = [
             {"id": r["id"], "text": r["text"], "pages": sorted({a["page"] for a in r["evidence"]})}
             for r in source
@@ -222,9 +252,21 @@ class ReviewTools:
 
         root, p, docs = self._open(project)
         scope, load = _loader(root, docs)
-        from ecoaudit.park_review import first_check
+        from ecoaudit.park_review import review_plan
 
-        return dict(checklist(p, docs, scope.indexes(load)), key=project, **first_check(p, self.question))
+        indexes = scope.indexes(load)
+        coverage = [_read_scope(doc, indexes[doc["code"]]) for doc in docs]
+        report = checklist(p, docs, indexes)
+        totals = report["scope"]
+        for name in ("total_pages", "native_pages", "ocr_only_pages", "pages_without_text", "table_pages"):
+            totals[name] = sum(item[name] for item in coverage)
+        totals["boundary"] = "无文本页只是总页数中的一部分。文字可读不表示整页已审核。"
+        return dict(
+            key=project,
+            **review_plan(p, docs, self.question),
+            file_coverage=coverage[:8],
+            **report,
+        )
 
     def review_backscan(self, keyword: str = "", version: str = "", offset: int = 0) -> dict:
         """回查本次授权档案。keyword 传通报原句或短词预查线索，空串仅运行已审批规则。严禁据此定性。"""

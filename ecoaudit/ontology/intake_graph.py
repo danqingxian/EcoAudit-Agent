@@ -17,7 +17,9 @@ from ecoaudit.core.units import number
 from ecoaudit.ontology.graph_store import _materialize, compile_ledger, summary
 from ecoaudit.ontology.phyreg_aligner import _ranks
 from ecoaudit.parser.carbon_balance import carbon_balances
+from ecoaudit.parser.relation_reader import observations as series_observations
 from ecoaudit.parser.table_learning import observations as table_observations
+from ecoaudit.reason import series_checks
 from ecoaudit.reason.ledger import Ledger, ScopeBridgeAssumption
 from ecoaudit.reason.lifecycle import LABEL, STAGES, _key, _links
 from ecoaudit.reason.supported_scenario import engineering_inputs, simulate_bound
@@ -62,7 +64,10 @@ def _observation(doc, idx, fact, positions):
     # the whole project are never made synonymous by a numeric match.
     process = (
         scope.split(" · ")[0]
-        if not device and (row.get("outlet_ids") or re.search(r"厂房|工序|设施|生产线", scope))
+        if (
+            not device and "series_group" not in row
+            and (row.get("outlet_ids") or re.search(r"厂房|工序|设施|生产线", scope))
+        )
         else ""
     )
     nature = role
@@ -89,6 +94,10 @@ def _observation(doc, idx, fact, positions):
     )
     if row.get("balance"):
         address["balance"] = row["balance"]
+    if "series_group" in row:
+        # One physical cell can participate in a mean and an instantaneous rate.
+        # Keep each binding independent without manufacturing a second anchor.
+        address.update(series_group=row["series_group"], series_index=row["series_index"])
     row.update(
         ids=ids,
         period=period,
@@ -154,11 +163,12 @@ def _inputs(documents, indexes):
         routes = [dict(edge, document=code, stage=stage) for edge in extract_topology(idx)]
         parsed["topology"].extend(routes)
         seen = set()
-        facts = list(doc["facts"])
+        facts = [f for f in doc["facts"] if "series_group" not in f]
         if stage == "eia":
             facts = carbon_balances(idx, facts)
             facts.extend(engineering_inputs(idx))
         facts.extend(table_observations(doc, idx))
+        facts.extend(series_observations(doc, idx))
         for f in facts:
             if "待核" in f["role"] and f["role"] != "验收记载待核":
                 continue
@@ -328,6 +338,8 @@ def _mapped(rows):
 
 
 def _bind(rows, domain, key_for):
+    yield from series_checks.bindings(rows, _rule)
+    rows = [r for r in rows if "series_group" not in r]
     yield from _mapped(rows)
     rows = [r for r in rows if not r.get("column_role")]
     yield from _registers(rows)
@@ -455,6 +467,11 @@ def _result(ledger, by_var):
     for c in ledger.checks():
         spec = ledger.constraints[c["id"]].spec
         rule, bindings = spec["rule"], spec["bindings"]
+        if rule["id"] in series_checks.KINDS:
+            # Snapshot edge order may differ from arithmetic operand order.
+            ordered = [bindings[f"x{i}"] for i in range(len(bindings) - 1)] + [bindings["target"]]
+            yield series_checks.finding(c, [by_var[vid] for vid in ordered], _evidence)
+            continue
         names = re.findall("[a-z][a-z0-9]*", rule["lhs"])
         rows = [by_var[bindings[k]] for k in names + ["target"]]
         evidence = [_evidence(r) for r in rows]
@@ -582,7 +599,9 @@ def _diagnostics(g, ledger, by_var):
             evidence=[_evidence(x), _evidence(y)],
             hypotheses=_ranks(hypothetical, report["diagnoses"]),
         )
-    for sub in ledger.clusters():
+    # Series checks compare already reported readings. Do not offer to infer
+    # replacement measurements or expand a hitting-set tree per sample.
+    for sub in series_checks.without_series(ledger).clusters():
         # A difference between generation and disposal can be a legitimate inventory movement.
         if all(
             c.spec and c.spec.get("rule", {}).get("id") in ("waste_columns", "waste_stock")

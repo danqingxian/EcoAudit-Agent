@@ -7,6 +7,7 @@ from ecoaudit.ontology.graph_store import add_anchor
 from ecoaudit.ontology.intake_graph import compile_review, review_snapshot
 from ecoaudit.ontology.snapshots import SnapshotStore
 from ecoaudit.park_review import track
+from ecoaudit.parser.document_consistency import findings as consistency
 from ecoaudit.review_emissions import assess
 from ecoaudit.review_gate import anchors, digest
 
@@ -33,8 +34,9 @@ def build_reviews(projects, documents, indexes, root, previous=()):
             folder = Path("\\\\?\\" + str(folder))
         store = SnapshotStore(folder)
         rows = []
+        document_checks = [item for d in docs if d.get("structure") for item in consistency(d, scoped[d["code"]])]
         for category, source in (
-            ("materials", _material(p["checks"])),
+            ("materials", [*_material(p["checks"]), *document_checks]),
             ("standards", issues),
             ("graph", view["diagnostics"] + view["checks"]),
         ):

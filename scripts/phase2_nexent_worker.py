@@ -410,7 +410,11 @@ def revise(p, owner, tenant, roles, tools, kb, skills, apply, target=2):
     for name, role in roles.items():
         aid = role["id"]
         spec = p["team"][name]
-        prompt = p[{2: "revised", 3: "park", 4: "bounded", 5: "review", 6: "scoped"}[target]][name]
+        revision = {
+            2: "revised", 3: "park", 4: "bounded", 5: "review", 6: "scoped",
+            7: "adaptive", 8: "evidence_first",
+        }
+        prompt = p[revision[target]][name]
         pins = [(r["id"], target) for r in roles.values() if r is not role] if name == p["chief"] else []
         params = {tools[t]: kb if t == "knowledge_base_search" else {} for t in spec["tools"]}
         sids = [skills[key] for key in spec["skills"]]
@@ -428,7 +432,10 @@ def revise(p, owner, tenant, roles, tools, kb, skills, apply, target=2):
             return data
 
         def verify(v):
-            check(read(v)["prompt"] == prompt, "unexpected_prompt")
+            data = read(v)
+            check(data["prompt"] == prompt, "unexpected_prompt")
+            if target == 8 and name != p["chief"]:
+                check(data["max_steps"] == 4, "unexpected_specialist_steps")
             team.verify_bindings(
                 query_tool_instances_by_agent_id(aid, tenant, version_no=v),
                 query_skill_instances_by_agent_id(aid, tenant, version_no=v),
@@ -441,13 +448,7 @@ def revise(p, owner, tenant, roles, tools, kb, skills, apply, target=2):
         draft = read(0)
         current = draft["current_version_no"]
         if current == target - 1:
-            prior_prompt = {
-                2: spec["prompt"],
-                3: p["revised"][name],
-                4: p["park"][name],
-                5: p["bounded"][name],
-                6: p["review"][name],
-            }[target]
+            prior_prompt = spec["prompt"] if target == 2 else p[revision[target - 1]][name]
             check(apply and draft["prompt"] == prior_prompt, "changed_private_draft")
             if target >= 4:
                 team.verify_bindings(
@@ -483,7 +484,11 @@ def revise(p, owner, tenant, roles, tools, kb, skills, apply, target=2):
                         tenant,
                         owner,
                     )
-            check(update_agent_draft_fields(aid, tenant, dict(prompt=prompt)) == 1, "revision_not_saved")
+            fields = dict(prompt=prompt)
+            # One narrow delegation should leave room for the chief to verify the evidence.
+            if target == 8 and name != p["chief"]:
+                fields["max_steps"] = 4
+            check(update_agent_draft_fields(aid, tenant, fields) == 1, "revision_not_saved")
             if pins:
                 update_related_agents(aid, tenant, owner, [dict(agent_id=k, version_no=v) for k, v in pins])
             verify(0)
@@ -497,15 +502,21 @@ def revise(p, owner, tenant, roles, tools, kb, skills, apply, target=2):
                     4: "园区按事项分工",
                     5: "区分材料核查与通报预查",
                     6: "区分废气排放计算与耗材核算",
+                    7: "整包核查、专项复查与逐条终审",
+                    8: "先核清单证据，再按疑点复查",
                 }[target],
                 release_note=(
                     "Bound tool retries and print intermediate observations"
                     if target == 2
+                    else "每次只委托一件事，主控按清单逐项核验，按需继续专项复核"
+                    if target == 8
+                    else "按材料范围安排专项复核，逐条核对前三项证据"
+                    if target == 7
                     else "项目历史、材料清点、园区排序与授权回查"
                 ),
             )
         current = read(0)["current_version_no"]
-        check(target <= current <= 6, "unrecognized_release")
+        check(target <= current <= 8, "unrecognized_release")
         verify(target)
         if current == target:
             verify(0)
@@ -532,6 +543,10 @@ def execute(p):
         revise(p, owner, tenant, roles, tools, kb, skills, apply, target=5)
     if "scoped" in p:
         revise(p, owner, tenant, roles, tools, kb, skills, apply, target=6)
+    if "adaptive" in p:
+        revise(p, owner, tenant, roles, tools, kb, skills, apply, target=7)
+    if "evidence_first" in p:
+        revise(p, owner, tenant, roles, tools, kb, skills, apply, target=8)
     state = dict(roles=roles, kb=kb)
     if p["mode"] == "run":
         check(hash_json(state) == hash_json(p["binding"]), "binding_drift")

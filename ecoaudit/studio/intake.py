@@ -48,7 +48,7 @@ def _read(path):
     return json.loads(path.read_text(encoding="utf8"))
 
 
-def _parse(path, code, model, vision, trial=None):
+def _parse(path, code, model, vision, trial=None, *, experience=None):
     with _PARSE:
         idx, _, routing = read_report(path, code, uploaded=True)
         warnings = _ocr(idx, path) if path.suffix == ".pdf" else []
@@ -64,6 +64,7 @@ def _parse(path, code, model, vision, trial=None):
             warnings.append(
                 f"试用表头词表 {trial[1][:10]}，匹配 {info['rows']} 行。仅用本企业原件核算，未发布到正式库。"
             )
+        client = None
         if model and idx.assets:
             if model == "nexent":
                 from scripts.park_reader import reader
@@ -87,6 +88,21 @@ def _parse(path, code, model, vision, trial=None):
                     doc["model_calls"] += extra["calls"]
                     if extra["errors"]:
                         doc["warnings"].append("部分表格未取得列名映射，仍保留逐格核查结果。")
+        if idx.assets:
+            from ecoaudit.parser.evidence_grid import restore
+            from ecoaudit.parser.relation_reader import discover as discover_relations
+
+            doc["structure"] = restore(idx, path)
+            info = discover_relations(idx, doc, client if model == "nexent" else None, experience=experience)
+            doc["model_calls"] = doc.get("model_calls", 0) + info["calls"]
+            gaps = doc["structure"]["recovery"].get("unrecognized_pages", [])
+            if gaps:
+                warnings.append(f"另有 {len(gaps)} 页图像或疑似表格未恢复为物理格，请按页复核。")
+            if experience is not None:
+                count = list(info["decisions"].values()).count("knowledge")
+                warnings.append(f"本机试用经验匹配 {count} 组，均用当前原件重新取值，未发布至正式库。")
+            if info["unresolved"]:
+                warnings.append(f"另有 {info['unresolved']} 组数据尚未确认可比范围，未据此计算。")
     doc["warnings"].extend(warnings)
     return doc, idx
 
@@ -181,7 +197,7 @@ class Task:
         finally:
             self.lock.unlink(missing_ok=True)
 
-    def process(self, files, question="", model=False, vision=False, names=None, trial=None):
+    def process(self, files, question="", model=False, vision=False, names=None, trial=None, experience=None):
         with self.writing():
             prev = self.state()
             n = prev["revision"] + 1
@@ -208,6 +224,8 @@ class Task:
                         doc, idx = (
                             _parse(path, code, model, vision, trial)
                             if trial
+                            else _parse(path, code, model, vision, experience=experience)
+                            if experience is not None
                             else _parse(path, code, model, vision)
                         )
                         if idx.source_sha256 != digest:
@@ -267,7 +285,7 @@ def reply(body, status=200):
     return JSONResponse(body, status_code=status, headers=HEADERS)
 
 
-def register(mcp, out_dir, *, trial=None):
+def register(mcp, out_dir, *, trial=None, experience=None):
     if trial is not None:
         from ecoaudit.parser.table_learning import validate_profile
 
@@ -291,6 +309,11 @@ def register(mcp, out_dir, *, trial=None):
     @mcp.custom_route("/intake", methods=["GET"])
     async def intake(request):
         html = (Path(__file__).parent / "static/intake.html").read_text("utf8")
+        if experience is not None:
+            from ecoaudit.parser.relation_experience import validate
+            validate(experience)
+            note = f'<p>启用本地分组经验试用版 {experience["version"][:10]}，只复用表格结构，所有数字从本次上传的原件重新读取。</p>'
+            html = html.replace('<label class="model"><input type="checkbox" id="model"', note + '<label class="model"><input type="checkbox" id="model"')
         if trial:
             html = html.replace('id="trialRow" hidden', 'id="trialRow"').replace(
                 "TABLE_REVISION", trial[1][:10]
@@ -358,7 +381,7 @@ def register(mcp, out_dir, *, trial=None):
                     raise ValueError("请先上传报告。")
             Thread(
                 target=task.process,
-                args=(pending, question, model, vision, names, trial if use_trial else None),
+                args=(pending, question, model, vision, names, trial if use_trial else None, experience),
                 daemon=True,
             ).start()
             started = True
@@ -451,7 +474,7 @@ def register(mcp, out_dir, *, trial=None):
         return await run_in_threadpool(read, request)
 
 
-def application(out_dir, *, trial=None):
+def application(out_dir, *, trial=None, experience=None):
     """Serve the same endpoints for a private local preview or an HTTP integration test."""
     from starlette.applications import Starlette
     from starlette.routing import Route
@@ -466,7 +489,7 @@ def application(out_dir, *, trial=None):
 
             return add
 
-    register(Router(), out_dir, trial=trial)
+    register(Router(), out_dir, trial=trial, experience=experience)
     from starlette.responses import RedirectResponse
 
     async def home(request):

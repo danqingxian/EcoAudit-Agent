@@ -77,6 +77,10 @@ def assessment(row):
         return 1, "请设计单位复核预测输入、收集效率和治理能力，不能用预测判断实际超标。"
     kind = row.get("kind")
     screen = row.get("screen")
+    if row.get("status") == "conflict" and kind in {"series_rate", "series_mean", "series_sum"}:
+        if kind == "series_rate":
+            return 0, "请监测单位核对同一时段的浓度、标干流量和排放速率换算，先查原始记录。"
+        return 2, "请编制单位核对原始读数、分组范围、汇总方法和保留位数，勿直接改写测量值。"
     if row.get("status") == "conflict" and kind == "capacity":
         return 1, "请运维负责人核实本套装置的装填称重、允许运行上限和换炭台账，再比较整改方案。"
     if kind == "annual_note":
@@ -196,6 +200,98 @@ def first_check(project, question=""):
     if row and row.get("kind") == "waste_columns":
         action = "请对照同一统计期的固废台账、期初期末库存和转移记录，核实表列处置量。"
     return dict(findings=findings, focus=label, next_step=action)
+
+
+def _review_key(row):
+    """Priority and review topic. Never condition on which reader proposed an item."""
+    evidence = row.get("evidence") or []
+    code = evidence[-1].get("code", "") if evidence else ""
+    kind = row.get("kind") or row.get("screen") or row["category"]
+    match = assessment(row)
+    if kind in {"series_mean", "series_sum", "series_rate"} and evidence:
+        # Keep different instruments and scales visible. Multiple readings of one
+        # measure never take every slot simply because it was sampled many times.
+        label = row.get("series_label", "")
+        unit = evidence[-1].get("unit", "").replace("³", "3")
+        adjusted = any(t in label for t in ("折算", "折合", "修正", "基准含氧量"))
+        cross_page = len({e["page"] for e in evidence}) > 1
+        priority = (
+            3 if adjusted or unit == "m3/h" else
+            0 if unit in {"mg/m3", "mg/L"} else
+            1 if cross_page or kind == "series_sum" else 2
+        )
+        topic = (code, kind, unit, adjusted, cross_page)
+        rank = match[0] if match else 4
+        if row.get("outside_range"):
+            rank=0
+        elif row.get("rounding_possible"):
+            rank=3
+        return ((rank, priority, not cross_page), topic)
+    if match:
+        return ((match[0], 1, True), (code, kind))
+    return ((5, 0, True), (code, kind))
+
+
+def review_order(rows):
+    """Promote independent topics while retaining every other row for pagination."""
+    first, remaining, topics = [], [], set()
+    for row in sorted(rows, key=lambda r: _review_key(r)[0]):
+        _, topic = _review_key(row)
+        if topic in topics:
+            remaining.append(row)
+        else:
+            first.append(row)
+            topics.add(topic)
+    return first, remaining
+
+
+def review_plan(project, docs, question=""):
+    """Return grounded choices and independent follow-up scopes to the team."""
+    rows = focus_rows(project["audit"]["findings"], question)
+    plan = first_check(project, question)
+    candidates = [
+        r for r in rows if r.get("evidence")
+        and (assessment(r) or r["category"] == "graph" or r.get("kind") == "period_repeat")
+        and r.get("status") != "unknown"
+    ]
+    selected, _ = review_order(candidates)
+    version_only = not selected and any(
+        r["category"] == "standards" and r.get("screen") == "version" and r.get("evidence")
+        for r in rows
+    )
+    if version_only:
+        selected, _ = review_order([
+            r for r in rows if r["category"] == "standards" and r.get("screen") == "version"
+            and r.get("evidence")
+        ])
+    if selected:
+        chosen = selected[:3]
+        plan["findings"] = [
+            dict(
+                id=r["id"], text=r["text"], pages=sorted({e["page"] for e in r["evidence"]}),
+                focus="待核疑点" if assessment(r) else "抽查依据",
+            )
+            for r in chosen
+        ]
+        lead = assessment(chosen[0])
+        if version_only:
+            plan.update(focus="只确认材料中引用的标准，适用版本待核",
+                        next_step="请提供适用时点、标准原文与修改单，暂不能判断是否达标。")
+        elif lead:
+            plan.update(focus=LEVELS[lead[0]], next_step=lead[1])
+        else:
+            plan.update(focus="仅核对所列数据，不能据此排除其他风险", next_step=project.get("action", ""))
+    work = []
+    if len(docs) > 1:
+        work.append("逐份核对同项目原档与变更")
+    if not selected or any(r["category"] == "graph" for r in rows):
+        work.append("工程核算专家复查图谱和计算依据")
+    if version_only:
+        work.append("标准专家核对引用版本、实施时间与修改单")
+    elif any(r["category"] == "standards" and r.get("screen") != "version" for r in rows):
+        work.append("标准专家核对限值适用范围和监测条件")
+    plan.update(follow_up=work, reviewable_topics=len(selected))
+    return plan
 
 
 def queue(projects, validate, offset=0, limit=5):

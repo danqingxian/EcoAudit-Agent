@@ -1,6 +1,7 @@
 """Reopen only the pinned documents. Confirm findings, never sign a project opinion."""
 
 from decimal import Decimal
+from fractions import Fraction
 from hashlib import sha256
 from itertools import combinations
 import json
@@ -11,6 +12,8 @@ from ecoaudit.calculation_check import _compute, _number
 from ecoaudit.intake import reason, review
 from ecoaudit.ontology.intake_graph import compile_review
 from ecoaudit.intake_facts import clean
+from ecoaudit.parser.evidence_grid import numeric
+from ecoaudit.reason.series_checks import KINDS as SERIES_KINDS
 from ecoaudit.review_emissions import assess, PLASTICS, PLASTIC_SOURCE, PRODUCER, RESIN_SOURCE
 
 
@@ -99,7 +102,64 @@ def _resin_applicable(row, quotes):
     )
 
 
+def _series_precision(kind, raw):
+    """Read precision from the cell spelling (e.g. 3.00), not the float 3.0."""
+    def half(value):
+        return Fraction(10) ** value.as_tuple().exponent / 2
+
+    error = half(raw[-1])
+    if kind == "series_rate":
+        x, y = raw[:2]
+        upper = (Fraction(x) + half(x)) * (Fraction(y) + half(y))
+        error += (upper - Fraction(x) * Fraction(y)) / 10**6
+    return float(error)
+
+
+def _series_replay(row):
+    """Independent rational calculation in printed units, without the DSL or its unit map."""
+    ev, formula = row["evidence"], row.get("formula")
+    if not formula or not 3 <= len(ev) <= 13:
+        return False
+    values = [_number(e["value"]) for e in ev]
+    units = [e["unit"] for e in ev]
+    tolerance = _number(row["series_tolerance"])
+    if (
+        tolerance < 0 or min(values) < 0 or row["op"] != "eq"
+        or len({e["code"] for e in ev}) != 1
+        or len({e["ids"][-1] for e in ev}) != len(ev)
+        or any(e["scope"] != row["series_label"] or e["field"] != f"series_{i}"
+               for i, e in enumerate(ev))
+        or values != list(map(_number, formula["values"]))
+        or values[-1] != _number(row["expected"])
+    ):
+        return False
+    if row["kind"] == "series_rate":
+        if units != ["mg/m3", "m3/h", "kg/h"]:
+            return False
+        result = values[0] * values[1] / 10**6
+        expression = "e1*e2/1000000"
+    else:
+        if len(set(units)) != 1:
+            return False
+        result = sum(values[:-1])
+        expression = "+".join(f"e{i}" for i in range(1, len(ev)))
+        if row["kind"] == "series_mean":
+            result /= len(ev) - 1
+            expression = f"({expression})/{len(ev) - 1}"
+    ok = abs(result - values[-1]) <= tolerance
+    return (
+        expression == formula["expression"]
+        and math.isclose(float(result), float(_number(formula["result"])), rel_tol=1e-15, abs_tol=0)
+        and row["status"] == ("consistent" if ok else "conflict")
+    )
+
+
 def _arithmetic(row):
+    if row.get("kind") in {"timeline_order", "narrative_range"}:
+        from ecoaudit.parser.document_consistency import arithmetic
+        return arithmetic(row)
+    if row.get("kind") in SERIES_KINDS:
+        return _series_replay(row)
     if b := row.get("basis_replay"):
         return _basis_arithmetic(b)
     ev = row["evidence"]
@@ -212,6 +272,23 @@ def verify(row, refs, docs, standards):
         quotes = list(anchors(row, refs))
         if not quotes or digest(quotes) != row["quote_digest"]:
             return result
+        if row.get("kind") in SERIES_KINDS:
+            # Reopen the last (numeric) anchor of each operand. A valid header
+            # on the expected page cannot vouch for a different numeric cell.
+            primary, raw = [], []
+            for e in row["evidence"]:
+                cell = refs[e["code"]].get(e["ids"][-1])
+                if (cell.kind not in {"GRID", "CELL"} or cell.page != e["page"]
+                        or numeric(cell.text) != _number(e["value"])):
+                    return result
+                primary.append(cell.asset_id)
+                raw.append(numeric(cell.text))
+            if row["series_tolerance"] != _series_precision(row["kind"], raw):
+                return result
+            # The first five highlights should show the compared readings and
+            # the reported aggregate, even when headers span many columns.
+            rank = {aid: i for i, aid in enumerate([primary[-1], *primary[:-1]])}
+            quotes.sort(key=lambda q: rank.get(q["id"], len(rank)))
         checks["quote"] = True
         if any(reason(a, b) for a, b in combinations(subset, 2)):
             return result
@@ -221,6 +298,9 @@ def verify(row, refs, docs, standards):
                 checks["standard"] = key in catalog and catalog[key] == standards.get(key)
                 if key == "resin" and not _resin_applicable(row, quotes):
                     checks["standard"] = False
+        elif row["category"] == "materials" and row.get("kind") in {"timeline_order", "narrative_range"}:
+            from ecoaudit.parser.document_consistency import findings
+            items = [r for doc in subset for r in findings(doc, refs[doc["code"]])]
         elif row["category"] == "graph":
             _, v = compile_review(subset, refs)
             items = v["checks"] + v["diagnostics"]

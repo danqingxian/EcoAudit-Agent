@@ -4,6 +4,12 @@ Deployment:
     python scripts/phase2_nexent.py --apply --authorize docs/phase2-samples.json --revision 4
 Scope change, after restarting the read-only server for the authorized task:
     python scripts/phase2_nexent.py --rebind --authorize <manifest> --revision <version>
+Keep the current document grant and publish the adaptive review routing:
+    python scripts/phase2_nexent.py --upgrade
+Publish V8 without changing the current grant, model, or tool budget:
+    python scripts/phase2_nexent.py --upgrade-v8
+Pin the interactive channel to the previous release without deleting history:
+    python scripts/phase2_nexent.py --use-v7  # or --use-v6
 Neither a chat question nor an uploaded report can change the operator authorization.
 """
 
@@ -91,9 +97,11 @@ def read_scope(path, revision):
     return approved(values, revision)
 
 
-def config(knowledge_id, scope):
+def config(knowledge_id, scope, *, routing=6):
     spec.check_spec()
-    return dict(
+    if routing not in (6, 7, 8):
+        raise ValueError("Unsupported review release")
+    cfg = dict(
         pair.manifest(3),
         **scope,
         knowledge_id=knowledge_id,
@@ -112,11 +120,20 @@ def config(knowledge_id, scope):
         scoped=spec.scoped_prompts(),
         budget=spec.BUDGET,
     )
+    if routing >= 7:
+        cfg["adaptive"] = spec.adaptive_prompts()
+    if routing == 8:
+        cfg["evidence_first"] = spec.evidence_first_prompts()
+    return cfg
 
 
 def load_config():
     active = json.loads(ACTIVE.read_text("utf8"))
-    cfg = config(active["knowledge_id"], approved(active["sha256"], active["revision"]))
+    cfg = config(
+        active["knowledge_id"],
+        approved(active["sha256"], active["revision"]),
+        routing=active["binding"].get("roles", {}).get(spec.CHIEF, {}).get("version", 6),
+    )
     if (
         active["team_digest"] != sha(cfg)
         or active["service"] != spec.SERVICE
@@ -208,8 +225,8 @@ def native_export(folder, export, state, cfg):
     return hashlib.sha256(bundle).hexdigest()
 
 
-def deploy(scope, knowledge_id, apply):
-    cfg = config(knowledge_id, scope)
+def deploy(scope, knowledge_id, apply, *, routing=7):
+    cfg = config(knowledge_id, scope, routing=routing)
     WORK.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(prefix="release-", dir=WORK))
     before = worker("snapshot", cfg)
@@ -254,6 +271,7 @@ def evidence(trace):
     readbacks = []
     park_text = {}
     rejected_keys = set()
+    catalogued, inventoried, reviewed = set(), set(), set()
     for call in tools:
         if not call["success"]:
             continue
@@ -262,6 +280,8 @@ def evidence(trace):
             data = data["result"]
         args = call.get("args", {})
         project = args.get("project")
+        if call["name"] == "review_projects" and isinstance(data, dict):
+            catalogued.update(p["key"] for p in data.get("projects", []) if p.get("key"))
         if call["name"] in {
             "review_backscan",
             "review_checklist",
@@ -270,6 +290,10 @@ def evidence(trace):
         } and isinstance(data, dict):
             readbacks.append(dict(name=call["name"], args=args, digest=sha(data)))
         if isinstance(data, dict) and data.get("key") == project and project:
+            if call["name"] == "review_checklist":
+                inventoried.add(project)
+            if call["name"] in ("review_graph", "review_history", "review_standards"):
+                reviewed.add(project)
             findings.update((project, r["id"]) for r in data.get("findings", []) if r.get("id"))
         if call["name"] == "review_priorities" and isinstance(data, dict):
             for item in data.get("items", []):
@@ -334,6 +358,10 @@ def evidence(trace):
         knowledge_hits=sum(len(e.get("hits", [])) for e in events),
         model_skills=sum(e.get("name") == "read_skill_md" for e in events),
         invalid_calls=sum(not t["success"] for t in tools),
+        scope_projects=len(catalogued),
+        inventoried_projects=len(catalogued & inventoried),
+        further_reviewed_projects=len(catalogued & reviewed),
+        not_inventoried=sorted(catalogued - inventoried),
     )
     # A correctly verified consumables ledger cannot answer a stack emission question.
     q = trace.get("question", "")
@@ -437,7 +465,7 @@ def evidence_index():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    for name in ("apply", "rebind", "inspect", "snapshot"):
+    for name in ("apply", "rebind", "inspect", "snapshot", "upgrade", "upgrade-v8", "use-v6", "use-v7"):
         mode.add_argument("--" + name, action="store_true")
     mode.add_argument("--run", choices=["all", *QUESTIONS])
     mode.add_argument("--report", action="store_true", help="Read saved public trace summaries offline")
@@ -449,10 +477,23 @@ def main():
         print(json.dumps(list(evidence_index()), ensure_ascii=False, indent=2))
     elif args.snapshot:
         print(worker("snapshot", config(args.knowledge_id, {})))
+    elif args.upgrade or args.upgrade_v8 or args.use_v6 or args.use_v7:
+        if args.authorize is not None or args.revision is not None:
+            parser.error("A routing change cannot alter document authorization")
+        cfg, previous = load_config()
+        if worker("inspect", cfg) != previous:
+            raise RuntimeError("Binding drift")
+        deploy(
+            approved(cfg["sha256"], cfg["revision"]),
+            cfg["knowledge_id"],
+            args.upgrade or args.upgrade_v8,
+            routing=8 if args.upgrade_v8 else 6 if args.use_v6 else 7,
+        )
     elif args.apply or args.rebind:
         if not args.authorize or not args.revision:
             parser.error("authorization manifest and revision are required")
-        deploy(read_scope(args.authorize, args.revision), args.knowledge_id, args.apply)
+        routing = 7 if args.apply else load_config()[1]["roles"][spec.CHIEF]["version"]
+        deploy(read_scope(args.authorize, args.revision), args.knowledge_id, args.apply, routing=routing)
     else:
         cfg, binding = load_config()
         if worker("inspect", cfg) != binding:
