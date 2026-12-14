@@ -1,6 +1,6 @@
 # 环评智核 · EcoAudit-Agent
 
-**初赛产品设计 · 第一阶段审阅稿**　[下一期废活性炭，照旧安排够吗？](docs/phase1/README.md) · [公开案例与依据](docs/phase1/research.md) · [已通过的五阶段计划](docs/EcoAudit_3.0_Preliminary_Plan.md)
+**初赛产品设计 · 园区环保管家版（待审）**　[这周先去哪家厂，到了现场查什么？](docs/phase1/README.md) · [离线演示](docs/phase1/walkthrough.html) · [公开案例与依据](docs/phase1/research.md) · [五阶段计划及本轮修订](docs/EcoAudit_3.0_Preliminary_Plan.md)
 
 以下是现有运行版本的说明。第一阶段的交互原型与拟议流程还没有接入运行版本。
 

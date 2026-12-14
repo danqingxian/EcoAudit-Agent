@@ -4,112 +4,126 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>环评智核 · 下一期还按 1.35 吨安排吗？</title>
+<title>环评智核 · 园区走访准备</title>
 <style>
-:root{--bg:#f3f5f3;--ink:#142f33;--muted:#516664;--teal:#006757;--line:#d6e0db;--paper:#fff;--wash:#e4f3ec;--gold:#865121}
+:root{--paper:#fff;--ground:#f2f5f3;--ink:#183836;--muted:#536967;--teal:#066956;--pale:#e2f3ec;--line:#d8e3df;--sand:#fff1d9;--dark:#113f39}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 "Microsoft YaHei UI","PingFang SC",sans-serif}
-main,.bar{width:min(980px,92%);margin:auto}
-header{border-bottom:1px solid var(--line);background:white}
-.bar,.spread,.brand,nav,.numbers,.steps{display:flex;align-items:center;gap:15px}
-.bar,.spread{justify-content:space-between}
-.bar{min-height:68px}
-.brand{font-size:20px;font-weight:700;gap:10px;letter-spacing:1px}
-.logo{background:#075a4d;color:#fff;display:grid;place-items:center;border-radius:10px;width:35px;height:35px}
-small,.small,footer{color:var(--muted);font-size:14px}
-.badge{border-radius:4px;background:#f9eddb;color:#764316;padding:4px 10px;font-weight:600;font-size:13px}
-main{padding:30px 0 18px}
+body{font:16px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--ink);margin:0;background:var(--ground)}
+header{background:white;border-bottom:1px solid var(--line)}
+main,.bar,footer{width:min(1000px,92%);margin:auto}
+.bar,.line,.brand,.tabs,.btns{display:flex;gap:12px;align-items:center}
+.bar,.line{justify-content:space-between}
+.bar{min-height:64px}
+.brand{font-size:19px;font-weight:bold}
+.brand span{display:grid;place-items:center;background:var(--teal);border-radius:10px;width:34px;height:34px;color:white}
+.brand small{font-weight:400}
+small,.note,footer{color:var(--muted);font-size:14px}
+.tag{background:var(--pale);border-radius:5px;font-size:14px;font-weight:600;display:inline-block;padding:4px 10px;color:var(--teal)}
+.warn{background:var(--sand);color:#76480e}
+.gray{background:#edf1f6;color:#435a72}
 h1,h2,h3,p{margin:0}
-h1{font-size:clamp(24px,3.6vw,35px);letter-spacing:-.6px;line-height:1.4;margin:10px 0}
-h2{font-size:22px;line-height:1.5}
-h3{font-size:17px;margin-bottom:4px}
-.kicker{font-weight:600;font-size:14px;letter-spacing:1px;color:var(--teal)}
-nav{border-bottom:1px solid #c8d5cf;gap:32px;margin:18px 0 20px}
-nav label{padding:11px 0 10px;border-bottom:3px solid transparent;font-weight:600;color:var(--muted)}
-label,summary{cursor:pointer}
-input{width:1px;height:1px;position:absolute;opacity:0}
-nav label:hover,summary:hover,a:hover{color:#00846b}
-input:focus-visible+label,summary:focus-visible,a:focus-visible{outline:3px solid #bd772d;outline-offset:3px}
-nav input:checked+label{border-color:var(--teal);color:var(--teal)}
-.panel,.outcome{display:none}
-main:has(#one:checked) #a,main:has(#two:checked) #b,main:has(#three:checked) #c,
-.panel:has(#invoice:checked) .invoice,.panel:has(#slip:checked) .slip,.panel:has(#log:checked) .log,.panel:has(#full:checked) .full{display:block}
-.paper,.focus{padding:23px 26px;border-radius:14px;margin:14px 0;border:1px solid var(--line);background:var(--paper)}
-.focus{background:#133e3a;color:#fff;border:0}
-.focus p{color:#daefe6;margin-top:8px}
-.focus .kicker{color:#a5e1c6;margin:0 0 6px;letter-spacing:1px}
-.numbers{align-items:stretch;gap:0;padding:19px 0 12px}
-.numbers>div{flex:1;min-width:0;padding:0 18px;border-left:1px solid var(--line)}
-.numbers>div:first-child{border:0;padding-left:0}
-.numbers>div:last-child{padding-right:0}
-.numbers b{font-size:32px;font-variant-numeric:tabular-nums;line-height:1.4}
-.numbers span{color:var(--teal);font-weight:bold;font-size:14px}
-.numbers p{font-size:14px;color:var(--muted)}
-a{color:var(--teal);text-underline-offset:4px}
-details{border-top:1px solid var(--line);margin-top:6px}
-summary{padding-top:13px;font-size:15px;color:var(--teal);font-weight:600}
-details p{margin:10px 0;font-size:15px}
-.step{position:relative;padding:15px 0 15px 46px;border-bottom:1px solid var(--line)}
-.step:last-child{border:0;padding-bottom:0}
-.step i{position:absolute;left:0;top:18px;display:grid;place-items:center;font-style:normal;background:var(--wash);color:var(--teal);font-size:14px;width:30px;height:30px;border-radius:50%;font-weight:700}
-.step p{color:#435956;margin-top:5px}
-.step a{display:inline-block;font-size:14px;margin:7px 18px 0 0}
-.steps{flex-wrap:wrap;gap:8px;margin:14px 0}
-.steps label{font-size:15px;border:1px solid #b7cac1;padding:7px 13px;border-radius:7px}
-.steps input:checked+label{background:#086552;color:white;border-color:#086552}
-.outcome{background:var(--wash);padding:18px;border-radius:9px}
-.outcome p+p{margin-top:8px}
-.note{font-size:14px;margin-top:12px;color:var(--muted)}
-.quote{padding-left:15px;border-left:3px solid var(--teal);margin:11px 0 5px}
-footer{padding:6px 0 12px;line-height:1.65}
-@media(max-width:640px){
-.bar{min-height:57px}.brand{font-size:17px}.logo{width:30px;height:30px}.bar small{display:none}
-.badge{font-size:12px}.paper,.focus{padding:17px 16px;border-radius:11px}
-main{padding-top:20px}.spread{align-items:start;flex-direction:column;gap:3px}
-nav{justify-content:space-between;gap:4px;margin:10px 0 14px}nav label{font-size:15px}
-.numbers{display:block;padding:5px 0}.numbers>div{display:grid;grid-template-columns:115px 1fr;gap:0 8px;align-items:center;padding:11px 0;border:0;border-bottom:1px solid var(--line)}
-.numbers>div:first-child{border-bottom:1px solid var(--line)}.numbers>div:last-child{border-bottom:0}
-.numbers small{grid-column:1/-1}.numbers b{font-size:25px}.numbers span{font-size:12px}
-.step{padding-left:38px}body{font-size:15px}h2{font-size:19px}.steps{display:grid;grid-template-columns:1fr 1fr}.steps label{padding:8px;font-size:14px}
+h1{font-size:clamp(23px,3.1vw,32px);line-height:1.35;margin:8px 0}
+h2{font-size:21px;line-height:1.5}
+h3{font-size:17px}
+p+p,h2+p,h3+p{margin-top:7px}
+.intro{margin:24px 0 9px}
+.eyebrow{font-size:14px;font-weight:700;color:var(--teal);letter-spacing:1px}
+.tabs{border-bottom:1px solid #cad7d1;margin-bottom:17px;gap:27px}
+button,summary{font:inherit;cursor:pointer}
+button,a{color:var(--teal)}
+button{background:transparent;border:none;padding:0;font-weight:600}
+button:hover,a:hover,summary:hover{color:#0b836e;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #ba7a26;outline-offset:3px}
+section:focus{outline:none}
+[hidden]{display:none!important}
+.tabs button{padding:12px 0 10px;color:#556866;border-bottom:3px solid transparent}
+.tabs button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
+.btns{flex-wrap:wrap;margin:14px 0;gap:9px}
+.btns button,.primary{font-size:15px;padding:7px 13px;border-radius:7px;background:white;border:1px solid #b4c9c0}
+.btns button[aria-pressed=true],button.primary{color:white;background:var(--teal);border:1px solid var(--teal)}
+button.primary:hover{background:#0b574a}
+.paper,.focus{background:white;border-radius:14px;padding:20px 24px;border:1px solid var(--line);margin:14px 0}
+.focus{background:var(--dark);color:white;border:none}
+.focus p{color:#e0eee8}
+.focus .eyebrow{color:#a5e4cc;margin-bottom:5px}
+.focus button{flex-shrink:0;background:#eefbf4;color:#135645;border-radius:7px;padding:9px 14px;font-size:15px}
+.faces{display:grid;grid-template-columns:1fr;gap:0}
+.row{padding:14px 0;display:grid;align-items:center;gap:14px;grid-template-columns:90px 104px 1fr auto;border-top:1px solid var(--line)}
+.row:first-child{margin-top:12px}
+.row:last-child{padding-bottom:0}
+.row span{justify-self:start}
+.row p{font-size:15px;line-height:1.55}
+.row button{font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:16px 0 10px}
+.facts>div{background:#f4f7f5;border-radius:8px;padding:14px}
+.facts b{display:block;font-size:25px;font-variant-numeric:tabular-nums}
+.facts p,.paper a{font-size:14px}
+.paper a{display:inline-block;text-underline-offset:4px;margin-right:14px}
+details{margin:14px 0 0;border-top:1px solid var(--line);padding-top:10px}
+summary{font-size:15px;font-weight:600;color:var(--teal)}
+details p{margin:9px 0;font-size:15px}
+.step{padding:12px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border:0}
+.step i{display:none}
+.step p{font-size:15px}
+.emphasis{border-left:4px solid var(--teal);padding:13px 16px;background:var(--pale);border-radius:0 8px 8px 0;margin:14px 0}
+.emphasis p{font-size:15px}
+.divider{margin:16px 0;border:0;border-top:1px solid var(--line)}
+footer{padding:8px 0 26px}
+@media (max-width:740px){
+ .bar{min-height:55px}.brand{font-size:17px;gap:8px}.brand small{display:none}
+ .tag{font-size:13px}.intro{margin-top:17px}
+ .tabs{gap:5px;justify-content:space-between}.tabs button{font-size:14px}
+ .paper,.focus{padding:16px}.line{align-items:start;flex-direction:column;gap:7px}
+ h2{font-size:19px}.row{grid-template-columns:auto 1fr auto;gap:7px 13px}
+ .row p{grid-area:2/1/3/4}.row button{grid-area:1/3}.facts{grid-template-columns:1fr;gap:8px}
+ .facts>div{padding:10px 12px}.facts b{font-size:21px}.btns{gap:6px}.btns button{padding:7px 9px;font-size:14px}
 }
-@media print{.panel,.outcome{display:block!important}.outcome{margin:10px 0}nav,.steps{display:none}.paper,.focus,.step{break-inside:avoid}.focus,.focus p,.focus .kicker{background:white;color:var(--ink)}}
+@media print{body{background:white}nav,button,.btns{display:none!important}.paper,.emphasis,.step{break-inside:avoid}.focus,.focus p,.focus .eyebrow{background:white;color:var(--ink)}}
 </style>
 </head>
 <body>
 <header><div class="bar">
-<div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18V6h17v5M10 11h6M5 23v3h10M11 18l6 5L28 10"/></svg></span>环评智核 <small>企业环保复核</small></div>
-<span class="badge">第一阶段 · 静态交互原型</span></div></header>
+<div class="brand"><span aria-hidden="true"><svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18V6h17v5M10 11h6M5 23v3h10M11 18l6 5L28 10"/></svg></span>环评智核 <small>园区环保管家 · 项目负责人</small></div>
+<span class="tag warn">第一阶段 · 离线推演</span></div></header>
 <main>
-<div class="spread"><span class="kicker">台州伟强　/　年产 10 万套休闲用品项目</span><small>2024 年验收后 · 历史档案复盘</small></div>
-<h1>下一期废活性炭，还按 1.35 吨安排吗？</h1>
-<p class="small">模拟环保工程师回应采购的询问。以下推演来自人工查阅的公开资料，未连接生产系统。</p>
-<nav aria-label="复核视图">
-<input type="radio" id="one" name="view" checked><label for="one">核查意见</label>
-<input type="radio" id="two" name="view"><label for="two">查看依据</label>
-<input type="radio" id="three" name="view"><label for="three">补证推演</label>
+<div class="intro"><div class="eyebrow">专项帮扶　/　废气治理与活性炭更换</div>
+<h1>这周多一次走访机会，先去哪家厂？</h1>
+<p class="note">用四家异地企业的公开档案模拟排期。假设伟强临近处置安排，其余三家没有更早期限。例行巡查保持不变。</p></div>
+<nav class="tabs" aria-label="专项任务">
+<button data-go="list" aria-pressed="true">园区安排</button>
+<button data-go="case" aria-pressed="false">分户依据</button>
+<button data-go="supp" aria-pressed="false">模拟补证</button>
+<button data-go="follow" aria-pressed="false">复查旧档</button>
 </nav>
-<section id="a" class="panel">
-<div class="focus">
-<p class="kicker">建议 · 先核实换炭计划</p>
-<h2>可以先询价，暂缓确定处置吨数。</h2>
-<p>上期合同列了 1.35 吨。验收表里另外两个数，一个只覆盖两个月，一个来自设计估算。要判断下一期够不够，先看那段时间会换几箱炭。</p>
-</div>
+<section id="list" tabindex="-1">
+<div class="focus line"><div><div class="eyebrow">本周建议 · 等项目负责人确认</div>
+<h2 id="headline">先联系伟强，暂留一个现场名额</h2><p id="reason">下一期处置量可能沿用旧数。先查逐箱换炭工单，能书面解释就不用专程跑一趟。</p></div>
+<button data-case="w">查看伟强依据 →</button></div>
 <div class="paper">
-<div class="spread"><h3>同一张表里的三个数字</h3><small>验收报告 · 表 7-11 · 第 58–59 页</small></div>
-<div class="numbers">
-<div><small>原环评年均量</small><div><b>1.35</b> <span>吨/年</span></div><p>三箱共 2.7 吨，按两年全部换一次平摊。</p></div>
-<div><small>4—5 月全厂记录</small><div><b>0</b> <span>吨</span></div><p>只表示这个统计期的记录，不能推算全年。</p></div>
-<div><small>验收转引设计估算</small><div><b>约 8.67</b> <span>吨/年</span></div><p>按 4.332 吨、约半年一次估算，现场数量待核。</p></div>
-</div>
-<details><summary>为什么两个年量能差 7.32 吨？</summary>
-<p>两份资料中，单次装填和多久换一次都变了。把炭上的吸附物脱下来可以继续用炭，不能把每一次脱附都算作换新。按脚注的显示值算，4.332 × 2 = 8.664 吨。原报告写约 8.67 吨，保留差异待核。</p>
-<p>假设两种估算都在同样长的一期里全数交运，用旧合同 3,220 元/吨试算，差额约 2.36 万元。未计单车补运费等条款，实际支出、损失或节省均未证实。</p></details>
-</div>
-<div class="paper"><h3>现在先发给运维的一句话</h3>
-<p class="quote">请按箱号提供最近一次实际换炭的日期和重量、下次计划。若还没换过，请提供首装记录，脱附记录单列。</p>
-<p class="note">拿到后再和仓库核对库存及转运。选择上方「补证推演」，看看不同材料能解决什么问题。</p></div>
+<div class="line"><h2>四家企业，四种处理方式</h2><small>4 家样例 · 6 份原件 · 人工复盘</small></div>
+<div class="faces">
+<div class="row"><strong>台州伟强</strong><span class="tag warn" id="route">先联系</span><p id="task">核对逐箱实换记录。两个年估算和短期统计都不能证明实际更换量。</p><button data-case="w">看依据 →</button></div>
+<div class="row"><strong>温州毅立</strong><span class="tag">先审图纸</span><p>扩建方案中风机可沿用，炭箱需要改。核实改造是否列入图纸。</p><button data-case="y">看依据 →</button></div>
+<div class="row"><strong>宁波大华</strong><span class="tag gray">撤回误报</span><p>差值来自注塑和滴漆两条线。撤回这次比较，另查注塑设备竣工资料。</p><button data-case="g">看依据 →</button></div>
+<div class="row"><strong>鄞州良工</strong><span class="tag gray">本项相符</span><p>废炭年量按吸附段复算能对上，保留例行巡查。</p><button data-case="d">看依据 →</button></div>
+</div></div>
+<div class="paper"><h3>给园区的进度摘要 · 草稿</h3><p id="dispatch" aria-live="polite"></p>
+<details><summary>为什么从这项工作开始？</summary><p>六安市公开说明，人手和时间有限，当年选择约三分之一的重点企业体检。专项方案列出设施、用炭量及实际更换情况。本示例只借用工作场景，不代表这些企业属于六安。</p><a href="https://www.luan.gov.cn/content/article/10791978" target="_blank" rel="noopener noreferrer">实际工作情况 ↗</a><a href="https://sthjj.luan.gov.cn/public/6608281/10783092.html" target="_blank" rel="noopener noreferrer">调阅资料与任务 ↗</a></details></div>
 </section>
-<section id="b" class="panel">
+<section id="case" tabindex="-1" hidden>
+<div class="btns" aria-label="选择企业"><button data-case="w">伟强</button><button data-case="y">毅立</button><button data-case="g">大华</button><button data-case="d">良工</button></div>
+<article id="w">
+<div class="paper"><h2>伟强 · 同一行里，为什么有三个数？</h2>
+<p class="note">2024 年验收报告 · 表 7-11 · 第 58–59 页</p>
+<div class="facts">
+<div><small>环评年均估算</small><b>1.35 吨/年</b><p>三箱合计约 2.7 吨，按两年整体换一次平摊。</p></div>
+<div><small>4—5 月全厂记录</small><b>0 吨</b><p>只覆盖这个统计期，换炭可能集中在其他月份。</p></div>
+<div><small>验收转引设计方案</small><b>约 8.67 吨/年</b><p>按 4.332 吨、约半年一次估算。此处未给全年称量依据。</p></div></div>
+<div class="emphasis"><h3>先问企业运维人员</h3><p>请按箱号提供最近一次实际换炭的日期、重量和下一次计划。还没换过的箱子请提供首装记录，脱附再生单列。</p></div>
+<button class="primary" data-go="supp">试着补一份材料 →</button>
+<details><summary>为什么保留原文的近似数？</summary><p>按显示值算，4.332 × 2 = 8.664 吨，和原文约 8.67 吨相差 6 公斤。计算底稿有待核对。两个年估算相差 7.32 吨，实际换下多少仍要看记录。</p></details>
+</div>
 <div class="paper"><h2>两本报告，四步核对</h2><p class="note">点击页码可在线核对公开 PDF。这里的页码按文件顺序计数，括号内是印刷页。</p>
 <div class="step"><i>1</i><h3>环评为什么算 1.35 吨？</h3><p>三个箱子各约 0.9 吨，约两年整体换一次。环评还写了平均约 6 天脱附一次。两项操作分开算。</p>
 <a target="_blank" rel="noopener noreferrer" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2792/site/attach/0/69fa7d2b0add498da611e197e27da6eb.pdf#page=46">环评第 46 页（43）↗</a><a target="_blank" rel="noopener noreferrer" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2792/site/attach/0/69fa7d2b0add498da611e197e27da6eb.pdf#page=58">管理要求第 58 页（55）↗</a></div>
@@ -117,23 +131,91 @@ nav{justify-content:space-between;gap:4px;margin:10px 0 14px}nav label{font-size
 <a target="_blank" rel="noopener noreferrer" href="https://21572384.s21i.faiusr.com/61/ABUIABA9GAAgn464uwYoxa2PHQ.pdf#page=58">固废表第 58 页（52）↗</a><a target="_blank" rel="noopener noreferrer" href="https://21572384.s21i.faiusr.com/61/ABUIABA9GAAgn464uwYoxa2PHQ.pdf#page=59">脚注第 59 页（53）↗</a></div>
 <div class="step"><i>3</i><h3>合同能证明收走了 1.35 吨吗？</h3><p>合同期为 2024 年 3 月 28 日至 2025 年 3 月 27 日。表里有约定数量，结算还看地磅称量和联单接收量。</p>
 <a target="_blank" rel="noopener noreferrer" href="https://21572384.s21i.faiusr.com/61/ABUIABA9GAAgn464uwYoxa2PHQ.pdf#page=97">合同第 97 页（91）↗</a><a target="_blank" rel="noopener noreferrer" href="https://21572384.s21i.faiusr.com/61/ABUIABA9GAAgn464uwYoxa2PHQ.pdf#page=99">结算第 99 页（93）↗</a></div>
-<div class="step"><i>4</i><h3>附件里的转移联单能用吗？</h3><p>这张列了压滤污泥和废包装桶，不能证明废炭交运量。原件另载同意验收的意见，下一期数量待核不影响对这条历史记录的表述。</p>
+<div class="step"><i>4</i><h3>附件里的转移联单能用吗？</h3><p>这张列了压滤污泥和废包装桶，不能证明废炭交运量。原件另载同意验收的意见，这次走访安排不改变历史意见。</p>
 <a target="_blank" rel="noopener noreferrer" href="https://21572384.s21i.faiusr.com/61/ABUIABA9GAAgn464uwYoxa2PHQ.pdf#page=104">联单第 104 页（98）↗</a><a target="_blank" rel="noopener noreferrer" href="https://21572384.s21i.faiusr.com/61/ABUIABA9GAAgn464uwYoxa2PHQ.pdf#page=183">验收意见第 183 页（177）↗</a></div>
-</div></section>
-<section id="c" class="panel">
-<div class="paper"><h2>假如现在收到一份新材料</h2><p class="note">切换材料，看看判断会改变多少。下列为预先编写的条件分支，不上传文件，也不产生真实审批记录。</p>
-<div class="steps" role="group" aria-label="假设收到的材料">
-<input id="invoice" name="supplement" type="radio" checked><label for="invoice">购炭发票</label>
-<input id="slip" name="supplement" type="radio"><label for="slip">原附件联单</label>
-<input id="log" name="supplement" type="radio"><label for="log">逐箱换炭计划</label>
-<input id="full" name="supplement" type="radio"><label for="full">计划和库存齐全</label>
 </div>
-<div class="outcome invoice"><h3>只能确认采购，继续查实际更换</h3><p>买入的炭可能仍在仓库。发票不能证明哪台设备在什么时间用掉了多少。</p><p><strong>接下来找运维。</strong> 对照箱号、首装或换炭日期、实换重量和下一次计划。</p></div>
-<div class="outcome slip"><h3>单据是真的，废物种类不对</h3><p>5 月 27 日的这张联单只有污泥和废包装桶。关于废炭的判断保持不变。</p><p><strong>接下来找仓库。</strong> 查对应期间废活性炭的入库、转移和接收记录。没有转出时，核对期末结存。</p></div>
-<div class="outcome log"><h3>可以排出更换批次，还不能锁定交运量</h3><p>把每箱计划更换日期放到合同期内，区分整箱与部分更换。计划用于预测，实际发生后再复核。</p><p><strong>接下来找仓库。</strong> 补充期初库存、目标期末库存，确认是否有其他去向。</p></div>
-<div class="outcome full"><h3>可以编制有条件的询价清单</h3><p>同一期、同一种废物且没有其他流向时，可按期初库存加预计产生量、减目标期末库存估算交运量。若有其他去向，先分别列清。</p><p><strong>接下来找采购。</strong> 逐批确认处置单位接收能力、日期和现行报价，实际结算另核地磅与接收联单。</p></div>
-</div>
-<div class="paper"><h3>下一家工厂可以复用什么？</h3><p>把设备脱附再生和实际换新分开记录，追查年量的来源及期间。经专家审核后，再用其他企业的档案验证能否减少误判。</p><p class="note">伟强的装填量、合同单价与更换周期留在本项目。跨企业进化效果尚待实测。</p></div>
+</article>
+<article id="y" class="paper" hidden><h2>毅立 · 扩建要不要把整套设备都换掉？</h2>
+<p>2025 年扩建报批稿中，新增产量还伴随油墨变化。报告分别核算风机和吸附箱。</p>
+<div class="facts"><div><small>风机最大设计风量</small><b>10,000 m³/h</b><p>与方案所列需求相同，不能当成实测余量。</p></div><div><small>原炭箱</small><b>2 m³</b><p>单次约 1 吨。</p></div><div><small>拟改炭箱</small><b>3 m³ 以上</b><p>单次拟装 1.5 吨。</p></div></div>
+<div class="emphasis"><h3>先请技术人员看图纸和设备清单</h3><p>查是否落实炭箱调整，核接收安排。投运后再看实际运行情况。若临近投运、设备和图纸仍不一致，再调整走访顺序。</p></div>
+<a target="_blank" rel="noopener noreferrer" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web1831/site/attach/0/823fa63cb255463785737fdae471b91b.pdf#page=35">扩建环评第 35 页 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web1831/site/attach/0/823fa63cb255463785737fdae471b91b.pdf#page=47">收运方案第 47 页 ↗</a></article>
+<article id="g" class="paper" hidden><h2>大华 · 3.5 吨和 1 吨，能说明设备变小了吗？</h2>
+<p>环评的 3.5 吨对应注塑 DA003、DA004 每个排口。验收的 1 吨来自滴漆 DA001 路线，表中另列设备数量 2 套。</p>
+<div class="emphasis"><h3>撤回这个差值，保留注塑线的核查任务</h3><p>先查注塑线自身的建成设备资料。两条工序拿来相减不能说明治理能力下降，也不能用错配排除全部疑问。</p></div>
+<a target="_blank" rel="noopener noreferrer" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3600/site/attach/0/8d2557d4ff59440095bd050d63c3b9a9.pdf#page=76">环评第 76 页 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.nbdahua.com/upfile/2025/02/20250207153627_920.pdf#page=24">验收第 24 页 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.nbdahua.com/upfile/2025/02/20250207153627_920.pdf#page=27">验收第 27 页 ↗</a></article>
+<article id="d" class="paper" hidden><h2>良工 · 为何不能把整条线的削减量都算给炭？</h2><p>全线削减 0.205 吨/年，其中喷淋承担 0.137 吨，吸附段承担 0.068 吨。按报告给出的设计条件复算。</p>
+<div class="emphasis"><h3>1 吨 × 4 次 ＋ 0.068 吨 ＝ 4.068 吨/年</h3><p>这一项年产生量相符。半年最大暂存量另列 2.034 吨。该结论只涉及本报告这项计算，不能套用到其他工艺。</p></div>
+<a target="_blank" rel="noopener noreferrer" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3597/site/attach/0/dfd30e4373734c989526d035a56b7c5f.pdf#page=64">分段依据第 64 页 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3597/site/attach/0/dfd30e4373734c989526d035a56b7c5f.pdf#page=65">产生量第 65 页 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3597/site/attach/0/dfd30e4373734c989526d035a56b7c5f.pdf#page=66">暂存量第 66 页 ↗</a></article>
+<button data-go="list">← 返回园区安排</button></section>
+<section id="supp" tabindex="-1" hidden>
+<div class="paper"><h2>伟强 · 企业补了材料，还要去现场吗？</h2><p class="note">选择一种独立情形。联单内容来自原件，其他材料和反馈均为假设。这里不会上传或发送文件。</p>
+<div class="btns" id="inputs" aria-label="选择企业反馈"><button data-e="start">尚未补充</button><button data-e="invoice">购炭发票</button><button data-e="receipt">原附件联单</button><button data-e="plan">逐箱计划</button><button data-e="unclear">工单箱号对不上</button><button data-e="complete">记录齐全且相符</button></div>
+<div id="answer" aria-live="polite"><div class="emphasis"><h3 id="decision"></h3><p id="explain"></p></div>
+<h3>给企业的核对单 · 草稿</h3><p id="request"></p>
+<hr class="divider"><h3>返回园区清单后</h3><p id="effect"></p></div>
+<div class="btns"><button class="primary" data-go="list">查看现在的园区安排 →</button><button data-case="w">核对原件</button></div></div>
+<p class="note">演示只在当前页面切换预写建议。正式走访由负责人确认，规定任务不受影响。</p>
 </section>
-<footer>环评智核 · 设计审阅稿　/　依据公开历史档案构建，无企业委托。仅用于复核流程讨论。</footer>
-</main></body></html>
+<section id="follow" tabindex="-1" hidden>
+<div class="paper"><h2>一份通报，能帮我们少跑哪些冤枉路？</h2>
+<p>武汉市一份复核通报指出，有项目的吸附参数依据不足、废炭量计算有误。把这个问题带回现有档案，先问每个数字有无依据、对应哪套设备。当地通报不能直接作为其他地区的判定标准。</p>
+<a href="https://hbj.wuhan.gov.cn/fbjd_19/zc/sthjjwj/xgwj/202206/t20220610_1985699.html" target="_blank" rel="noopener noreferrer">查看原通报项目 2 第 4 项 ↗</a>
+<div class="btns"><button data-rule="before" aria-pressed="true">只按表面数字找差异</button><button data-rule="after" aria-pressed="false">加入核查经验后</button></div>
+<div id="comparison" aria-live="polite"></div>
+<p class="note">两种读法均为人工示例。实际流程需先验证适用条件和反例，再由专业人员确认、发布、回查和留存版本。此处不改变任何知识库或审批记录。</p></div>
+<div class="paper"><h3>下一家能用什么？</h3><p>可以复用“脱附与换新分列、先对工序和设备、分段核去向”的查证方法。每家企业的原件、工单、单价和设备数留在各自权限范围。</p></div>
+<button data-go="list">← 回到本周安排</button>
+</section>
+<footer>环评智核 · 第一阶段方案审阅。不同地域与时间的真实档案用于模拟，未接入真实园区或在线模型，不执行派单、审批和销号。刷新可重置。</footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const set=(id,s)=>{byId(id).textContent=s};
+const views=['list','case','supp','follow'];
+const choice=(selector,key,value)=>document.querySelectorAll(selector).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===value)));
+function show(id,focus=true){
+  for(const v of views) byId(v).hidden=v!==id;
+  choice('nav button','go',id);
+  if(focus){byId(id).focus({preventScroll:true});window.scrollTo(0,0)}
+}
+function selectCase(id){
+  for(const el of document.querySelectorAll('article')) el.hidden=el.id!==id;
+  choice('#case .btns button','case',id);
+}
+const cases={
+ start:['先联系','先联系伟强，暂留一个现场名额','下一期处置量可能沿用旧数。先查逐箱换炭工单，能书面解释就不用专程跑一趟。','核对逐箱实换记录。两个年估算和短期统计都不能证明实际更换量。','请按箱号提供最近一次实际更换日期、重量和下次计划。尚未换过的给首装记录，脱附记录单列。','本户等企业提供实换依据，暂留名额。'],
+ invoice:['待补工单','购炭发票只能证明购买，先留名额','采购后的活性炭可能仍在库中，无法据此确认哪个炭箱何时实际换新。','收到购炭发票，仍需确认装入了哪台设备。','请补充对应箱号的换炭工单或首装记录，无需重传发票。','已确认采购，尚未证实更换，保留名额。'],
+ receipt:['仍待核','联单上的废物不对，保留名额','附件这张联单只有压滤污泥和废包装桶，不支持废活性炭的交运量。','已有联单与本项无关，不重复索取。','请先核对逐箱更换工单。若同期确实转出了废炭，再查相应接收记录，未转出时核库内结存。','原附件不能解除疑问，保留名额。'],
+ plan:['已有计划','可以排出批次，仍需确认上一批','计划说明准备何时换新，不能作为实际发生的记录。','已知计划，待与实换和库存核对。','请对照首装或上次实换记录与期初库存。计划量与已转运量分开填。','走访前补核实换批次和库存，暂留名额。'],
+ unclear:['建议走访','本周建议去伟强，先对箱号和工单','假设运维已确认工单和现有标识不一致，书面仍无法解释。现场能区分设备改名、局部更换和设备变动。','请运维带工单，现场逐箱核实铭牌和更换日期。','请备好工单和设备变更记录，现场一起核对箱体标识、最近实换重量与日期，区分脱附和换新。','从暂留改为建议走访。待负责人确认，不据此认定违法。'],
+ complete:['书面复核','建议释放机动名额，保留例行巡查','假设同一期间实换、设备和库存收运记录均相符，下期计划明确。这个疑问可以书面处理。','本项建议书面复核，其他事项按原计划。','请按下一期逐箱计划与库存重估交运需求，向接收单位确认收运条件。计划和实际分列。','从暂留改为建议释放名额。本项待负责人复核，机动时间留给其他需求。']
+};
+function supplement(id){
+ const [route,title,why,task,request,effect]=cases[id];
+ choice('#inputs button','e',id);
+ for(const k of ['headline','decision'])set(k,title);
+ for(const k of ['reason','explain'])set(k,why);
+ byId('route').className=id==='complete'?'tag':'tag warn';
+ set('route',route);set('task',task);set('request',request);set('effect',effect);
+ set('dispatch','伟强 · '+effect+' 毅立由技术人员核图，大华补查注塑线原件，良工留存本项复算。没有变更例行任务。');
+}
+function compare(id){
+ choice('[data-rule]','rule',id);
+ const notes=id==='before'?
+ [['伟强','只看表内两个年量，很容易把设计差额当成实际多产生的废炭。'],['大华','同厂两处都写着炭量，很容易误报设备缩水。'],['良工','只用全线削减量去算废炭，会多算 0.137 吨。']]:
+ [['伟强','追到跨页脚注，区分脱附和换新。保留真实记录待核项。'],['大华','先核对工序、排口和设备。撤回跨线比较，另查注塑线。'],['良工','分清喷淋和吸附承担的量。这笔设计核算相符。']];
+ byId('comparison').replaceChildren(...notes.map(([company,msg])=>{
+   const p=document.createElement('p');p.className='emphasis';p.textContent=company+'　'+msg;return p;
+ }));
+}
+document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+ const d=b.dataset;
+ if(d.go)show(d.go);
+ if(d.case){selectCase(d.case);if(byId('case').hidden)show('case')}
+ if(d.e)supplement(d.e);
+ if(d.rule)compare(d.rule);
+}));
+selectCase('w');supplement('start');compare('before');show('list',false);
+</script>
+</body></html>
