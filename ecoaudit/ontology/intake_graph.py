@@ -168,7 +168,9 @@ def _inputs(documents, indexes):
             facts = carbon_balances(idx, facts)
             facts.extend(engineering_inputs(idx))
         facts.extend(table_observations(doc, idx))
-        facts.extend(series_observations(doc, idx))
+        series = list(series_observations(doc, idx))
+        series_checks.attach_limits(doc, idx, series)
+        facts.extend(series)
         for f in facts:
             if "待核" in f["role"] and f["role"] != "验收记载待核":
                 continue
@@ -470,7 +472,10 @@ def _result(ledger, by_var):
         if rule["id"] in series_checks.KINDS:
             # Snapshot edge order may differ from arithmetic operand order.
             ordered = [bindings[f"x{i}"] for i in range(len(bindings) - 1)] + [bindings["target"]]
-            yield series_checks.finding(c, [by_var[vid] for vid in ordered], _evidence)
+            rows = [by_var[vid] for vid in ordered]
+            yield series_checks.finding(c, rows, _evidence)
+            if "report_limit" in rows[-1] and c["status"] != "unknown":
+                yield series_checks.limit_finding(c, rows, _evidence)
             continue
         names = re.findall("[a-z][a-z0-9]*", rule["lhs"])
         rows = [by_var[bindings[k]] for k in names + ["target"]]

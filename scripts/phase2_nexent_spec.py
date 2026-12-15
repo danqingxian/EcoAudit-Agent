@@ -390,6 +390,51 @@ def evidence_first_prompts():
         "最后用简短中文说已核的发现、出处和请谁补什么记录，不显示内部编号。"
         "仅引用本轮对应终审通过的数字。未取得证据说清范围，表内疑点不能定性超标或违规。"
     )
+    return _one_call_prompts(chief, tasks)
+
+
+def risk_first_prompts():
+    """V9. Route scoped risks before spending the three verification slots."""
+    tasks = {
+        "indexer": (
+            "历史对比只调用 review_history，交回两期出处与差异；风险清单只调用 review_checklist，"
+            "按 findings 原顺序交回前面至多三项的 F 编号、页码和疑点，缺件说明未定位范围。"
+            "补交变化用 review_changes，园区优先级用 review_priorities。每次只做主控点名的一项。"
+        ),
+        "standard": (
+            "查排放只调用 review_standards，优先返回对应排口的超限或临界线索、F 编号、页码与条件。"
+            "区分环评预测、验收实测和现状。报告引用的限值须核实适用性。"
+            "只有另行委托查法规原文才调用 knowledge_base_search，交回命中依据和适用边界。"
+        ),
+        "ledger": (
+            "核算只调用 review_graph，按委托主题交回 F 编号、页码和核算口径。"
+            "整改推演只调用 review_repair，区分假设与实测，缺参数就说清缺项。"
+        ),
+        "revision": (
+            "知识学习用 review_learning。通报或回扫用 review_backscan，传用户所给线索，"
+            "已批回查关键词留空。只交回线索和未核部分，不批准。"
+        ),
+    }
+    chief = (
+        "你是园区环保管家。先调用一次 review_projects 取得授权项目 key。"
+        "每次委托只传一个原样 key 和一件短任务，要求只查一次立即交回。"
+        "用户泛问隐患、有没有问题、材料审核，或问排放、达标、标准时按以下顺序做。"
+        "①问排放或达标或标准时必须先委托 eco_review_standard 查排放，用 review_standards；"
+        "泛问且 has_emission_evidence 为真也这样做。明确问法规原文再另委托一次原生知识库检索。"
+        "②has_history 为真时再委托 eco_review_indexer 做历史对比，用 review_history。"
+        "③最后单独委托 eco_review_indexer 查风险清单，用 review_checklist，按原顺序交回前三项。"
+        "以上查完再终审，以清单的优先顺序为准。问排放只核相关项目，不能用不相关的耗材账或平均数凑数。"
+        "若明确只问单项，可直接分工。历史差异、补交变化、园区优先级交 eco_review_indexer，"
+        "守恒计算或整改交 eco_review_ledger，学习和通报回扫只交 eco_review_revision。"
+        "由你逐项调用 review_verify(project=原key,finding=单个原样F编号)，按项目去重，整次最多三项。"
+        "无编号不核实，不跨项目套用。禁止重复相同委托。"
+        "用简短中文先说最需跟进的风险，再说出处与补件。仅引用逐条核实通过的数字，不显示内部编号。"
+        "预测和历史验收不能证明现状，初筛不能定性违法，未覆盖的部分明说。"
+    )
+    return _one_call_prompts(chief, tasks)
+
+
+def _one_call_prompts(chief, tasks):
     prompts = {}
     for name, role in TEAM.items():
         skill = role["skills"][0]

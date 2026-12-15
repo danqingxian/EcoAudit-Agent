@@ -2,6 +2,7 @@
 
 from collections import Counter
 from decimal import Decimal
+import re
 
 from ecoaudit.intake_identity import STAGES
 from ecoaudit.review_gate import digest
@@ -70,11 +71,25 @@ def assessment(row):
             0,
             f"请环保负责人核对{annual['year']}年{annual['point']}许可副本、执行报告和实际排放量计算底表。",
         )
+    periods = row.get("period_comparisons")
+    if periods and row.get("priority") == 0:
+        actual = periods[-1]
+        if actual["over"]:
+            return 0, "请监测负责人调取对应排口的采样记录、负荷和折算底表，优先核查实测值。"
+        return 1, "请核对排口沿革、验收及近期满负荷监测记录，确认用料和风量是否与折算依据一致。"
     comp = row.get("comparison", {})
+    if row.get("screen") == "reported_limit" and row.get("priority") == 0:
+        return 0, "请先核对监测原表、折算条件和适用标准。单次读数与表列限值的比较不能直接定性。"
     if comp.get("over") is True:
         if "验收" in comp.get("period_kind", "") or "实测" in comp.get("period_kind", ""):
             return 0, "请监测负责人核原始采样记录、同日负荷及折算条件，必要时现场核实排口。"
         return 1, "请设计单位复核预测输入、收集效率和治理能力，不能用预测判断实际超标。"
+    if comp and row.get("priority") == 0:
+        if comp.get("reported_limit") and Decimal(comp["reported_limit"]) != Decimal(comp["limit"]):
+            return 1, "请核实报告所引标准版本、执行条件和许可限值，先确认比较依据。"
+        if "验收" in comp.get("period_kind", ""):
+            return 1, "请核对采样时负荷与近期监测记录，确认高负荷下的排放余量。"
+        return 1, "请复核设计工况，并索取满负荷时的监测和运行台账。预测不能替代现场实测。"
     kind = row.get("kind")
     screen = row.get("screen")
     if row.get("status") == "conflict" and kind in {"series_rate", "series_mean", "series_sum"}:
@@ -126,9 +141,21 @@ def _specificity(row):
     return (row.get("screen") != "basis_conflict", row.get("kind") == "ledger", not bool(row.get("formula")))
 
 
+def emission_focus(question):
+    return bool(
+        re.search(r"废气|排气筒|排放浓度|排放量|排放限值|排放标准|超排|超标|达标|国标", question)
+        and not re.search(r"废水|污水|噪声|设备|活性炭|换炭|危废|固废|通报|整改", question)
+    )
+
+
+def emission_row(row):
+    return row.get("category") == "standards" or row.get("screen") == "reported_limit"
+
+
 def focus_rows(rows, question):
-    """An explicit waste-account question should not be answered with an equipment change."""
-    import re
+    """Keep a targeted question inside the requested evidence scope."""
+    if emission_focus(question):
+        return [r for r in rows if emission_row(r)]
 
     if (
         re.search(r"固废|固体废物|危废|危险废物", question)
@@ -160,6 +187,9 @@ def first_check(project, question=""):
     original = project["audit"]["findings"]
     rows = focus_rows(original, question)
     if rows is not original and not rows:
+        if emission_focus(question):
+            return dict(findings=[], focus="尚无可比的排放值和限值",
+                        next_step="请核实排口、污染物、执行标准、许可限值和对应的监测原表。")
         return dict(
             findings=[],
             focus="尚未定位到能对账的固废产生与处置记录",
@@ -208,6 +238,17 @@ def _review_key(row):
     code = evidence[-1].get("code", "") if evidence else ""
     kind = row.get("kind") or row.get("screen") or row["category"]
     match = assessment(row)
+    if emission_row(row):
+        pair = row.get("period_comparisons")
+        cmp = pair[0] if pair else row.get("comparison", {})
+        if cmp:
+            # One outlet and pollutant get one slot. Prefer a verified pair over its components.
+            topic = (row.get("standard") or kind, cmp.get("point", code), cmp.get("metric"), cmp.get("unit"))
+            return ((match[0] if match else 4, -2 if pair else -1, False), topic)
+        if match or row.get("screen") in {"unit_scope", "annual", "version"}:
+            return ((match[0] if match else 4, -1 if match else 1, False), (code, kind))
+    if match and len({e.get("code") for e in evidence}) > 1:
+        return ((match[0], -1, False), (code, kind))
     if kind in {"series_mean", "series_sum", "series_rate"} and evidence:
         # Keep different instruments and scales visible. Multiple readings of one
         # measure never take every slot simply because it was sampled many times.
@@ -223,7 +264,8 @@ def _review_key(row):
         topic = (code, kind, unit, adjusted, cross_page)
         rank = match[0] if match else 4
         if row.get("outside_range"):
-            rank=0
+            rank = 2  # A bad mean is a recording discrepancy, not an emission exceedance.
+            priority = -1
         elif row.get("rounding_possible"):
             rank=3
         return ((rank, priority, not cross_page), topic)
@@ -251,19 +293,26 @@ def review_plan(project, docs, question=""):
     plan = first_check(project, question)
     candidates = [
         r for r in rows if r.get("evidence")
-        and (assessment(r) or r["category"] == "graph" or r.get("kind") == "period_repeat")
+        and (assessment(r) or emission_row(r) or r["category"] == "graph" or r.get("kind") == "period_repeat")
         and r.get("status") != "unknown"
     ]
-    selected, _ = review_order(candidates)
-    version_only = not selected and any(
-        r["category"] == "standards" and r.get("screen") == "version" and r.get("evidence")
-        for r in rows
-    )
-    if version_only:
-        selected, _ = review_order([
-            r for r in rows if r["category"] == "standards" and r.get("screen") == "version"
-            and r.get("evidence")
-        ])
+    # A bare citation is a fallback. It cannot displace an evidence-backed comparison.
+    concrete = [r for r in candidates if r.get("screen") != "version"]
+    selected, _ = review_order(concrete or candidates)
+    substantive = [r for r in selected if assessment(r)]
+    if substantive and any(emission_row(r) for r in selected):
+        # Pair a disputed mean with its own measurement block, not an unrelated outlet.
+        disputed = {(e["code"], e["ids"][-1]) for r in substantive
+                    if r.get("kind") == "series_mean" for e in r["evidence"] if e.get("ids")}
+        linked = [r for r in candidates if r.get("screen") == "reported_limit" and not assessment(r)
+                  and any((e["code"], e["ids"][-1]) in disputed for e in r["evidence"] if e.get("ids"))]
+        selected = substantive + linked[:1]
+    elif any(r["category"] == "materials" for r in substantive):
+        # Do not fill spare slots with ordinary arithmetic when a concrete risk is known.
+        selected = substantive
+    elif any(emission_row(r) for r in selected):
+        selected = [r for r in selected if assessment(r) or emission_row(r)]
+    version_only = bool(selected) and all(r.get("screen") == "version" for r in selected)
     if selected:
         chosen = selected[:3]
         plan["findings"] = [
@@ -279,6 +328,9 @@ def review_plan(project, docs, question=""):
                         next_step="请提供适用时点、标准原文与修改单，暂不能判断是否达标。")
         elif lead:
             plan.update(focus=LEVELS[lead[0]], next_step=lead[1])
+        elif emission_row(chosen[0]):
+            plan.update(focus="仅限所列排口和时段，不能据此判断当前排放",
+                        next_step="请核实适用标准、许可要求和近期满负荷监测资料。")
         else:
             plan.update(focus="仅核对所列数据，不能据此排除其他风险", next_step=project.get("action", ""))
     work = []
@@ -288,7 +340,7 @@ def review_plan(project, docs, question=""):
         work.append("工程核算专家复查图谱和计算依据")
     if version_only:
         work.append("标准专家核对引用版本、实施时间与修改单")
-    elif any(r["category"] == "standards" and r.get("screen") != "version" for r in rows):
+    elif emission_focus(question) or any(emission_row(r) for r in rows):
         work.append("标准专家核对限值适用范围和监测条件")
     plan.update(follow_up=work, reviewable_topics=len(selected))
     return plan
@@ -375,7 +427,8 @@ def history(project, docs, offset=0):
             )
         )
     rows = []
-    for r in audit["findings"]:
+    primary, more = review_order(audit["findings"])
+    for r in primary + more:
         links = {e["code"] for e in r["evidence"]}
         if len(links) > 1 or assessment(r):
             rows.append(

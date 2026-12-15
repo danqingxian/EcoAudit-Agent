@@ -154,7 +154,27 @@ def _series_replay(row):
     )
 
 
+def _comparison_ok(cm):
+    peak = max(map(_number, cm["values"]))
+    cap = _number(cm["limit"])
+    return (
+        cap > 0 and peak == _number(cm["peak"])
+        and cap - peak == _number(cm["margin"])
+        and (peak > cap) is cm["over"]
+    )
+
+
 def _arithmetic(row):
+    if row.get("screen") == "periods":
+        before, after = row["period_comparisons"]
+        return (
+            before["point"] == after["point"]
+            and before["metric"] == after["metric"]
+            and before["period_kind"] == "环评预测折算浓度"
+            and after["period_kind"] == "验收表列折算浓度"
+            and _number(before["limit"]) == _number(after["limit"])
+            and _comparison_ok(before) and _comparison_ok(after)
+        )
     if row.get("kind") in {"timeline_order", "narrative_range"}:
         from ecoaudit.parser.document_consistency import arithmetic
         return arithmetic(row)
@@ -237,11 +257,7 @@ def _arithmetic(row):
             and math.isclose(float(result), f["result"], abs_tol=1e-8, rel_tol=1e-10)
         )
     if cm := row.get("comparison"):
-        peak = max(map(Decimal, cm["values"]))
-        cap = Decimal(cm["limit"])
-        return (
-            peak == Decimal(cm["peak"]) and cap - peak == Decimal(cm["margin"]) and (peak > cap) == cm["over"]
-        )
+        return _comparison_ok(cm)
     if t := row.get("annual"):
         return (Decimal(t["value"]) > Decimal(t["limit"])) == ("超过所列" in row["text"])
     if m := re.search(r"相差 ([-\d.]+) 台", row["text"]):

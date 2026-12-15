@@ -8,6 +8,7 @@ import yaml
 
 from ecoaudit.intake_facts import clean
 from ecoaudit.review_basis import denominator_conflicts, describe_basis
+from ecoaudit.parser.evidence_grid import grids, numeric, clean as cell_text
 
 CATALOG = Path(__file__).resolve().parents[1] / "domains/eco_eia/emission_review.yaml"
 CONTEXT = "原报告编制时与本次复核分开。地方标准、审批条件、许可限值及监测工况须另核。"
@@ -72,6 +73,73 @@ def _measurement_groups(idx, rubber):
                 continue
             refs = [head] + ([point[1]] if point else []) + ([process] if process else []) + [a]
             yield (point[0] if point else process.text.split()[0], refs, values, limit, process)
+
+
+def _outlet_columns(idx, cutoff, add):
+    """Read a transposed outlet table. Spanning cells must cover the actual operands."""
+    def covers(a, b, axis):
+        return a.bbox[axis] <= b.bbox[axis] + 1 and a.bbox[axis + 2] >= b.bbox[axis + 2] - 1
+
+    for grid in grids(idx):
+        rows = grid.axes(False)
+        header = []
+        for n, row in sorted(rows.items()):
+            if any(re.fullmatch(r"(监测|检测|采样)(点位|位置|断面|点)", cell_text(a.text)) for a in row.values()):
+                header = list(row.values())
+                continue
+            labels = [a for a in row.values() if cell_text(a.text) in {"折算浓度", "折合浓度", "换算浓度"}]
+            if not header or len(labels) != 1:
+                continue
+            label = labels[0]
+            limits = list(rows.get(n + 1, {}).values())
+            titles = [a for a in limits if a.col == label.col and
+                      cell_text(a.text) in {"限值", "标准限值", "排放限值", "执行限值"}]
+            if len(titles) != 1:
+                continue
+            # Both labels must fall inside one merged pollutant cell. Do not carry
+            # a nearby mg/m³ unit into a rate, removal percentage or another pollutant.
+            metrics = []
+            for a in grid.cells:
+                if a.col >= label.col or not covers(a, label, 1) or not covers(a, titles[0], 1):
+                    continue
+                match = re.fullmatch(r"([\u4e00-\u9fffA-Za-z0-9]{1,16})\((mg/(?:N\.?d\.?|N)?m3)\)(?:样品.*)?",
+                                     cell_text(a.text))
+                if match:
+                    metrics.append((a, match[1], match[2].replace("3", "³")))
+            if len(metrics) != 1:
+                continue
+            metric_cell, metric, unit = metrics[0]
+            groups = defaultdict(list)
+            for a in row.values():
+                value = numeric(a.text)
+                if a.col <= label.col or value is None or value < 0:
+                    continue
+                points = [b for b in header if covers(b, a, 0) and re.search(r"出口|排放口", cell_text(b.text))
+                          and not re.search(r"进|入口|无组织|厂界", cell_text(b.text))]
+                caps = [b for b in limits if covers(b, a, 0) and (numeric(b.text) or 0) > 0]
+                if len(points) == len(caps) == 1:
+                    groups[cell_text(points[0].text), caps[0].asset_id].append((value, a, points[0]))
+            for (point, cap_id), observations in groups.items():
+                cap = idx.get(cap_id)
+                limit = numeric(cap.text)
+                observations.sort(key=lambda r: r[0], reverse=True)
+                peak = observations[0][0]
+                margin = limit - peak
+                near = peak >= cutoff * limit
+                values = [str(v) for v, _, _ in observations]
+                comp = dict(point=point, metric=metric, unit=unit, period_kind="验收表列折算浓度",
+                            values=values, peak=str(peak), limit=str(limit), margin=str(margin), over=peak > limit)
+                readings = [a for _, a, _ in observations]
+                points = [b for _, _, b in observations]
+                gap = f"高出 {abs(margin)}" if margin < 0 else f"相差 {margin}"
+                add(
+                    f"验收报告第{grid.page}页 {point} {metric}折算浓度最高 {peak} {unit}，"
+                    f"与表列限值 {limit} {unit} 比较，{gap} {unit}。"
+                    + ("请优先核实近期满负荷监测和折算底表。" if near else "")
+                    + "仅按报告所列限值初筛，适用标准待核，不能据此判断当前排放。",
+                    evidence(idx, readings[0], cap, metric_cell, label, titles[0], *points, *readings[1:]),
+                    screen="reported_limit", priority=0 if near else 2, comparison=comp,
+                )
 
 
 def _remapping(idx):
@@ -299,6 +367,8 @@ def assess(documents, indexes):
                 totals[key][role].append((val, evidence(idx, a)))
         if doc["stage"] not in ("eia", "acceptance"):
             continue
+        if doc["stage"] == "acceptance":
+            _outlet_columns(idx, Decimal(str(cfg["review_margin"])), add)
         text = [a for a in idx.assets if a.kind in ("ROW", "TXT") and len(a.text) < 550]
 
         def anchor(pattern):
@@ -430,7 +500,7 @@ def assess(documents, indexes):
             found = True
         if not found:
             add(
-                f"第{rubber.page}页引用橡胶制品标准。需核对具体工序和排气筒，未取得可独立比较的折算浓度。",
+                f"第{rubber.page}页引用橡胶制品标准。需核对具体工序和排气筒，尚不能确认国标限值适用性。",
                 evidence(idx, rubber),
                 standard=code,
                 screen="version",
@@ -446,13 +516,30 @@ def assess(documents, indexes):
         if len(future) == len(monitored) == 1:
             x, y = future[0], monitored[0]
             high = x["priority"] == 0 or y["priority"] == 0
+            reference = refs["rubber"]
+            pair_values = [x["comparison"], y["comparison"]]
+            if any(Decimal(c["reported_limit"]) != Decimal(c["limit"]) for c in pair_values):
+                # A different declared basis needs its own warning, not a combined verdict.
+                continue
+
+            def distance(c):
+                margin = Decimal(c["margin"])
+                if margin == 0:
+                    return "与参考值相同"
+                direction = "低于" if margin > 0 else "高于"
+                return f"{direction}参考值 {abs(margin)} mg/m³"
+
             add(
-                f"{point} 非甲烷总烃折算浓度，环评第{x['evidence'][0]['page']}页预测最高 {x['comparison']['peak']} mg/m³，验收第{y['evidence'][0]['page']}页列示最高 {y['comparison']['peak']} mg/m³。两者工况和时间不同，请核对排口沿革和满负荷监测记录，不能据此认定长期达标。",
+                f"{point} 非甲烷总烃折算浓度，按 {reference['id']} 表5的 {reference['limit_mg_m3']} mg/m³ 初筛。"
+                f"环评第{x['evidence'][0]['page']}页预测最高 {pair_values[0]['peak']} mg/m³，{distance(pair_values[0])}。"
+                f"验收第{y['evidence'][0]['page']}页列示最高 {pair_values[1]['peak']} mg/m³，{distance(pair_values[1])}。"
+                "仅按排口编号对照，预测和验收记录都不能证明现在达标。请核对排口沿革、同日用胶量、排气量和近期满负荷监测记录。",
                 *x["evidence"],
                 *y["evidence"],
                 standard="rubber",
                 priority=0 if high else 2,
                 screen="periods",
+                period_comparisons=pair_values,
             )
     for (year, point, pollutant), entries in totals.items():
         if len(entries["实际排放量"]) != 1 or len(entries["许可排放量"]) != 1:

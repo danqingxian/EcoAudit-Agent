@@ -412,7 +412,7 @@ def revise(p, owner, tenant, roles, tools, kb, skills, apply, target=2):
         spec = p["team"][name]
         revision = {
             2: "revised", 3: "park", 4: "bounded", 5: "review", 6: "scoped",
-            7: "adaptive", 8: "evidence_first",
+            7: "adaptive", 8: "evidence_first", 9: "risk_first",
         }
         prompt = p[revision[target]][name]
         pins = [(r["id"], target) for r in roles.values() if r is not role] if name == p["chief"] else []
@@ -434,7 +434,7 @@ def revise(p, owner, tenant, roles, tools, kb, skills, apply, target=2):
         def verify(v):
             data = read(v)
             check(data["prompt"] == prompt, "unexpected_prompt")
-            if target == 8 and name != p["chief"]:
+            if target >= 8 and name != p["chief"]:
                 check(data["max_steps"] == 4, "unexpected_specialist_steps")
             team.verify_bindings(
                 query_tool_instances_by_agent_id(aid, tenant, version_no=v),
@@ -504,10 +504,13 @@ def revise(p, owner, tenant, roles, tools, kb, skills, apply, target=2):
                     6: "区分废气排放计算与耗材核算",
                     7: "整包核查、专项复查与逐条终审",
                     8: "先核清单证据，再按疑点复查",
+                    9: "先看排放风险和历年材料，再终审重点",
                 }[target],
                 release_note=(
                     "Bound tool retries and print intermediate observations"
                     if target == 2
+                    else "按项目材料查标准与跨期差异，汇总风险后逐条终审"
+                    if target == 9
                     else "每次只委托一件事，主控按清单逐项核验，按需继续专项复核"
                     if target == 8
                     else "按材料范围安排专项复核，逐条核对前三项证据"
@@ -516,7 +519,7 @@ def revise(p, owner, tenant, roles, tools, kb, skills, apply, target=2):
                 ),
             )
         current = read(0)["current_version_no"]
-        check(target <= current <= 8, "unrecognized_release")
+        check(target <= current <= 9, "unrecognized_release")
         verify(target)
         if current == target:
             verify(0)
@@ -547,6 +550,8 @@ def execute(p):
         revise(p, owner, tenant, roles, tools, kb, skills, apply, target=7)
     if "evidence_first" in p:
         revise(p, owner, tenant, roles, tools, kb, skills, apply, target=8)
+    if "risk_first" in p:
+        revise(p, owner, tenant, roles, tools, kb, skills, apply, target=9)
     state = dict(roles=roles, kb=kb)
     if p["mode"] == "run":
         check(hash_json(state) == hash_json(p["binding"]), "binding_drift")

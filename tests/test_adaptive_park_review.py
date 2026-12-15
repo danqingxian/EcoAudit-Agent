@@ -123,7 +123,14 @@ def test_reversible_routing_keeps_prior_contract_and_tool_set(tmp_path, monkeypa
     v8 = release.config(1, scope, routing=8)
     assert set(v8["evidence_first"]) == set(spec.TEAM)
     assert {k: v for k, v in v8.items() if k != "evidence_first"} == v7
-    for version, cfg in ((6, v6), (7, v7), (8, v8)):
+    v9 = release.config(1, scope, routing=9)
+    assert set(v9["risk_first"]) == set(spec.TEAM)
+    assert {k: v for k, v in v9.items() if k != "risk_first"} == v8
+    chief = v9["risk_first"][spec.CHIEF]
+    order = ["review_projects", "review_standards", "review_history", "review_checklist", "review_verify"]
+    assert sorted(order, key=chief.index) == order
+    assert "has_history" in chief and "has_emission_evidence" in chief and "最多三项" in chief
+    for version, cfg in ((6, v6), (7, v7), (8, v8), (9, v9)):
         path = tmp_path / f"release-{version}.json"
         monkeypatch.setattr(release, "ACTIVE", path)
         binding = dict(roles={spec.CHIEF: dict(version=version)})
@@ -141,6 +148,18 @@ def test_reversible_routing_keeps_prior_contract_and_tool_set(tmp_path, monkeypa
         assert release.load_config() == (cfg, binding)
     with pytest.raises(ValueError):
         release.config(1, scope, routing=17)
+
+
+@pytest.mark.parametrize("flag,version,publish", [("--upgrade-v9", 9, True), ("--use-v8", 8, False)])
+def test_select_routing_keeps_authorization(monkeypatch, flag, version, publish):
+    scope = release.approved(["a" * 64], 2)
+    calls = []
+    monkeypatch.setattr("sys.argv", ["phase2_nexent.py", flag])
+    monkeypatch.setattr(release, "load_config", lambda: (dict(scope, knowledge_id=5), {"ready": True}))
+    monkeypatch.setattr(release, "worker", lambda mode, cfg: {"ready": mode == "inspect"})
+    monkeypatch.setattr(release, "deploy", lambda *a, **k: calls.append((a, k)))
+    release.main()
+    assert calls == [((scope, 5, publish), dict(routing=version))]
 
 
 def test_only_standard_reference_is_actionable_but_not_a_violation():

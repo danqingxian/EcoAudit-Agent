@@ -125,6 +125,8 @@ class ReviewTools:
     def review_projects(self, query: str = "") -> dict:
         """查本次已授权的企业及项目版本。query 用企业简称或空串。后续仅用返回的 key。"""
         _, s = authorized(self.binding)
+        from ecoaudit.park_review import emission_row
+
         records = []
         for p in s["projects"]:
             # Users commonly omit 市 in a short name. Return candidates only,
@@ -138,6 +140,10 @@ class ReviewTools:
                     key=p.get("audit", {}).get("key", ""),
                     company=p["company"],
                     project=p["project"],
+                    has_history=len(p["codes"]) > 1,
+                    has_emission_evidence=any(
+                        emission_row(r) and r.get("evidence") for r in p.get("audit", {}).get("findings", [])
+                    ),
                     documents=[
                         dict(kind=d["kind"], year=d["year"], phase=d["phase"])
                         for d in s["documents"]
@@ -157,20 +163,22 @@ class ReviewTools:
         if type(offset) != int or offset < 0:
             raise ValueError("分页起点无效")
         audit = p["audit"]
-        from ecoaudit.park_review import focus_rows, review_order
+        from ecoaudit.park_review import emission_row, focus_rows, review_order
 
         source = (
             focus_rows(audit["findings"], self.question)
             if category in {"graph", "materials"}
             else audit["findings"]
         )
-        if category == "graph":
-            primary, rest = review_order([r for r in source if r["category"] == "graph"])
+        if category in {"graph", "standards"}:
+            primary, rest = review_order([
+                r for r in source if (emission_row(r) if category == "standards" else r["category"] == "graph")
+            ])
             source = primary + rest
         rows = [
             {"id": r["id"], "text": r["text"], "pages": sorted({a["page"] for a in r["evidence"]})}
             for r in source
-            if r["category"] == category
+            if category == "standards" or r["category"] == category
         ]
         data = dict(
             key=project,
@@ -247,7 +255,7 @@ class ReviewTools:
         return history(p, docs, offset)
 
     def review_checklist(self, project: str) -> dict:
-        """核材料及附件，分清调试前、验收和归档，按要件列缺口。未找到不等于未办理。"""
+        """综合跨期资料、排放依据和工程核算，给出优先复核项及材料清单。未找到不等于未办理。"""
         from ecoaudit.park_checklist import checklist
 
         root, p, docs = self._open(project)

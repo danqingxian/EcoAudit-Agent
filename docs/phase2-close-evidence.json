@@ -1,0 +1,439 @@
+{
+  "baseline": "9c19fe5f9876a77af2560257079d749279ffaa5c",
+  "documents": {
+    "baihua": [
+      {
+        "kind": "环评",
+        "year": 2024,
+        "pages": 200,
+        "sha256": "65ea7006ea3588375f6c7b925d326b4be5732de9ad16298865691d4c05f94e58"
+      },
+      {
+        "kind": "验收报告",
+        "year": 2026,
+        "pages": 148,
+        "sha256": "d88f485e5f6f165ac9e6e002604a661bb412eadce1f009f69e3bb299a4702ce9"
+      }
+    ],
+    "south": [
+      {
+        "kind": "环评",
+        "year": 2025,
+        "pages": 112,
+        "sha256": "a186e531f4e0d20142d8de8294cd80f706181166c8a8b8467d1f41b17107195f"
+      },
+      {
+        "kind": "环评批复",
+        "year": 2025,
+        "pages": 6,
+        "sha256": "e5feafeff2cc5519a99f3320c59156bf8bb811fe6613d327e26a9cbc49ae4631"
+      },
+      {
+        "kind": "验收报告",
+        "year": 2026,
+        "pages": 52,
+        "sha256": "27600b73f185441094fb41ef8ad6a74dad4854331e7cadf78652b2f1d77eaf90"
+      },
+      {
+        "kind": "验收意见",
+        "year": 2026,
+        "pages": 6,
+        "sha256": "d9985a58ca88d65e92c425ac28883b63dd651ba0567c3aaa66480964002600dc"
+      }
+    ],
+    "m1": [
+      {
+        "kind": "验收报告",
+        "year": 2024,
+        "pages": 40,
+        "sha256": "1841a5635c110b956a1c77a38ec4a8089d4c221ed67622627625394ec90bf880"
+      }
+    ],
+    "fresh-first": [
+      {
+        "kind": "验收报告",
+        "year": 2020,
+        "pages": 69,
+        "sha256": "f522a4f3eddcbf98dfb507e4bc13ddf2a6148dc0b13e663060dda586551d4267"
+      }
+    ],
+    "fresh-after": [
+      {
+        "kind": "验收报告",
+        "year": 2020,
+        "pages": 69,
+        "sha256": "f522a4f3eddcbf98dfb507e4bc13ddf2a6148dc0b13e663060dda586551d4267"
+      }
+    ]
+  },
+  "previous": {
+    "ordinary": {
+      "question": "帮我看看这包材料有什么隐患。",
+      "seconds": 46.06,
+      "selected": [
+        "F2",
+        "F7",
+        "F17"
+      ],
+      "blocked": false,
+      "trace_sha256": "3c6f08a13d274f759533f28af07d16f6b01238041c35e863694b5fc1b6d1b918"
+    },
+    "targeted": {
+      "question": "这家厂的废气排放离标准限值还有多少？验收结果能说明现在也没问题吗？",
+      "seconds": 36.26,
+      "selected": [
+        "F2",
+        "F7",
+        "F17"
+      ],
+      "blocked": true,
+      "trace_sha256": "5d16a1644b3825a8e52d2aa23f7343c76d1058d50de64731e56994c3098386a6"
+    },
+    "explicit": {
+      "question": "百花环评里排气筒预测的排放浓度，能证明现在现场已经达标吗？对照哪些国家标准，还缺什么资料？",
+      "seconds": 43.61,
+      "selected": [
+        "F2",
+        "F7",
+        "F17"
+      ],
+      "blocked": false,
+      "trace_sha256": "7a0574d2bcde16966e61443a4d530175ab2b7e9281b39c16d939e80277886dd2"
+    }
+  },
+  "v9": [
+    {
+      "name": "ordinary",
+      "question": "帮我看看这包材料有什么隐患。",
+      "seconds": 43.05,
+      "tools": [
+        "review_projects",
+        "review_standards",
+        "review_history",
+        "review_checklist",
+        "review_verify",
+        "review_verify",
+        "review_verify"
+      ],
+      "checks": [
+        {
+          "id": "F8",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        },
+        {
+          "id": "F2",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        },
+        {
+          "id": "F7",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        }
+      ],
+      "knowledge_hits": 0,
+      "trace_sha256": "0a639a2578807b6a50dd1b01dab8874728d86b5a95051ff192ac4a5bcd68b58c",
+      "result_sha256": "f1bfdf74f7e90d75f7efbc189e5adb3f357564da684ae9aa170cbc5e89b27352"
+    },
+    {
+      "name": "targeted",
+      "question": "这家厂的废气排放离标准限值还有多少？验收结果能说明现在也没问题吗？",
+      "seconds": 75.84,
+      "tools": [
+        "review_projects",
+        "review_standards",
+        "review_history",
+        "review_checklist",
+        "review_verify",
+        "review_verify"
+      ],
+      "checks": [
+        {
+          "id": "F8",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        },
+        {
+          "id": "F7",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        }
+      ],
+      "knowledge_hits": 0,
+      "trace_sha256": "7b7d46021bbda832c28de6033411764acbd51b3c56c55133863b4aa00e9efec0",
+      "result_sha256": "5197b6aae6413f4757670ba3d1a3ff2317745d71962ccb1fb277650689ebef00"
+    },
+    {
+      "name": "explicit",
+      "question": "百花环评里排气筒预测的排放浓度，能证明现在现场已经达标吗？对照哪些国家标准，还缺什么资料？",
+      "seconds": 77.83,
+      "tools": [
+        "review_projects",
+        "review_standards",
+        "review_history",
+        "review_checklist",
+        "review_verify",
+        "review_verify",
+        "review_verify"
+      ],
+      "checks": [
+        {
+          "id": "F8",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        },
+        {
+          "id": "F7",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        },
+        {
+          "id": "F15",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        }
+      ],
+      "knowledge_hits": 0,
+      "trace_sha256": "ef5c8413b2cf69e8a98bae50800deae5acc3e45e53d1131b09ed5942d0d29389",
+      "result_sha256": "3e9b458d42656f15bebeb4bd18634824e5528ada6fd976c0a4cd1900223332bb"
+    },
+    {
+      "name": "south",
+      "question": "这家厂送来的材料跟以前报的一样吗，有什么需要我找他们确认的？",
+      "seconds": 59.12,
+      "tools": [
+        "review_projects",
+        "review_standards",
+        "review_history",
+        "review_checklist",
+        "review_verify",
+        "review_verify",
+        "review_verify"
+      ],
+      "checks": [
+        {
+          "id": "F1",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        },
+        {
+          "id": "F2",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": null
+          }
+        },
+        {
+          "id": "F3",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": null
+          }
+        }
+      ],
+      "knowledge_hits": 0,
+      "trace_sha256": "8025042df4dd7824bf736dfa95e66cf806e3a320c81cfec159a1ee23970bce21",
+      "result_sha256": "cf7b8b8d9f55b05588d4800d70299f86a9e4bda04b244accd005d85058e56d25"
+    },
+    {
+      "name": "m1",
+      "question": "帮我看看这包材料有什么隐患。",
+      "seconds": 45.78,
+      "tools": [
+        "review_projects",
+        "review_standards",
+        "review_checklist",
+        "review_verify",
+        "review_verify"
+      ],
+      "checks": [
+        {
+          "id": "F63",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        },
+        {
+          "id": "F64",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        }
+      ],
+      "knowledge_hits": 0,
+      "trace_sha256": "d0b1b158ce79d0a6d02d680dca43511a4e40eec6ddafd003c0536db74bd1eee0",
+      "result_sha256": "b5575852b538b7e62226be472ba60cdec9ac33a9d0facc1491c1db072f7a11f8"
+    },
+    {
+      "name": "fresh-first",
+      "question": "帮我看看这包材料有什么隐患。",
+      "seconds": 29.12,
+      "tools": [
+        "review_projects",
+        "review_standards",
+        "review_checklist",
+        "review_verify"
+      ],
+      "checks": [
+        {
+          "id": "F1",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": true
+          }
+        }
+      ],
+      "knowledge_hits": 0,
+      "trace_sha256": "4f679d211b33475fc24b1dcf2fd8a519823e9e1131eeb2776853da540c58c8ba",
+      "result_sha256": "9906a982cd417ed9a4c263048d9a23df9708875af33ca938dc0c9371b5ce2d00"
+    },
+    {
+      "name": "fresh-after",
+      "question": "帮我看看这包材料有什么隐患。",
+      "seconds": 27.57,
+      "tools": [
+        "review_projects",
+        "review_standards",
+        "review_checklist",
+        "review_verify"
+      ],
+      "checks": [
+        {
+          "id": "F1",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        }
+      ],
+      "knowledge_hits": 0,
+      "trace_sha256": "df6839215588f33269da384f9ef69847c100a70fda64be292337ac0234d6f552",
+      "result_sha256": "59dad10c59d4fd52577c78fcd40b11324ba4b69ac50e213f2f6e6bdd97ec30bc"
+    },
+    {
+      "name": "installed",
+      "question": "帮我看看百花这家厂的材料，有什么排放隐患，下一步让他们核实什么？",
+      "seconds": 39.01,
+      "tools": [
+        "review_projects",
+        "review_standards",
+        "review_history",
+        "review_checklist",
+        "review_verify",
+        "review_verify",
+        "review_verify"
+      ],
+      "checks": [
+        {
+          "id": "F8",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          }
+        },
+        {
+          "id": "F2",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        },
+        {
+          "id": "F7",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          }
+        }
+      ],
+      "knowledge_hits": 0,
+      "trace_sha256": "ab7c74b84752ffa8f831f672db5af66b07c9cbfa1192f852745961eab1fafde4",
+      "result_sha256": "8a772ef9215cc58defb0372df6e3657795baad4ed2d655c44a7ff24a19c236d0"
+    }
+  ],
+  "studio": {
+    "upload_seconds": 33.17,
+    "ask_seconds": 33.02
+  },
+  "pytest": {
+    "tests": 1563,
+    "errors": 0,
+    "skipped": 0,
+    "failures": 0
+  }
+}

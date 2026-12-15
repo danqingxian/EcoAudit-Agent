@@ -1,13 +1,165 @@
 """Bind a measured series to its own reported aggregate, with raw-unit projections."""
 
 from collections import defaultdict
+from decimal import Decimal
 from fractions import Fraction
+import re
+
+import yaml
 
 from ecoaudit.core.units import as_float, number, quantity
+from ecoaudit.parser.evidence_grid import clean, grids, numeric, scale
 from ecoaudit.reason.ledger import Ledger
 
 
 KINDS = {"series_mean", "series_sum", "series_rate"}
+
+
+def _table_limit(grid, cells, context):
+    """An adjacent limit belongs to this run only if all four table axes agree."""
+    first, last = cells[0], cells[-1]
+    vertical = first.col == last.col
+    axis = int(vertical)
+    cross = 1 - axis
+
+    def aligned(a, b, dim):
+        return all(abs(a.bbox[k] - b.bbox[k]) < 1.5 for k in (dim, dim + 2))
+
+    def covers(a, b, dim):
+        return a.bbox[dim] <= b.bbox[dim] + 1 and a.bbox[dim + 2] >= b.bbox[dim + 2] - 1
+
+    if not all(aligned(a, first, cross) for a in cells):
+        return
+    adjacent = [
+        a for a in grid.cells if aligned(a, last, cross) and abs(a.bbox[axis] - last.bbox[axis + 2]) < 1.5
+    ]
+    if len(adjacent) != 1 or (numeric(adjacent[0].text) or 0) <= 0:
+        return
+    limit = adjacent[0]
+    labels = [
+        a
+        for a in grid.cells
+        if aligned(a, limit, axis)
+        and a.bbox[cross + 2] <= limit.bbox[cross] + 1
+        and re.fullmatch(r"(?:标准|排放|执行标准|排放标准)?限值|标准值", clean(a.text))
+    ]
+    if len(labels) != 1 or not any(
+        aligned(a, labels[0], cross) and aligned(a, last, axis) and re.search("平均|均值", clean(a.text))
+        for a in context
+    ):
+        return
+    # A merged point or pollutant must physically cover the samples AND the limit.
+    # Do not carry headings down from the last row where a name happened to occur.
+    scope = [
+        a for a in context if covers(a, first, 1) and covers(a, limit, 1) and a.bbox[2] <= first.bbox[0] + 1
+    ]
+    if any(re.search("进气|入口|进口|进出口|无组织|厂界|环境空气", clean(a.text)) for a in scope):
+        return
+    points = [a for a in scope if re.search(r"出口|排放口|排气筒|DA\d{3,5}", clean(a.text))]
+    metrics = [
+        (m, h)
+        for m in scope
+        for h in grid.cells
+        if aligned(m, h, 0)
+        and h.bbox[3] <= m.bbox[1] + 1
+        and re.fullmatch(r"(?:监测|检测|分析)?(?:项目|因子|指标)|污染物(?:名称)?", clean(h.text))
+    ]
+    units = [
+        a for a in context if scale(a.text) == "mg/m3" and (aligned(a, first, 0) if vertical else a in scope)
+    ]
+    if len(metrics) != 1 or len(points) != 1 or len(units) != 1:
+        return
+    metric, heading = metrics[0]
+    if metric is points[0] or re.search(
+        r"[,、;和及]|折算|折合|基准|换算", clean(metric.text + units[0].text)
+    ):
+        return
+    dates = [a for a in scope if re.fullmatch(r"(?:19|20)\d\d[.年/-]\d{1,2}[.月/-]\d{1,2}日?", clean(a.text))]
+    if len(dates) > 1:
+        return
+    return dict(
+        point=clean(points[0].text),
+        metric=clean(metric.text),
+        limit=str(numeric(limit.text)),
+        values=[str(numeric(a.text)) for a in cells[:-1]],
+        date=clean(dates[0].text) if dates else "",
+        ids=[a.asset_id for a in (limit, labels[0], points[0], metric, units[0], heading, *dates)],
+    )
+
+
+def attach_limits(doc, idx, series):
+    """Pin a report-only comparator to an accepted measurement group, never as a legal limit."""
+    if doc["stage"] != "acceptance" or not series:
+        return
+    from ecoaudit.review_emissions import CATALOG
+
+    groups = defaultdict(list)
+    for r in series:
+        if r["series_op"] == "mean" and r["unit"] == "mg/m3":
+            groups[r["series_group"]].append(r)
+    if not groups:
+        return
+    cutoff = str(yaml.safe_load(CATALOG.read_text("utf8"))["review_margin"])
+    tables = {(g.page, g.name): g for g in grids(idx)}
+    for parts in groups.values():
+        cells = [idx.get(p["ids"][-1]) for p in parts]
+        target = parts[-1]
+        grid = tables.get((cells[0].page, cells[0].table))
+        if not grid or not all(a in grid.cells for a in cells):
+            continue
+        context = [idx.get(i) for i in target["ids"][:-1] if idx.get(i) in grid.cells]
+        if cap := _table_limit(grid, cells, context):
+            target["report_limit"] = dict(cap, cutoff=cutoff)
+
+
+def limit_finding(check, rows, evidence):
+    """Use the highest individual reading, irrespective of a misprinted mean."""
+    target = rows[-1]
+    source = target["report_limit"]
+    values = source["values"]
+    if list(map(float, values)) != [r["value"] for r in rows[:-1]]:
+        raise ValueError("限值筛查与账本分项不一致")
+    peak, limit = max(map(Decimal, values)), Decimal(source["limit"])
+    margin = limit - peak
+    near = peak >= limit * Decimal(source["cutoff"])
+    point, metric = source["point"], source["metric"]
+    comp = dict(
+        point=point,
+        metric=metric,
+        unit="mg/m³",
+        period_kind="验收表列读数",
+        date=source["date"],
+        limit=str(limit),
+        values=values,
+        peak=str(peak),
+        margin=str(margin),
+        over=margin < 0,
+        origin=target["series_origin"],
+    )
+    ref = dict(
+        evidence(target), ids=source["ids"], value=float(limit), field="reported_limit", role="报告表列限值"
+    )
+    # Put the cap and the highest reading first in the short list of quoted cells.
+    readings = [dict(evidence(r), ids=[r["ids"][-1]]) for r in rows[:-1]]
+    readings.sort(key=lambda r: r["value"], reverse=True)
+    comparison = "高出" if margin < 0 else ("低于" if margin > 0 else "等于")
+    gap = f"，相差 {abs(margin)} mg/m³" if margin else ""
+    when = f"{source['date']}，" if source["date"] else ""
+    text = (
+        f"验收报告第{target['page']}页，{when}{point}的{metric}这组最高读数为 {peak} mg/m³，"
+        f"{comparison}表列限值 {limit} mg/m³{gap}。"
+        "仅按原表初筛，请核对适用标准、统计时段和监测工况，不能据此判断当前排放。"
+    )
+    return dict(
+        id=check["id"] + "_limit",
+        kind="reported_limit",
+        screen="reported_limit",
+        status="needs_evidence",
+        priority=0 if near else 2,
+        comparison=comp,
+        evidence=[readings[0], ref, *readings[1:]],
+        text=text,
+    )
 
 
 def _expression(op, variables):

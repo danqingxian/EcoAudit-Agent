@@ -8,6 +8,9 @@ Keep the current document grant and publish the adaptive review routing:
     python scripts/phase2_nexent.py --upgrade
 Publish V8 without changing the current grant, model, or tool budget:
     python scripts/phase2_nexent.py --upgrade-v8
+Publish risk-first V9 or select the previous immutable release for replay:
+    python scripts/phase2_nexent.py --upgrade-v9
+    python scripts/phase2_nexent.py --use-v8
 Pin the interactive channel to the previous release without deleting history:
     python scripts/phase2_nexent.py --use-v7  # or --use-v6
 Neither a chat question nor an uploaded report can change the operator authorization.
@@ -99,7 +102,7 @@ def read_scope(path, revision):
 
 def config(knowledge_id, scope, *, routing=6):
     spec.check_spec()
-    if routing not in (6, 7, 8):
+    if routing not in (6, 7, 8, 9):
         raise ValueError("Unsupported review release")
     cfg = dict(
         pair.manifest(3),
@@ -122,8 +125,10 @@ def config(knowledge_id, scope, *, routing=6):
     )
     if routing >= 7:
         cfg["adaptive"] = spec.adaptive_prompts()
-    if routing == 8:
+    if routing >= 8:
         cfg["evidence_first"] = spec.evidence_first_prompts()
+    if routing >= 9:
+        cfg["risk_first"] = spec.risk_first_prompts()
     return cfg
 
 
@@ -465,8 +470,13 @@ def evidence_index():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    for name in ("apply", "rebind", "inspect", "snapshot", "upgrade", "upgrade-v8", "use-v6", "use-v7"):
+    for name in ("apply", "rebind", "inspect", "snapshot"):
         mode.add_argument("--" + name, action="store_true")
+    routes = {"upgrade": 7, "upgrade-v8": 8, "upgrade-v9": 9, "use-v6": 6, "use-v7": 7, "use-v8": 8}
+    for name, target in routes.items():
+        mode.add_argument(
+            "--" + name, dest="route", action="store_const", const=(target, name.startswith("upgrade"))
+        )
     mode.add_argument("--run", choices=["all", *QUESTIONS])
     mode.add_argument("--report", action="store_true", help="Read saved public trace summaries offline")
     parser.add_argument("--knowledge-id", type=int, default=1)
@@ -477,17 +487,18 @@ def main():
         print(json.dumps(list(evidence_index()), ensure_ascii=False, indent=2))
     elif args.snapshot:
         print(worker("snapshot", config(args.knowledge_id, {})))
-    elif args.upgrade or args.upgrade_v8 or args.use_v6 or args.use_v7:
+    elif args.route:
         if args.authorize is not None or args.revision is not None:
             parser.error("A routing change cannot alter document authorization")
         cfg, previous = load_config()
         if worker("inspect", cfg) != previous:
             raise RuntimeError("Binding drift")
+        target, publish = args.route
         deploy(
             approved(cfg["sha256"], cfg["revision"]),
             cfg["knowledge_id"],
-            args.upgrade or args.upgrade_v8,
-            routing=8 if args.upgrade_v8 else 6 if args.use_v6 else 7,
+            publish,
+            routing=target,
         )
     elif args.apply or args.rebind:
         if not args.authorize or not args.revision:
