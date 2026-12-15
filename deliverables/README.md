@@ -1,6 +1,6 @@
 # 环评智核：基于华为 ModelEngine Nexent 的工业园区环保管家可进化决策智能体（V11 正式版）
 
-**初赛材料入口**　[提交清单](初赛提交清单.md) · [四个真实问答](../README.md) · [真机验收记录](../docs/phase34.md) · [团队复建说明](../nexent_config/park_release/README.md)
+**初赛材料入口**　[下载完整 ZIP](环评智核_华为ICT大赛初赛提交包.zip) · [提交清单](初赛提交清单.md) · [四个真实问答](../README.md) · [真机验收记录](../docs/phase34.md) · [团队复建说明](../nexent_config/park_release/README.md)
 
 ## 两份初赛文档
 
