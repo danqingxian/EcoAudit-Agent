@@ -251,6 +251,11 @@ def check_text(name, text):
 def captures():
     directory = Path(__file__).parent
     manifest = json.loads((directory / "screens.json").read_bytes())
+    original = {"intake.png", "baiQ.jpg", "historyB.jpg", "priorityB.jpg", "repair.jpg",
+                "scanB.jpg", "bulletinB.jpg", "approval5.jpg", "approval.png", "nex.png"}
+    # Every native response is paired with a question from the same conversation.
+    pairs = {"bai", "history", "priority", "repair", "expand", "learn", "scan"}
+    native = {f"native_{key}{suffix}.jpg" for key in pairs for suffix in ("", "_q")}
     images = {}
     for row in manifest:
         for key in ("file", "name"):
@@ -258,10 +263,14 @@ def captures():
             require(name == Path(name).name and "/" not in name and "\\" not in name
                     and ":" not in name and name.endswith((".jpg", ".png")), "截图名称异常")
         capture = directory / "screens" / row["file"]
+        require(capture.is_file() and not capture.is_symlink(), f"缺少实拍或路径异常 {capture.name}")
         data = capture.read_bytes()
-        require(not capture.is_symlink() and sha(data) == row["sha256"], f"实拍指纹不一致 {capture.name}")
+        require(sha(data) == row["sha256"], f"实拍指纹不一致 {capture.name}")
         images[PROOF + "/界面实拍/" + row["name"]] = data
-    require(len(images) == len(manifest) == 10, "实拍清单缺项")
+    sources = {row["file"] for row in manifest}
+    require(sources == (original | native), "请核对工作台原图与 Nexent 原生会话的问答图对")
+    require(len({s.casefold() for s in sources}) == len({s.casefold() for s in images}) == len(manifest),
+            "实拍清单有重复的源文件名或提交文件名")
     return images
 
 
@@ -361,10 +370,17 @@ def bundle(files):
     return mem.getvalue()
 
 
+def check_members(root, files):
+    names = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+    missing, extra = set(files) - names, names - set(files)
+    require(not missing and not extra,
+            f"现有目录与本次清单不同（缺 {len(missing)} 项，多 {len(extra)} 项）。"
+            "未覆盖旧包。请先将原目录和同名 ZIP 一起备份到独立位置，再重新生成。")
+
+
 def verify(root, archive, files):
     require(not root.is_symlink() and not archive.is_symlink(), "输出不可使用链接")
-    names = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
-    require(names == set(files), "提交目录多出文件或缺失，建议将运行测试放在独立解压副本中")
+    check_members(root, files)
     for name, data in files.items():
         require((root / name).read_bytes() == data, f"{name} 与输入不符")
     packed = read_archive(archive.read_bytes())
@@ -382,6 +398,7 @@ def build(files, check):
             require(all(not path.is_symlink() and path.resolve().is_relative_to(root.resolve())
                         for path in root.rglob("*")), "提交目录包含链接")
             # Refuse to overwrite a working copy, user additions or a locally rebound template.
+            check_members(root, files)
             previous = {name: (root / name).read_bytes() for name in files}
             verify(root, target, previous)
             require(previous[SUMS] == "".join(f"{sha(b)}  {name}\n" for name, b in sorted(previous.items())

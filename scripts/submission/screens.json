@@ -48,5 +48,82 @@
     "file": "nex.png",
     "name": "10_Nexent平台入口.png",
     "sha256": "b9580111c3b94eb09c325b7eda2cfe4076b905b4f090cc4de58ebd67138a6e65"
+  },
+  {
+    "file": "native_bai_q.jpg",
+    "name": "11_Nexent原生_百花国标_提问.jpg",
+    "sha256": "072e9729bbf00108ce6aac7295807d65a85ed143947f03bdf8b3817971606b46"
+  },
+  {
+    "file": "native_bai.jpg",
+    "name": "12_Nexent原生_百花国标_答复.jpg",
+    "sha256": "1dbc61094500f80b4aece497f486e5ae7b0ad13e8e1094a8716f082bc0effe1d",
+    "generation_seconds": 41.33
+  },
+  {
+    "file": "native_history_q.jpg",
+    "name": "13_Nexent原生_广州机械跨期_提问.jpg",
+    "sha256": "6b145a0fcec0e796186f1cd22340a9606602e8ea3ad757266fa22cdb4ec173f6"
+  },
+  {
+    "file": "native_history.jpg",
+    "name": "14_Nexent原生_广州机械跨期_答复.jpg",
+    "sha256": "b51f8652427a034745412384b2490561d9fd24fc1b287fe7177c45cc5be8dca1",
+    "generation_seconds": 20.65
+  },
+  {
+    "file": "native_priority_q.jpg",
+    "name": "15_Nexent原生_全园跟进_提问.jpg",
+    "sha256": "a96fc253885a5db17801071b9ada1f70f47f8f80acc0fa4ec45707e0e048c4c0"
+  },
+  {
+    "file": "native_priority.jpg",
+    "name": "16_Nexent原生_全园跟进_答复.jpg",
+    "sha256": "68dc9364faf4244533d0a9a0eab888901df3ee1b585fdfcd71017cc2870a1e55",
+    "generation_seconds": 32.58
+  },
+  {
+    "file": "native_repair_q.jpg",
+    "name": "17_Nexent原生_百花换炭首答_提问.jpg",
+    "sha256": "5356d8d33d50d1fdb5e40bbf0da19f0bd8276c0dbc4c6abe460e4966f75f0db8"
+  },
+  {
+    "file": "native_repair.jpg",
+    "name": "18_Nexent原生_百花换炭首答_答复.jpg",
+    "sha256": "c4869c63d73d981723441ae9975709e960219f3221d8835ec373b94ad12bb369",
+    "generation_seconds": 12.34
+  },
+  {
+    "file": "native_expand_q.jpg",
+    "name": "19_Nexent原生_同会话追问扩容_提问.jpg",
+    "sha256": "a0663a0fc2738961e0e2f4b92af162d84de33674e4ab348e2bec26c413c72160"
+  },
+  {
+    "file": "native_expand.jpg",
+    "name": "20_Nexent原生_同会话追问扩容_答复.jpg",
+    "sha256": "e87abc926b562b54518553cf906af966fbf67a1a101c5987bae451d03528d24a",
+    "generation_seconds": 20.37
+  },
+  {
+    "file": "native_scan_q.jpg",
+    "name": "21_Nexent原生_通报回查_提问.jpg",
+    "sha256": "daec4b2816694f9102e9fa9e853d8a73637b540106acddcf05a0e074668ff807"
+  },
+  {
+    "file": "native_scan.jpg",
+    "name": "22_Nexent原生_通报回查_答复.jpg",
+    "sha256": "830de8a1ba8ab02a05a9c54133a1a27cd8073f54b94f65b7adc2c7588ab24a95",
+    "generation_seconds": 36.12
+  },
+  {
+    "file": "native_learn_q.jpg",
+    "name": "23_Nexent原生_跨企复用_提问.jpg",
+    "sha256": "642cb008f0061a0a8b97589d2e27815fcaf4ee51362aa68225cf04cbc231dbc2"
+  },
+  {
+    "file": "native_learn.jpg",
+    "name": "24_Nexent原生_跨企复用_答复.jpg",
+    "sha256": "fcaa5699a6a51aef2dd0a313ef540adedb7157281507e53bafdf9b88b2876cb1",
+    "generation_seconds": 31.46
   }
 ]

@@ -37,17 +37,24 @@ HEAD="微软雅黑"
 LAT="Calibri"
 # Visible bounds in original screenshots. Cropping is nondestructive within Word.
 CROPS={
- "historyB":(108,11,1145,391,461), "scanB":(107,12,1146,435,461),
+ "native_bai":(0,0,999,478,465), "native_learn":(0,0,999,380,465),
+ "historyB":(108,12,1145,197,461), "scanB":(107,12,1146,435,461),
  "bulletinB":(14,78,1221,519,461),
  "intake":(0,5,2100,1340,432), "priorityB":(107,12,1145,538,461),
  "baiQ":(108,27,1145,551,461), "repair":(110,12,1144,528,459),
  "approval5":(42,337,1215,657,450), "nex":(524,414,1572,1280,230),
 }
+# Native questions and answer extracts are separate, unmodified screen captures.
 # Page-specific line/row spacing and figure width, relative to the common preset.
 SPACING={(1,k):(21.5,6,8,1,12) for k in range(3,30)}
 SPACING.update({(1,k):(20,5,7,1,12) for k in (8,)})
 SPACING.update({(2,k):(22,6,8,1,12) for k in (3,5,6,8,9,12,16,18,19,21,22,23,25)})
 SPACING.update({(1,k):(22,7,8,1,12) for k in (3,5,6,7,10,11,12,13,14,16,20,21,22,23,26,29)})
+
+
+SPACING.update({(2,k):(20,5,7,1,12) for k in range(18,24)})
+SPACING[(2,21)] = (18,5,5,0.97,11.5)
+SPACING[(2,23)] = (19,5,6,1,12)
 
 
 def x(tag,**attrs):
@@ -154,10 +161,10 @@ def figure(doc,key,alt,scale=1):
     p.paragraph_format.keep_with_next=True
     p._p.get_or_add_pPr().append(x("w:snapToGrid",val=0))
     r=p.add_run()
-    if key in CROPS:
+    if key in CROPS or key.startswith("native_"):
         fn=next((HERE/"screens").glob(key+".*"))
         iw,ih=Image.open(fn).size
-        l,t,right,bottom,w=CROPS[key]
+        l,t,right,bottom,w=CROPS.get(key,(0,0,iw,ih,465))
         w*=scale
         assert l>=0 and t>=0 and right<=iw and bottom<=ih and right>l and bottom>t
         pic=r.add_picture(str(fn),width=Pt(w),height=Pt(w*(bottom-t)/(right-l)))
@@ -238,7 +245,7 @@ def toc(doc,num,pages):
     p.paragraph_format.page_break_before=True
     text(p,"阅 读 导 引    /    0"+str(num),11,True,SEA)
     text(para(doc.add_paragraph(style="Heading 1"),34,8),"目录",23,True,B)
-    intro=("若从园区管理岗位出发，可先看第一章的收件问题，再看第七章如何给企业回电话。图谱、数据处理与算法章节解释结论为什么能回到原件。" if num==1 else "可先读第七章的四组实机问答，再沿第五章调用顺序查第二至四章的配置。复建团队时，第八章给出文件路径、校验办法和操作次序。")
+    intro=("若从园区管理岗位出发，可先看第一章的收件问题，再看第七章如何给企业回电话。图谱、数据处理与算法章节解释结论为什么能回到原件。" if num==1 else "可先读第七章四个场景的六段原生对话，再沿第五章调用顺序查第二至四章的配置。复建团队时，第八章给出文件路径、校验办法和操作次序。")
     text(para(doc.add_paragraph(),20,10),intro,12)
     for i,heading in enumerate(CHAPTERS[num],1):
         part=[(j,t) for j,(n,t,_) in enumerate(pages,3) if n==i]
@@ -288,6 +295,9 @@ def build(num,pages):
             elif item[0]=="table":
                 table(doc,item[1],item[2],pad=pad,fs=10 if num==1 and n in (15,19,21,24,28) else 10.5)
             elif item[0]=="fig":
+                if item[1].startswith("native_") and item[1].endswith("_q"):
+                    figure(doc,item[1],"Nexent 原生对话提问",scale)
+                    continue
                 fidx+=1
                 figure(doc,item[1],item[2],scale)
                 p=para(doc.add_paragraph(),16,8,align=Align.CENTER)
