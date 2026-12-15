@@ -1,0 +1,52 @@
+[
+  {
+    "file": "intake.png",
+    "name": "01_材料工作台.png",
+    "sha256": "a5ff567e1a983f0f9bd60d1866bea03e2f9efe7b735d251ab7b2da9d4f099e53"
+  },
+  {
+    "file": "baiQ.jpg",
+    "name": "02_百花收件和国标.jpg",
+    "sha256": "86caf9647dd95ee906ea120ac1c08790c9d7664cdc7fe7ec519fb54b3faf71cf"
+  },
+  {
+    "file": "historyB.jpg",
+    "name": "03_广州机械跨期.jpg",
+    "sha256": "3d6e0c1001e6a3fb21950d3e887f8d8052cc544d979990187f23c8e6aa3d80fc"
+  },
+  {
+    "file": "priorityB.jpg",
+    "name": "04_园区跟进顺序.jpg",
+    "sha256": "e22fef5c94fcd1356e264e7c0f2bc4a464667f779e1dc94c8a073a4d93aa2513"
+  },
+  {
+    "file": "repair.jpg",
+    "name": "05_百花整改比选.jpg",
+    "sha256": "83861491245e4e196f0c1ed14af9e9b962917ec3f494b764f4b4afeed94b881d"
+  },
+  {
+    "file": "scanB.jpg",
+    "name": "06_正式规则回查.jpg",
+    "sha256": "c6d671d16184629ec6fe92cc012d48e8f571dc5df26e2525ad0c6e30f3442845"
+  },
+  {
+    "file": "bulletinB.jpg",
+    "name": "07_武汉通报审批.jpg",
+    "sha256": "178e05ab25a0c8c9d64d630901dde6a6d2f296fcc95936ec872b3c5426d01f1e"
+  },
+  {
+    "file": "approval5.jpg",
+    "name": "08_审批与回滚记录.jpg",
+    "sha256": "f568abb6bbe234fd7120e11405f272d0027ab9ab94fd0c1bbf2ba80d855d9f28"
+  },
+  {
+    "file": "approval.png",
+    "name": "09_结构审批入口.png",
+    "sha256": "fc3b537c6e3a8713341c53be3945615e98c8e59b19e0d113792bc2f48ee3efd1"
+  },
+  {
+    "file": "nex.png",
+    "name": "10_Nexent平台入口.png",
+    "sha256": "b9580111c3b94eb09c325b7eda2cfe4076b905b4f090cc4de58ebd67138a6e65"
+  }
+]

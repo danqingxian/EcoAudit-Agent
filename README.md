@@ -1,119 +1,99 @@
-# 环评智核 · EcoAudit-Agent
+# 环评智核：基于华为 ModelEngine Nexent 的工业园区环保管家可进化决策智能体（V11 正式版）
 
-**初赛产品设计 · 园区环保管家版（待审）**　[这周先去哪家厂，到了现场查什么？](docs/phase1/README.md) · [离线演示](docs/phase1/walkthrough.html) · [公开案例与依据](docs/phase1/research.md) · [五阶段计划及本轮修订](docs/EcoAudit_3.0_Preliminary_Plan.md)
+园区环保管家收到一家厂新交的验收报告。表里的浓度低于限值，但翻到几年前的环评，同一排口的预测值几乎贴着这条线。**两份材料能不能放在一起比？现在该找谁，要哪份记录？**
 
-以下是现有运行版本的说明。第一阶段的交互原型与拟议流程还没有接入运行版本。
+把企业交来的材料和获授权的历史档案交给环评智核，问一句“帮我看看这包材料有什么隐患。”智能体在 Nexent 上查原件、比对历年记录、检索标准、重新算账，给出带页码的跟进意见。管家可以回到原页核对，再决定请企业补件、现场核实，还是进一步比较整改方案。
 
-**面向工业涂装项目的环评送审前复核助手**　｜　华为 ICT 大赛创新赛 · 赛题三　｜　ModelEngine Nexent
+[开发设计文档（PDF）](deliverables/环评智核开发设计文档.pdf) · [Nexent 设计说明（PDF）](deliverables/Nexent平台上智能体整体设计思路及详细说明.pdf) · [Word 与配套文件](deliverables/README.md) · [V11 真机验收](docs/phase34.md) · [逐条问答与工具记录](docs/phase34-evidence.json) · [Nexent 复建包](nexent_config/park_release/README.md)
 
-**Day 11–12**　[自然提问与冻结盲测验收](docs/day11-12.md) · [单体与分层实机对照](docs/day11-12-orchestration.md) · [四级消融](docs/day11-12-blindtest.md) · [真人建图计时](docs/day11-12-effort.md)
+## 管家的四个问题
 
-**v2.1 升级分支**　[1+4 真机验收与原生导出步骤](docs/day9-10.md) · [四条轨迹核验记录](docs/day9-10-traces.json) · [原生知识库](docs/day9-10-kb.md) · [六个渐进式技能](skills/v2)。下方现成导入包保留单智能体基线，五智能体部署请使用 [v2 部署脚本](scripts/verify_nexent_team.py)。
+以下问题逐字取自 Nexent 2.8.5 的 V11 运行记录。答复按核验结果摘述，页码指对应 PDF 的页序。
 
-一份环评报告中，计算活性炭更换周期时用了 **1,080 kg**，隔页的设备参数表却写着 **300 kg**。编制人员送审前要弄清楚，两个数各指哪部分设备？按照这套更换计划，能否支撑报告填写的年削减量？如果改了装填量，固废表又该怎么核对？
+### 1. 收到浙江百花的环评和验收材料
 
-环评智核把散落在正文、表格、工艺流程图和附件里的证据放到一起。工程师可以查看原页和单元格，按不同假设复算，记录需要向设计人员确认的问题，导出一份带出处的复核记录。
+> 帮我看看这包材料有什么隐患。
 
-[**下载离线交互演示**](https://github.com/danqingxian/EcoAudit-Agent/raw/refs/heads/main/deliverables/EcoAudit-Demo.html) · [**开发设计文档（Word）**](deliverables/EcoAudit-Design.docx) · [**Nexent 同机导入包**](deliverables/EcoAudit-Agent.zip) · [**Docker Desktop 导入包**](deliverables/EcoAudit-DockerDesktop.zip) · [**十份公开报告实测**](docs/validation.md) · [**选题复审与开源项目对照**](docs/review.md)
+**先核对排口和用胶量。** DA004 的非甲烷总烃在环评第 98 页预测最高为 9.946 mg/m³，验收第 65 页列示最高为 8.89 mg/m³。原生知识库检到 GB 27632—2011，按 10 mg/m³ 作参考比较，预测值只差 0.054 mg/m³。预测和验收属于不同时期，判断当前排放还要看近期工况与监测。
 
-## 核对同一项目的设备清单和活性炭参数
+同一验收页另有一处容易漏掉的差错。**DA003** 的两项用胶量 10.5 吨和 1.96 吨相加是 12.46 吨，表中却用了 11.46 吨。请车间提供采样当天的用料、排气量和折算底表，查清哪个数要改。[标准核对依据](docs/phase34-kb.md)
 
-[下载伟强项目逐行核对页](https://github.com/danqingxian/EcoAudit-Agent/raw/refs/heads/main/deliverables/Equipment-A.html) · [六组环评与验收材料的首次测试和回归](docs/equipment.md) · [环评与采购标书](docs/procurement.md) · [涂装参数复核](docs/coating.md)
+### 2. 把广州机械的验收报告和原环评放在一起
 
-台州伟强项目的环评第 16 页列了 20 台冲床，验收第 14 页列了 12 台。两个表都写了 1 个水性漆喷漆房，验收备注却把房内喷枪改成了 1 把。用浏览器打开核对页，选择「变更备注待核」查看原文位置。设备数量变化需结合建设阶段和变更依据复核。
+> 这家厂现在建的设备跟以前报的一样吗？有啥得找他们核实的？
 
-[下载伟强项目活性炭核对页](https://github.com/danqingxian/EcoAudit-Agent/raw/refs/heads/main/deliverables/Carbon-A.html) · [新项目首次测试、修复与回归](docs/paired.md)
+**密炼机的规格对不上。** 环评第 36 页写 2 L，验收第 10 页“实际建设”栏写 3 L。请设备负责人核对铭牌、单批投料和配套废气收集能力，再结合批复和验收意见判断影响。不能仅凭容积变化推算排放增幅。[跨期核对记录](docs/phase2-close.md)
 
-同一项目环评第 34 页写明单箱约 900 kg、三箱共 2,700 kg。验收第 59 页脚注引用的设计值为 4,332 kg。两份文件记载的总量相差 1,632 kg，现场装填量仍需查运行台账。
+### 3. 追问百花的整改选择
 
-六组新项目分四轮首次测试，设备严格命中 0/159，活性炭证据覆盖 6/31。修复跨页表头、合并单元格、项目名称和计量口径后，原样本复测分别为 156/159、31/31。设备数量差异检出 12/14，剩余两行因型号冲突待核。新格式仍需人工检查漏表情况，具体见[逐项结果与原件](docs/paired.md)和[Nexent 网页实测](docs/Nexent.md)。
+> 百花这家厂的活性炭要是换得不够勤，该怎么改？有没有两种方案能比一比？
 
-安装依赖后，依次传入完整环评和验收 PDF，无需指定页码、排口或数值。
+**先取换炭台账，再决定是否需要改设备。** 百花环评第 105 页对 TA005 按年吸附 2,928 kg 核算。每年 4 次是报告讨论的假设，实际频次还要查记录。
 
-```sh
-python scripts/compare_equipment.py eia.pdf acceptance.pdf --out out/my-case
-```
+| 选择 | 按报告口径复算 | 管家要确认的事 |
+|---|---|---|
+| A 先核实现有设备能否按环评频次运行 | 每次 2,200 kg、每年 9 次，年理论吸附容量 2,970 kg | 对照换炭日期、运行小时、危废暂存和转移记录 |
+| B 如希望每年只换 4 次，先询价核容 | 要达到同一目标，单次装填量至少 4,880 kg | 请厂家核箱体、承重、风阻和停留时间，再核许可条件。该数仅供选型，不能据此直接加装 |
 
-打开 `out/my-case/comparison.html` 看设备数量和变更备注，打开 `carbon.html` 看装填量、换炭间隔、频次和年废炭量。两份同名 JSON 保留原件指纹及证据编号。项目名无法唯一匹配时停止比对。缺少共同设施编号时，参数差异仅供项目层面复核。
+[计算假设、废炭联动与实施边界](docs/phase34.md)
 
-## 先看一个复核过程
+### 4. 收到通报后，回查园区老档案
 
-下载页首的离线交互演示，用浏览器打开即可。演示中的“海棠涂装示范线”及两份 PDF 都是合成材料。打开「跨文件核对」，查看 DA001 的三条装填量证据。设备清单的 1.08 t 与报告第 1 页的 1,080 kg 相符，第 2 页的 300 kg 仍需核实。
+> 武汉那份通报里的问题，我们园里以前交的材料有没有类似的？按已经批准的规则把全园都查一遍，告诉我找谁核实。
 
-假设每批整套更换，全年使用 4 批，吸附比例按报告的 15% 取值，需吸附的有机物为 527.4 kg/年。
+**找苍溪华禄的运维负责人要逐箱记录。** 环评第 42 页写 3,000 kg，第 49 页核算废炭时用 366 kg。先按设备编号和箱数分清整套与单箱，再查装填和更换台账。两处记载的差异还不能证明现场少装了炭。
 
-| 每批整套装填量 | 年吸附上限 | 与目标的差额 | 应核实的问题 |
-| ---: | ---: | ---: | --- |
-| 1,080 kg | 648 kg | 余 120.6 kg | 清单和正文的设备范围是否一致 |
-| 300 kg | 180 kg | 缺 347.4 kg | 300 kg 是否仅指单箱或单级 |
+本次用来自不同地区的 **8 家企业、13 份公开材料**模拟园区授权档案。通报衍生的内部规则适用于其中 6 份环评，1 份需重点复核、4 份待补、1 份有核算依据。其余 7 份属于其他阶段。华禄已用于发布前验证，这次证明了正式规则可回查，不能计作新的独立发现。[通报出处、审批与逐企清单](docs/phase34-notice.md)
 
-同一处改动会影响废炭量。「跨文件核对」先按填报值做算术检查，300 × 4 + 527.4 = 1,727.4 kg。这个假设超过了设备在上述条件下的吸附能力。「疑点详情」把吸附量限制在 180 kg，得到 300 × 4 + 180 = 1,380 kg。两种结果的区别在于是否考虑了吸附上限。遇到再生回用、跨年库存或分批换炭，需要另行确认物料去向。
+## 同一套档案怎样支持下一次决策
 
-## 本地运行
+- **园区跟进。** 8 家中有 6 家给出可回查原件的事项。先请天台宝龙的监测负责人提供原始采样与折算底表，再同百花车间核对用胶记录。另 2 家暂无可排序事项，仍要留意缺件和未读页。[跟进依据](docs/phase34.md)
+- **跨企业学会读表。** 贵州轮胎第 107 页的表头对应关系经审批后，用于文水振刚的同一份验收报告。关闭接收方读表模型，发布前、发布后、回滚、恢复发布分别识别 **0 → 66 → 0 → 66 组**。其中第 33 页三次读数为 10.7、10.9、10.4，表列均值 10.3 低于每次读数，值得向监测单位索取底表。66 组是可复算的数据组数。[发布及回滚证据](docs/phase34-learning.md)
+- **审批边界。** 新表头关系和通报检查项均须在独立审批台发布。聊天只能查状态、查已生效的版本。本次验收由项目负责人明确授权 Codex 代执行审批，记录保留代办身份。
 
-推荐 Python 3.11。完成依赖安装后，合成示例、规则核查、工作台和本地测试均可离线运行，无需模型密钥。
+## Nexent 怎样组织审核
 
-```sh
-git clone https://github.com/danqingxian/EcoAudit-Agent.git
-cd EcoAudit-Agent
-python -m venv .venv
-```
+工作台管理上传、授权、原页和补件。Nexent 主控按问题委托建档、标准、工程核算、补件与知识复核四位专家。专家使用 [6 个 Skill](nexent_config/park_release/skills.json) 和 [13 个只读 MCP 工具](nexent_config/park_release/mcp.json)读取同一批授权材料。四层知识图谱关联原页、表格和工程事实，工程账本据此复算。主控核对原件版本、引文、统计口径、算式及适用条款，工作台将可核验条目和仍需确认的文字分开展示。
 
-Windows PowerShell 在项目目录执行以下命令。macOS 或 Linux 可先运行 `source .venv/bin/activate`，再将下方的 `.\.venv\Scripts\python.exe` 换成 `python`。
+标准专家另用 Nexent 原生知识库检索。**11 + 3** 指 11 份生态环境法规标准与复核通报语料，加 3 份用于跨领域规则泛化验证的预算、政府采购合同和制造采购语料。检到标准后，还须核实行业、工序、排口、执行时点和折算条件。[语料原文与出处](nexent_config/kb_corpus/) · [文件指纹与检索配置](nexent_config/park_release/knowledge.json)
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m examples.demo
-.\.venv\Scripts\python.exe mcp_servers/ecoaudit_mcp.py --port 8900
-```
+## V11 已验收结果
 
-打开[示例报告](http://127.0.0.1:8900/report/DEMO#comparison)或[上传自己的材料](http://127.0.0.1:8900/upload)。服务保留在前台，按 Ctrl+C 结束。下次可以直接运行 `start_mcp.bat` 或 `./start_mcp.sh`。示例的 `DEMO`、`SPEC` 编码留给演示使用，实际文件的每个版本请分配独立编码。
+| 验收范围 | 记录 |
+|---|---|
+| [真实问答](docs/phase34-evidence.json) | 9 条分场景问答，平台耗时中位数 44.33 秒。另有 2 条常驻入口复测，单独计时 |
+| [原生知识库](docs/phase34-kb.md) | 全文、语义、混合三种检索对 14 个固定问题均为 14/14 首位命中。4 个标准问题均在真机问答中检到目标语料并核对正文，适用条件按项目分别判断 |
+| [工程测试](docs/phase34.md) | 代码冻结前，在配齐外部样本的本机环境中，1,601 项通过，0 失败、0 跳过 |
+| [陌生报告首测与修复](docs/phase2-close.md) | 天台宝龙首次漏掉 9.76 的出口折算浓度，修复表格结构处理后复测命中。首测与回归分开记录 |
 
-下列命令均在已激活的虚拟环境中运行。只核查一份文件时可直接使用命令行。
+以上为已存档的项目验证，不能外推为陌生企业准确率或现实园区隐患率。历史报告只能支持对应时期的判断。
 
-```sh
-python -m ecoaudit.cli "reports/涂装_演示报告.pdf" --code CHECK01 --out out --no-llm
-```
+## 复建与使用
 
-输出包括 `out/CHECK01_疑点清单.md`、证据截图、原文索引及可供程序读取的 JSON。需部署容器时，仓库提供 `docker compose up --build` 配置，报告、结果和规则存放在独立卷中。本次验收使用本机 Python 环境。
-
-### 自动核查缺少证据时
-
-本地工作台的[人工选证复算](http://127.0.0.1:8900/report/DEMO#supplement)会列出候选原文、页码、单位及不可选的原因。先把同一设施的装填量、年报废批数、年吸附量和年废炭量选齐，再确认设备范围和计量口径。系统保留原件指纹，原件被替换后要求重新建档。结果可连同证据导出。离线 HTML 只演示既有核查结果。
-
-Windows 上已有 Nexent 的用户可查看[Docker 连接与私有草稿配置](docs/Nexent.md)。前端有响应时，仍需分别确认后端、容器到 MCP 的连接、登录后的工具绑定以及模型实际调用。
-
-## 赛题要求如何落到业务上
-
-| 能力 | 本项目的实现 | 可检查的证据 |
-| --- | --- | --- |
-| 异构材料识别 | PDF、Word、TXT 共用核查规则，PDF 保留原页、文字行和单元格，识别部分矢量流程图 | [工艺图的节点、箭头与候选关系](docs/asset-graph.md) |
-| 低资源领域知识更新 | 从少量工序、物料、因子和工程参数出发，用通报提出候选规则，要求原报告与适用对照，审核后再回查旧报告 | [领域知识](ecoaudit/knowledge/) · [规则验证与版本记录](ecoaudit/evolve/) |
-| Nexent 编排 | 4 个技能分工建档、核算、溯源、规则更新。MCP 服务可见 24 个工具，模板绑定其中 23 个业务工具 | [接入与验收对话](docs/Nexent.md) · [智能体模板](nexent_config/agent.json) |
-| 跨文档推理与追溯 | 自动核对环评与验收中的设备数量和活性炭参数。已知设施编号时可按编号核对附件，保留原值、换算和复核条件 | [整份文件核对](docs/paired.md) · [按设施编号比对](ecoaudit/reconcile.py) · [按原文选证复算](docs/supplement.md) |
-
-在 Nexent 中可试问「请核对演示报告和设备清单中的 DA001。哪一个装填量得到附件支持？请保留另一种口径，列出原页、计算过程和需要补充的材料。」
-
-**本机联调结果。** Nexent 2.8.5 的三个容器均连通工作台。私有草稿绑定了 23 个业务工具和 4 个技能。早期版本通过 Nexent 运行服务完成[四轮评测对话](docs/nexent-trace.json)，在两份合成材料上读图、核对附件、用两组原文证据复算，并在用户要求直接定稿时保留了人工确认。另在[网页调试](docs/Nexent.md)中核对真实设备清单，确认数量列及变更备注对应的单元格编号。私有草稿未发布。
-
-## 验证与复现
+1. 查看[初赛提交清单](deliverables/初赛提交清单.md)和[园区团队复建说明](nexent_config/park_release/README.md)。准备 Python 3.11、Nexent 2.8.5 和可用的对话及向量模型。在虚拟环境中运行 `python -m pip install -r requirements.txt` 安装依赖。
+2. 用[公开团队包](nexent_config/park_release/team.zip)的副本配置自己的 MCP 服务地址、私有法规库索引及授权档案，先发布四位专家，再绑定并发布主控。模板已通过 Nexent 格式校验，尚未在第二个租户验证导入。企业原件、账号、索引和审批凭据均由部署方提供。
+3. 在已完成团队和服务绑定的环境中，从仓库根目录启动本机工作台。
 
 ```sh
-python -m pytest -q tests
-python scripts/smoke_mcp.py
-python -m ecoaudit.evolve.demo
-python scripts/build_skills.py --check
+python scripts/park_studio.py --port 8926
 ```
 
-公开仓库自带合成测试。需要外部原件的测试会显示跳过。另用十份公开 PDF 验证了实际处理范围，其中淮南报告第 135、137 页分别列出 1 和 2 吨/年的废润滑油。新增的两份迁建报告暴露了跨期误报。在区分原有与迁建工程后，保留了对计量口径的追问。纯扫描件返回未读取到有效文字。[实测记录](docs/validation.md)列出各份报告的原件链接、散列值、页码和结果。程序测试通过数不代表行业检出率。真实设备表另做[按项目留出的测试](docs/equipment.md)。其中部分首次测试整组未能识别，修复后的回归结果单独列出。
+打开[材料工作台](http://127.0.0.1:8926/intake)，上传获授权的 PDF 或 ZIP，确认本次材料可交给模型处理后提问。工作台临时授权与常驻园区档案分开。仅启动页面不会部署 Nexent。已部署审批服务的人员可在[审批台](http://127.0.0.1:8938/approve)核对候选来源和版本。
 
-`python scripts/build_preview.py` 生成离线演示，`python scripts/build_skills.py` 生成导入包。安装 `python -m pip install "python-docx>=1.1,<2"` 后可运行 `python scripts/build_design.py` 生成设计文档。新文件都写入 `dist/`，仓库中的 [deliverables](deliverables/) 保留发布时的副本。
+## 提交与复建
 
-## 使用边界
+[初赛提交清单](deliverables/初赛提交清单.md) · [文档与提交包生成说明](scripts/submission/README.md) · [快速使用指南](scripts/submission/guide.md)
 
-- 目前聚焦工业涂装的活性炭治理及关联固废，另有部分物料平衡、危废代码和评价因子检查。所有疑点由专业人员确认。**零疑点不等于整份报告通过。**
-- 扫描件需要先做 OCR。图像中的箭头、复杂折线和缺少设备标识的多设施数据仍需人工核对。Word、TXT 页码可能是估算值。
-- 地方文件和工程参考值有适用条件，不能当作全国统一限值。规则发布和回滚由人在审批台操作，聊天指令不能批准规则。
-- 本地服务默认只监听回环地址。只处理有权使用的文件，勿向公网开放。连接 Nexent 或自行启用模型后，片段可能进入模型服务或日志。真实 PDF、私有运行记录、审批记录和模型密钥均不随仓库分发。
+<details>
+<summary>历史演进与旧版归档</summary>
 
-源码按 [Apache-2.0](LICENSE) 发布。外部报告及引用文件的权利归相应权利人所有。
+历史记录按当时的样本、配置与实验条件保留。早期导入包和单智能体示例不适用于 V11 园区团队部署。
+
+- **园区版迭代**　[五阶段计划](docs/EcoAudit_3.0_Preliminary_Plan.md) · [业务调研](docs/phase1/research.md) · [第一阶段](docs/phase1/README.md) · [早期原型](docs/phase1/walkthrough.html) · [第二阶段重构](docs/phase2-rework.md) · [泛化评测](docs/phase2-generalization.md) · [跨企复用](docs/phase2-learning.md) · [收口验收](docs/phase2-close.md)
+- **算法和编排**　[升级蓝图](docs/EcoAudit_2.0_100x_Master_Blueprint.md) · [跨期账本与溯源](docs/day1-2.md) · [图谱与本体](docs/day3-5.md) · [整改推演](docs/day6-8.md) · [早期 1+4 联调](docs/day9-10.md) · [旧版轨迹](docs/day9-10-traces.json) · [早期原生库](docs/day9-10-kb.md) · [旧版技能](skills/v2/) · [旧版验证脚本](scripts/verify_nexent_team.py)
+- **早期评测**　[自然提问](docs/day11-12.md) · [单体与分层对照](docs/day11-12-orchestration.md) · [冻结盲测与消融](docs/day11-12-blindtest.md) · [建图计时方案](docs/day11-12-effort.md) · [真人配对实测](deliverables/环评智核开发设计文档.pdf#page=13)
+- **涂装项目与单智能体**　[公开报告验证](docs/validation.md) · [选题复审](docs/review.md) · [设备清单](docs/equipment.md) · [采购材料](docs/procurement.md) · [涂装参数](docs/coating.md) · [配对原件](docs/paired.md) · [早期 Nexent 记录](docs/Nexent.md) · [原件图](docs/asset-graph.md) · [历史 README](https://github.com/danqingxian/EcoAudit-Agent/blob/9acf8e88ef6c5b9b8df7c869dcc2ead239bd09db/README.md)
+
+</details>
+
+代码许可证见 [Apache-2.0](LICENSE)。第三方原件和法规文本请按各自来源使用。

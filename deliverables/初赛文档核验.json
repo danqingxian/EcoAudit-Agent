@@ -1,0 +1,55 @@
+[
+  {
+    "title": "环评智核开发设计文档",
+    "tables": 17,
+    "docx": "e10937505c4d721e06625c755d30c73955797f29d93ba0524a622f063c7cabbe",
+    "pdf": "0101261cb26ac7db709dffba0a4fa3fe51c47c3b903e3f162729289607557174",
+    "text_min_pt": 11.0,
+    "table_min_pt": 10.0,
+    "emf": 6,
+    "screenshots": [
+      "intake",
+      "bulletinB",
+      "priorityB"
+    ],
+    "pages": 29,
+    "chapter_starts": [
+      3,
+      7,
+      10,
+      14,
+      18,
+      20,
+      23
+    ]
+  },
+  {
+    "title": "Nexent平台上智能体整体设计思路及详细说明",
+    "tables": 21,
+    "docx": "214a19c3ee17885e483168e01da14e296183bdfa1e3cd2e1735806f429ea87b3",
+    "pdf": "9223b5057f9eac42f80fbeda50e88eb44a0a9080a796176a4847149108cf5531",
+    "text_min_pt": 11.0,
+    "table_min_pt": 10.0,
+    "emf": 3,
+    "screenshots": [
+      "baiQ",
+      "historyB",
+      "repair",
+      "scanB",
+      "approval5",
+      "nex"
+    ],
+    "pages": 25,
+    "chapter_starts": [
+      3,
+      4,
+      7,
+      10,
+      13,
+      15,
+      18,
+      23
+    ],
+    "sha256_verified": 19
+  }
+]
