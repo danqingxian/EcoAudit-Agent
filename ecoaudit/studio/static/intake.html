@@ -115,7 +115,7 @@ footer{margin:22px 0 48px;text-align:center}
 <body>
 <header><nav class="wrap">
 <a class="brand" href="/"><b>核</b>环评智核</a>
-<div class="buttons"><a href="/upload">单份报告</a><button id="fresh" disabled>新建任务</button></div>
+<div class="buttons"><a id="approvalDesk" href="/approve#layouts" target="_blank" rel="noopener noreferrer">知识审批</a><a href="/upload">单份报告</a><button id="fresh" disabled>新建任务</button></div>
 </nav></header>
 <main class="wrap">
 <div class="intro"><span class="eyebrow">园区环保管家 · 项目资料核查</span>
@@ -191,6 +191,9 @@ footer{margin:22px 0 48px;text-align:center}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
+if(location.port==="8926" && ["127.0.0.1","localhost"].includes(location.hostname)) {
+  $("approvalDesk").href="http://127.0.0.1:8938/approve#layouts";
+}
 const stages = {eia:"环评",procurement:"采购",permit:"排污许可",acceptance:"验收与运行"};
 const fields = {fill_kg:"装填量",times_per_year:"年更换次数",cycles:"年更换次数",cycle_months:"更换周期",
   cycle_days:"更换周期",cycle_hours:"更换周期",waste_kg_y:"年废活性炭量",trial_kg:"阶段废活性炭量",annual_kg:"年用炭量",removal_kg_y:"年吸附量"};
@@ -283,6 +286,17 @@ $("consult").onsubmit=async e=>{
     for(const item of result.verified_items || []) {
       reply.append(el("b",(item.company || "企业待核")+" · "+item.status));
       finding(reply,item);
+    }
+    for(const ref of result.native_references || []) {
+      const block=el("section",null,"topic");
+      block.append(el("h3","原生知识库核对 · "+ref.title),el("p",ref.scope));
+      for(const url of ref.source || []) {
+        if(!/^https:\/\/www\.mee\.gov\.cn\//.test(url)) continue;
+        const link=el("a","查看生态环境部原文　");
+        link.href=url; link.target="_blank"; link.rel="noopener noreferrer";
+        block.append(link);
+      }
+      reply.append(block);
     }
     for (const panel of result.sections || []) showReview(reply,panel,revision);
     if(result.requests?.length) reply.append(el("h3","团队建议补核"),list(result.requests));
@@ -418,6 +432,34 @@ function documentPanel(parent, doc) {
   const d = details(parent,title+"（"+(doc.facts || []).length+" 条记录）","doc");
   d.append(el("p",[doc.company,doc.project].filter(Boolean).join(" · ")));
   d.append(source(doc.code));
+  const layouts=doc.relations?.layout_examples || [];
+  if(current===latest && layouts.length) {
+    const block=details(d,"选取可复用的表头结构");
+    block.append(el("p","先核实原表各次读数和汇总行。所选分组仅提交审批，其他企业只复用结构，数值从各自的原件读取。"));
+    const inputs=layouts.map(item=>{
+      const line=el("label"), pick=el("input");
+      line.style.display="block";
+      pick.type="checkbox";
+      pick.value=item.key;
+      line.append(pick,document.createTextNode(item.label));
+      block.append(line);
+      return pick;
+    });
+    const submit=el("button","提交表格结构候选"), note=el("p");
+    const revision=current;
+    submit.type="button";
+    submit.onclick=async()=>{
+      const examples=inputs.filter(it=>it.checked).map(it=>it.value);
+      if(!examples.length || examples.length>24) {note.textContent="每次请选择 1 到 24 组。";return;}
+      submit.disabled=true;
+      try {
+        await request("/layout",{method:"POST",headers:{"Content-Type":"application/json","X-Intake":"1"},
+          body:JSON.stringify({revision,code:doc.code,examples,consent:true})});
+        note.textContent="已提交，请由复核人员点击页首的“知识审批”核对。";
+      } catch(err) {note.textContent=err.message;submit.disabled=false;}
+    };
+    block.append(submit,note);
+  }
   if(doc.aliases?.length) d.append(el("p","原件提及的曾用名 · "+doc.aliases.join("、")));
   if(doc.identity_ids?.length) evidence(d,el("span","核对项目名称与封面"),[[doc.code,doc.identity_ids]]);
   if (doc.ocr_pages?.length) d.append(el("p","第 "+doc.ocr_pages.join("、")+" 页做过文字识别，数字请与扫描件核对。","muted"));
@@ -494,28 +536,53 @@ function showReview(parent,{name,data},revision) {
     const c=data.coverage;
     wrap.append(el("h3",data.mode==="approved"?"已生效规则回查 · "+data.version:"通报线索预查"),
       el("p","授权 "+c.authorized_companies+" 家企业、"+c.authorized_documents+" 份材料。实际查阅 "+c.scanned_documents+" 份，其中 "+c.partial_documents+" 份只有部分页可读。未扫描 "+c.not_scanned+" 份。"));
-    const countLabels={need_evidence:"待核实",excluded:"该项不适用",unread:"未读",lead:"线索",not_found:"已读部分未找到",unassigned:"归属待核"};
+    const countLabels={recheck:"需要复核",condition_found:"已有核算依据",need_evidence:"待核实",excluded:"该项不适用",unread:"未读",lead:"线索",not_found:"已读部分未找到",unassigned:"归属待核"};
     const summary=Object.entries(data.counts||{}).filter(([k])=>k in countLabels).map(([k,v])=>countLabels[k]+" "+v+" 项");
     if(summary.length) wrap.append(el("p",summary.join("　")));
-    for(const r of data.items){
-      wrap.append(el("p",(r.company || "企业待确认")+" · "+r.reason));
-      pages(r.code,r.evidence);
+    for(const a of data.approvals||[]) {
+      wrap.append(el("p",a.condition+"。审批记录 "+a.record,"muted"));
+    }
+    if(data.company_review?.length) {
+      wrap.append(el("h3","按企业列出首要跟进事项"));
+      for(const r of data.company_review) {
+        wrap.append(el("strong",r.company+" · "+countLabels[r.status]),el("p",r.reason),el("p",r.action));
+        pages(r.code,r.pages.map(page=>({page})));
+        if(r.parameter_pages && Object.keys(r.parameter_pages).length){
+          wrap.append(el("p","参数定位页，需核实设施归属","muted"));
+          pages(r.code,Object.values(r.parameter_pages).flat().map(page=>({page})));
+        }
+      }
+    } else {
+      for(const r of data.items){
+        wrap.append(el("p",(r.company || "企业待确认")+" · "+r.reason));
+        pages(r.code,r.evidence);
+      }
     }
   } else if(name==="review_learning"){
+    if(data.published){
+      const used=(data.used_in_this_revision || []).filter(row=>row.groups>0);
+      wrap.append(el("h3","表格识别经验"),el("p",data.published.active?"当前发布版本 "+data.published.version.slice(0,12):"当前无生效经验"));
+      if(!used.length) wrap.append(el("p","本次建档未复用表格经验。"));
+      for(const row of used) wrap.append(el("p","本次建档从版本 "+row.version.slice(0,12)+" 复用了 "+row.groups+" 组读表关系。"));
+    }
     wrap.append(el("h3","供人确认的知识候选 · 共 "+data.total+" 条"));
     for(const r of data.items){
       wrap.append(el("p",r.source+" → "+r.target+"。"+r.basis));
       pages(r.code,r.evidence);
     }
   } else return;
-  if (data.next_offset!=null) wrap.append(el("p","此处只展示团队实际读取的这一页，尚有后续条目。","muted"));
+  if (data.next_offset!=null) wrap.append(el("p",data.company_review?.length?"上方按企业汇总，逐文件记录仍有后续页。":"此处只展示团队实际读取的这一页，尚有后续条目。","muted"));
   if (data.boundary) wrap.append(el("p",data.boundary,"warn"));
   parent.append(wrap);
 }
 function engineering(parent,sandbox) {
   if(!sandbox) return;
   const section=details(parent,"治理能力与工程试算"+(sandbox.plans?.length ? " · "+sandbox.plans.length+" 个备选方案" : ""));
-  if(sandbox.reason) section.append(el("p",sandbox.reason));
+  if(sandbox.decision?.options?.length && !sandbox.plans?.length) {
+    finding(section,{text:sandbox.decision.summary,evidence:sandbox.decision.evidence});
+    section.append(list(sandbox.decision.options));
+    section.open=true;
+  } else if(sandbox.reason) section.append(el("p",sandbox.reason));
   if(sandbox.missing?.length) {
     section.append(el("b","还需核实"),list(sandbox.missing));
     section.open=true;

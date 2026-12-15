@@ -100,7 +100,10 @@ def _parse(path, code, model, vision, trial=None, *, experience=None):
                 warnings.append(f"另有 {len(gaps)} 页图像或疑似表格未恢复为物理格，请按页复核。")
             if experience is not None:
                 count = list(info["decisions"].values()).count("knowledge")
-                warnings.append(f"本机试用经验匹配 {count} 组，均用当前原件重新取值，未发布至正式库。")
+                if doc.get("experience_release"):
+                    warnings.append(f"已批准表格经验 {doc['experience_release'][:12]} 匹配 {count} 组，数字全部取自本次原件。")
+                else:
+                    warnings.append(f"本机试用经验匹配 {count} 组，均用当前原件重新取值，未发布至正式库。")
             if info["unresolved"]:
                 warnings.append(f"另有 {info['unresolved']} 组数据尚未确认可比范围，未据此计算。")
     doc["warnings"].extend(warnings)
@@ -286,6 +289,7 @@ def reply(body, status=200):
 
 
 def register(mcp, out_dir, *, trial=None, experience=None):
+    from ecoaudit.evolve.experience import active, propose
     if trial is not None:
         from ecoaudit.parser.table_learning import validate_profile
 
@@ -313,6 +317,9 @@ def register(mcp, out_dir, *, trial=None, experience=None):
             from ecoaudit.parser.relation_experience import validate
             validate(experience)
             note = f'<p>启用本地分组经验试用版 {experience["version"][:10]}，只复用表格结构，所有数字从本次上传的原件重新读取。</p>'
+            html = html.replace('<label class="model"><input type="checkbox" id="model"', note + '<label class="model"><input type="checkbox" id="model"')
+        elif not trial and (published := active(out_dir)):
+            note = f'<p>使用已批准的表格结构版本 {published["snapshot"][:12]}，读数来自本次原件。</p>'
             html = html.replace('<label class="model"><input type="checkbox" id="model"', note + '<label class="model"><input type="checkbox" id="model"')
         if trial:
             html = html.replace('id="trialRow" hidden', 'id="trialRow"').replace(
@@ -379,9 +386,11 @@ def register(mcp, out_dir, *, trial=None, experience=None):
                     pending[-1] = (tmp, suffix, h.hexdigest())
                 if not pending and not (question and task.state()["documents"]):
                     raise ValueError("请先上传报告。")
+            # Capture a verified publication once per batch, including long-running uploads.
+            profile = experience if trial or experience is not None else active(out_dir)
             Thread(
                 target=task.process,
-                args=(pending, question, model, vision, names, trial if use_trial else None, experience),
+                args=(pending, question, model, vision, names, trial if use_trial else None, profile),
                 daemon=True,
             ).start()
             started = True
@@ -395,6 +404,21 @@ def register(mcp, out_dir, *, trial=None, experience=None):
                 for tmp, _, _ in pending:
                     tmp.unlink(missing_ok=True)
                 task.lock.unlink(missing_ok=True)
+
+    @mcp.custom_route("/api/intake/layout", methods=["POST"])
+    async def submit_layout(request):
+        if not allowed(request):
+            return reply(dict(error="请从本机工作台提交。"), 403)
+        try:
+            task = current(request)
+            data = await request.json()
+            n = data["revision"]
+            if not (type(n) is int and n >= 1 and not task.state(n)["busy"] and data.get("consent") is True):
+                raise ValueError
+            result = await run_in_threadpool(propose, out_dir, task.root / f"r{n}.json", data["code"], data["examples"])
+            return reply(result, 201)
+        except (ValueError, KeyError, TypeError, OSError):
+            return reply(dict(error="请检查版本、原件和表头分组。已提交的分组不能重复提交。"), 400)
 
     @mcp.custom_route("/api/intake/ask", methods=["POST"])
     async def ask_question(request):

@@ -173,9 +173,11 @@ class SnapshotStore:
         return g
 
     @rules.serialized
-    def rollback(self, version, *, actor, reason) -> str:
+    def rollback(self, version, *, actor, reason, expected_head=None) -> str:
         with _writer(self.root):
             events = self.history()
+            if expected_head is not None and (not events or events[-1]["version"] != expected_head):
+                raise ValueError("待回滚的快照已变化")
             if not any(e["version"] == version for e in events):
                 raise ValueError("不能回滚到未知或其他项目版本")
             body = self._read(version, events[0]["project"])

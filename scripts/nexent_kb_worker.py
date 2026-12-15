@@ -13,6 +13,11 @@ import math
 import time
 
 NAME = "EcoAudit v2.1 · 公开规范与跨行业样本 01"
+PARK_NAME = "EcoAudit v2.2 · 园区排放与环评复核 01"
+
+
+def kb_name(args):
+    return PARK_NAME if args.get("park") else NAME
 
 
 class CheckError(Exception):
@@ -46,6 +51,8 @@ def identity(args):
         model = db.query(ModelRecord).filter_by(tenant_id=tenant, model_id=args["model"],
                                                 delete_flag="N", connect_status="available").one()
         check(model.model_type in ("embedding", "multi_embedding"), "wrong_model_type")
+        if args.get("park"):
+            check(model.model_name == "qwen3-vl-embedding", "wrong_park_embedding")
     return owner, tenant, create_embedding_model(get_model_by_model_id(args["model"], tenant))
 
 
@@ -56,32 +63,35 @@ def bind(args, owner, tenant, embedding, vdb):
     from management.services.knowledge_base.permission import (require_knowledge_base_edit_permission,
                                                                require_knowledge_base_read_permission)
 
+    name = kb_name(args)
+
     def lookup():
         with get_db_session() as db:
-            record = db.query(KnowledgeRecord).filter_by(tenant_id=tenant, knowledge_name=NAME,
+            record = db.query(KnowledgeRecord).filter_by(tenant_id=tenant, knowledge_name=name,
                                                         delete_flag="N").one_or_none()
             if record is None:
                 return None
             check(record.created_by == owner and record.ingroup_permission == "PRIVATE"
                   and not record.group_ids and record.preserve_source_file
                   and record.embedding_model_id == args["model"], "owner_or_embedding_mismatch")
-            return record.index_name
+            return record.index_name, record.knowledge_id
 
-    index = lookup()
-    if index is None:
+    binding = lookup()
+    if binding is None:
         check(args["publish"], "publish_required")
         vector, = embedding.get_embeddings(["工业涂装 公开规范"], timeout=15, retries=1)
         validate_vector(vector, embedding.embedding_dim)
         created = KnowledgeBaseManagementService.create_knowledge_base(
-            knowledge_name=NAME, embedding_dim=len(vector), embedding_model_id=args["model"], vdb_core=vdb,
+            knowledge_name=name, embedding_dim=len(vector), embedding_model_id=args["model"], vdb_core=vdb,
             user_id=owner, tenant_id=tenant, user_role="USER", ingroup_permission="PRIVATE", preserve_source_file=True)
-        index = lookup()
-        check(index and index == created["id"], "private_index_not_created")
+        binding = lookup()
+        check(binding and binding[0] == created["id"], "private_index_not_created")
+    index, knowledge_id = binding
     check(vdb.check_index_exists(index), "index_missing")
     require_knowledge_base_read_permission(index, owner, tenant)
     if args["publish"]:
         require_knowledge_base_edit_permission(index, owner, tenant)
-    return index
+    return index, knowledge_id
 
 
 def check_records(rows, documents, read_source):
@@ -187,13 +197,13 @@ def query_result(tool, item, name, contents):
     return dict(expected=name, question=item["question"], returned=matches, rank=rank, elapsed_ms=elapsed)
 
 
-def retrieve(vdb, embedding, index, documents, contents, mode):
+def retrieve(vdb, embedding, index, documents, contents, mode, name=NAME):
     from nexent.core.tools.knowledge_base_search_tool import KnowledgeBaseSearchTool
 
     tool = KnowledgeBaseSearchTool(index_names=[index], allowed_index_names=[index],
                                    search_mode=mode, top_k=3, observer=None, embedding_model=embedding,
                                    rerank=False, rerank_model_name="", rerank_model=None, vdb_core=vdb,
-                                   display_name_to_index_map={NAME:index}, document_paths=None)
+                                   display_name_to_index_map={name:index}, document_paths=None)
     tests = [query_result(tool, doc, name, contents) for name, doc in documents.items()]
     return dict(queries=len(tests), top1=sum(t["rank"] == 1 for t in tests),
                 top3=sum(t["rank"] is not None for t in tests), checks=tests)
@@ -208,7 +218,7 @@ def run(args):
     check("KnowledgeBaseSearchTool" in MANAGED_CLASSES, "native_search_not_installed")
     owner, tenant, embedding = identity(args)
     vdb = get_vector_db_core(tenant_id=tenant)
-    index = bind(args, owner, tenant, embedding, vdb)
+    index, knowledge_id = bind(args, owner, tenant, embedding, vdb)
     documents = args["documents"]
 
     def query():
@@ -227,11 +237,12 @@ def run(args):
     wait_for_files(query, set(documents), args["timeout"])
     records = check_records(query(), documents, source)
     contents, restored = verify_chunks(vdb, index, embedding, records, documents, publish=args["publish"])
-    searches = {mode:retrieve(vdb, embedding, index, documents, contents, mode) for mode in args["modes"]}
+    searches = {mode:retrieve(vdb, embedding, index, documents, contents, mode, kb_name(args)) for mode in args["modes"]}
     sources = {name:dict(status=r["status"], sha256=documents[name]["sha256"], chunks=len(contents[name]))
                for name, r in records.items()}
     # Display the scoped binding only in the operator's terminal, not in the committed report.
-    return dict(index=index, report=dict(
+    return dict(index=index, knowledge_id=knowledge_id, report=dict(
+        corpus=kb_name(args),
         nexent="2.8.5", permission="PRIVATE", tool="KnowledgeBaseSearchTool.forward", top_k=3,
         dimension=embedding.embedding_dim, index_sha256=sha(index.encode()), submitted=len(missing),
         restored_hyphens=restored, sources=sources, searches=searches,

@@ -1,0 +1,38 @@
+{
+  "review-intake": {
+    "description": "核对授权项目不同阶段的原件、设备清单与参数冲突。",
+    "member": "skills/review-intake.zip",
+    "role": "eco_review_indexer",
+    "sha256": "23601634527948f20e1698398055d0e54fd310211a288b5904c849c22126f625"
+  },
+  "review-ledger": {
+    "description": "复算装填量、周期、废炭产生量和治理设施的关系。",
+    "member": "skills/review-ledger.zip",
+    "role": "eco_review_ledger",
+    "sha256": "00ce4fefdc0235958ca8feea56d0ac5f2da341309e994f04b60be0a9109e6920"
+  },
+  "review-orchestrate": {
+    "description": "面向园区人员协调档案、账本、标准和补件复核，核准带出处的答复。",
+    "member": "skills/review-orchestrate.zip",
+    "role": "eco_review_chief",
+    "sha256": "4ad9cb5f95afe79da5281d6dbb5992efc02a9dd10fc08e12b8390c47f1c6996d"
+  },
+  "review-remedy": {
+    "description": "检查整改可行性，避免把假设当运行实绩。",
+    "member": "skills/review-remedy.zip",
+    "role": "eco_review_ledger",
+    "sha256": "c76fe6ad2bd4bd2d6d4d10ab0e48aa522926ae9dc24d0fc970cd5ab381f854c6"
+  },
+  "review-revision": {
+    "description": "追查补件前后判断与待审事项，禁止代替审批。",
+    "member": "skills/review-revision.zip",
+    "role": "eco_review_revision",
+    "sha256": "ce7f254f91841a24f780ac8887341dfaf3c9d7e77502e818d9948f86f886c635"
+  },
+  "review-standards": {
+    "description": "结合授权工程事实和原生法规知识库判断排放或变动风险。",
+    "member": "skills/review-standards.zip",
+    "role": "eco_review_standard",
+    "sha256": "f4e78932db164ab781faadc2ac4cb32803aebd5659771abd80a94cfbbaeabcd0"
+  }
+}

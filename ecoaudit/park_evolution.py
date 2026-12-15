@@ -10,6 +10,7 @@ from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 import hashlib
+import json
 import re
 
 import networkx as nx
@@ -72,7 +73,44 @@ def _targets(state, scope):
     return docs, owners
 
 
-def _plan(keyword, version):
+PARK_REGISTRY = Path(__file__).resolve().parents[1] / "out" / "park-review" / "rulebook"
+
+
+def _published():
+    """Read only the dedicated park approval store. Never switch process-wide KG globals."""
+    registry = PARK_REGISTRY / "rules"
+    version_file = PARK_REGISTRY / "kg_version.json"
+    if not version_file.exists():
+        if (registry / "active.json").exists():
+            raise ValueError("园区规则版本缺失，暂停回查")
+        return "KG_v0.1", []
+    version = json.loads(version_file.read_text("utf8"))
+    log, current = version["log"], version["version"]
+    if not log or log[-1]["to"] != current:
+        raise ValueError("园区规则版本日志不完整")
+    approvals = json.loads((registry / "approvals.json").read_text("utf8"))
+    entries = json.loads((registry / "active.json").read_text("utf8"))
+    for r in entries:
+        rid, pid = r["rule_id"], r["source"]["id"]
+        if not re.fullmatch("[A-Za-z0-9_-]{1,100}", pid):
+            raise ValueError("提案编号异常")
+        prop = json.loads((registry / "proposals" / (pid + ".json")).read_text("utf8"))
+        record = next((a for a in reversed(approvals)
+                       if a.get("decision") == "approve" and a["proposal_id"] == pid
+                       and rid in a["rules"] and a["approver"] == r.get("approved_by")), None)
+        if (not record or r.get("status") != "active" or rules.validated(r)[0] != "可提交审批"
+                or prop["status"] not in ("approved", "partially_approved", "closed")
+                or not any(c.get("approved") and c["rule_id"] == rid and c["digest"] == rules._digest(r)
+                           for c in prop["rules"])
+                or not any(x["to"] == record["kg_to"] and x["change"] == f"新增规则 {rid}" for x in log)):
+            raise ValueError("园区规则与提案、审批记录或快照不一致")
+        r["approval_record"] = record["record_id"]
+    if version != json.loads(version_file.read_text("utf8")):
+        raise ValueError("园区规则版本已变更，请重新核查。")
+    return current, entries
+
+
+def _plan(keyword, version, park_registry=False):
     if not isinstance(keyword, str) or len(keyword) > 600 or not isinstance(version, str):
         raise ValueError("请提供不超过 600 字的通报摘录或关键词")
     if keyword and not keyword.strip():
@@ -92,10 +130,9 @@ def _plan(keyword, version):
         if not 2 <= len(compact(keyword)) <= 48:
             raise ValueError("暂不能提取此通报的检查条件，请提供 2 到 48 字的具体线索词")
         return "keyword", "", []
-    current = rules.current_version()
+    current, entries = _published() if park_registry else (rules.current_version(), rules.active_rules())
     if version and version != current:
         raise ValueError("仅可回查当前生效版本，请确认规则版本")
-    entries = rules.active_rules()
     if any(not r.get("approved_by") or not r.get("approved_at") for r in entries):
         raise ValueError("生效规则缺少审批信息，请到审批台核实")
     return "approved", current, entries
@@ -163,6 +200,23 @@ def _condition(idx, stage, entry, partial, preview):
     return dict(status=status, reason=reason, evidence=proof)
 
 
+def _company_review(rows):
+    """Include all companies in the small park summary, even if detail is paginated."""
+    companies = {}
+    for r in rows:
+        if not r["company"]:
+            continue
+        item = companies.setdefault(r["company"], dict(
+            company=r["company"], status=r["status"], reason=r["reason"], code=r["code"],
+            pages=sorted({e["page"] for e in r["evidence"]}), counts=Counter(),
+            action=r.get("action", "按原文核实适用范围，不据此判断合规。"),
+        ))
+        item["counts"][r["status"]] += 1
+        if r.get("parameter_pages") and item["code"] == r["code"]:
+            item["parameter_pages"] = r["parameter_pages"]
+    return list(companies.values())
+
+
 def park_backscan(
     state: dict,
     scope: DocumentScope,
@@ -171,11 +225,12 @@ def park_backscan(
     keyword: str = "",
     version: str = "",
     offset: int = 0,
+    park_registry: bool = False,
 ) -> dict:
     """One row per document and rule, including exclusions and unread inputs."""
     _check_offset(offset)
     docs, owners = _targets(state, scope)
-    mode, kg, entries = _plan(keyword, version)
+    mode, kg, entries = _plan(keyword, version, park_registry)
     result = dict(
         mode=mode, revision=state["revision"], version=kg, can_approve=False, approval_url="/approve"
     )
@@ -266,6 +321,14 @@ def park_backscan(
             if "碘值" in keyword and row["status"] != "excluded":
                 row["iodine_references"] = _term_matches(idx, "碘值")
                 row["iodine_scope"] = "仅定位碘值原文，设计要求不能证明采购批次实测值。"
+            if r["scope"].get("check") == "carbon_fill_scope":
+                row["action"] = {
+                    "recheck": "请运维负责人提供逐箱称重记录、设备编号、总箱数和更换台账，核对单箱与整套。",
+                    "condition_found": "已核一组计算。运行时另查同一设备更换记录和废炭转移台账。",
+                    "excluded": "该材料不替代环评正文，不计为已排除企业风险。",
+                }.get(row["status"], "请编制单位和运维人员核对设施清单及装填、更换台账。")
+                if row["status"] == "need_evidence":
+                    row["parameter_pages"] = _basis_pages(docs[code], idx)
             if r["scope"].get("check") == "carbon_basis" and row["status"] == "need_evidence":
                 hints = _basis_pages(docs[code], idx)
                 if hints:
@@ -277,7 +340,7 @@ def park_backscan(
             if mode == "approved":
                 row["source"] = f"{r['source']['title']} 附件第 {r['source']['item']} 条"
             rows.append(dict(base, rule_id=r["rule_id"], condition=r["statement"], **row))
-    if kg and kg != rules.current_version():
+    if kg and kg != (_published()[0] if park_registry else rules.current_version()):
         raise ValueError("回查期间生效版本已变动，请重新执行")
     order = (
         "recheck",
@@ -295,6 +358,11 @@ def park_backscan(
     coverage["scanned_projects"] = len(seen_projects)
     coverage["companies_with_leads"] = len({r["company"] for r in leads if r["company"]})
     coverage["documents_with_leads"] = len({r["code"] for r in leads})
+    if mode == "approved" and park_registry:
+        result["company_review"] = _company_review(rows)
+        result["approvals"] = [dict(rule_id=r["rule_id"], record=r["approval_record"],
+                                    source=r["source"].get("url", ""), condition=r["statement"])
+                               for r in entries]
     return dict(
         result,
         coverage=dict(coverage),

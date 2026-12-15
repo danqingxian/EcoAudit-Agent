@@ -159,7 +159,7 @@ class ReviewTools:
         )
 
     def _rows(self, project, category, offset=0):
-        _, p, docs = self._open(project)
+        root, p, docs = self._open(project)
         if type(offset) != int or offset < 0:
             raise ValueError("分页起点无效")
         audit = p["audit"]
@@ -212,7 +212,12 @@ class ReviewTools:
                 missing=[k for k, v in p["stages"].items() if not v],
             )
         if category == "standards":
-            data.update(coverage=audit["coverage"], sources=audit["references"])
+            from scripts.park_standards import lookup
+
+            scope, load = _loader(root, docs)
+            data.update(coverage=audit["coverage"], sources=audit["references"],
+                        lookup=lookup(p, scope.indexes(load), self.question),
+                        reference_by_id={r["id"]: r.get("standard") for r in source[offset:offset + 6]})
         if category == "graph":
             data.update(
                 metrics=audit["metrics"],
@@ -238,7 +243,7 @@ class ReviewTools:
         from ecoaudit.park_review import queue
 
         _, state = authorized(self.binding)
-        result = queue(state["projects"], self.review_verify, offset)
+        result = queue(state["projects"], self.review_verify, offset, limit=10)
         result.update(
             revision=state["revision"],
             unprocessed=sum(
@@ -282,7 +287,8 @@ class ReviewTools:
 
         root, state = authorized(self.binding)
         scope, load = _loader(root, state["documents"])
-        return park_backscan(state, scope, load, keyword=keyword, version=version, offset=offset)
+        return park_backscan(state, scope, load, keyword=keyword, version=version, offset=offset,
+                             park_registry=True)
 
     def review_learning(self, project: str, offset: int = 0) -> dict:
         """查看本项目可复用的陌生表达和待审核知识候选，不在聊天中发布或审批。"""
@@ -291,6 +297,14 @@ class ReviewTools:
         root, p, docs = self._open(project)
         scope, load = _loader(root, docs)
         result = park_learning(p, scope, load, offset=offset, root=root)
+        from ecoaudit.evolve.experience import status
+
+        result["published"] = status(Path(__file__).resolve().parents[1] / "out")
+        result["used_in_this_revision"] = [
+            dict(document=d["code"], version=d["experience_release"],
+                 groups=sum(v == "knowledge" for v in d.get("relations", {}).get("decisions", {}).values()))
+            for d in docs if d.get("experience_release")
+        ]
         # These are unapproved candidates, never finding identifiers for review_verify.
         for item in result["items"]:
             item.pop("candidate", None)
@@ -303,7 +317,10 @@ class ReviewTools:
 
         root, p, docs = self._open(project)
         scope, load = _loader(root, docs)
-        _, replay = compile_review(docs, scope.indexes(load))
+        from ecoaudit.reason.park_remedy import decision
+
+        indexes = scope.indexes(load)
+        graph, replay = compile_review(docs, indexes)
         sandbox = p["audit"]["sandbox"]
 
         def payload(data):
@@ -316,8 +333,10 @@ class ReviewTools:
 
         if payload(sandbox) != payload(replay["sandbox"]):
             raise ValueError("方案与本次原件复算不一致，请重建核查结果。")
+        advice = decision(graph, replay, p["audit"], indexes)
         return dict(
             key=project,
+            decision=advice,
             status=sandbox["status"],
             scenarios=[
                 dict(
@@ -331,10 +350,11 @@ class ReviewTools:
             findings=[
                 dict(id=r["id"], text=r["text"])
                 for r in p["audit"]["findings"]
-                if r.get("kind") == "capacity"
+                if r.get("kind") == "capacity" or r["id"] == advice.get("finding")
             ][:5],
-            reason=sandbox.get("reason", ""),
-            missing=sandbox.get("missing", []),
+            reason=advice["summary"],
+            missing=(["实际换炭台账、设备承重、风阻和停留时间"] if advice.get("sizing_only")
+                     else sandbox.get("missing", [])),
             plans=sandbox.get("plans", [])[:3],
             next_step=p["action"],
         )

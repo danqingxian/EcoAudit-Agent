@@ -1,0 +1,53 @@
+{
+  "budget": {
+    "max_output": 4096,
+    "model_calls": 30,
+    "seconds": 240,
+    "steps": 18,
+    "temperature": 0.0
+  },
+  "model_settings": {
+    "deepseek-flash": {
+      "extra_params": {
+        "enable_thinking": false
+      }
+    },
+    "deepseek-v4-pro": {
+      "extra_params": {
+        "enable_thinking": false
+      }
+    }
+  },
+  "nexent": "2.8.5",
+  "portable_unbound": true,
+  "roles": {
+    "eco_review_chief": {
+      "alias": 1,
+      "source_version": 11
+    },
+    "eco_review_indexer": {
+      "alias": 2,
+      "source_version": 11
+    },
+    "eco_review_ledger": {
+      "alias": 3,
+      "source_version": 11
+    },
+    "eco_review_revision": {
+      "alias": 4,
+      "source_version": 11
+    },
+    "eco_review_standard": {
+      "alias": 5,
+      "source_version": 11
+    }
+  },
+  "sha256": {
+    "agent.json": "b390d789e4edd1c9167338929bc6bde78049c6698c0a8a8b02db2d94d1efb948",
+    "knowledge.json": "5ae6894fd7f36adc9ca68ee04c2a1d80cacdfe93586b2ad9c7c3db06599250bf",
+    "mcp.json": "62fd0ca19825a9e4892325def1feb95da898af440dbe76eb844e4eb11300a972",
+    "skills.json": "5e8180bd8a2d531deb13678795c206f468d2c0a7217e300cb431da220e3da918",
+    "team.zip": "425467e4e58ff4990be5c06bd3ebae59a893266bf4253cd88a9d3ea428efc055"
+  },
+  "source_version": 11
+}

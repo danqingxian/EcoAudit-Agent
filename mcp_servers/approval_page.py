@@ -26,7 +26,7 @@ from starlette.responses import HTMLResponse, RedirectResponse
 
 from ecoaudit.evolve import approval as A
 from ecoaudit.evolve import rules as R
-from ecoaudit.studio import ontology_review
+from ecoaudit.studio import ontology_review, experience_review
 
 TOKEN = secrets.token_urlsafe(16)          # 每次启动生成，防止其他网页跨站提交
 _RANDOM_PIN = f"{secrets.randbelow(10 ** 6):06d}"
@@ -151,6 +151,7 @@ def render(request: Request, msg: str = "", ok: bool = True, out_dir: Path | Non
     if out_dir is None:
         out_dir = Path(os.environ.get("ECOAUDIT_OUT", Path(__file__).resolve().parents[1] / "out"))
     parts.append(ontology_review.render_review(out_dir, TOKEN, pin_field))
+    parts.append(experience_review.render(out_dir, TOKEN, pin_field))
     proposals = A.list_proposals()
     pend = [p for p in proposals if p["status"] in ("pending", "partially_approved")]
     parts.append("<section><h2>待审批提案</h2>")
@@ -231,6 +232,7 @@ def _shell_top() -> str:
 
 def register(mcp, out_dir: Path, backscan):
     ontology_review.register(mcp, out_dir, _allowed)
+    experience_review.register(mcp, out_dir, _allowed)
 
     @mcp.custom_route("/approve", methods=["GET"])
     async def page(request: Request):

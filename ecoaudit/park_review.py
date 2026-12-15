@@ -76,10 +76,10 @@ def assessment(row):
         actual = periods[-1]
         if actual["over"]:
             return 0, "请监测负责人调取对应排口的采样记录、负荷和折算底表，优先核查实测值。"
-        return 1, "请核对排口沿革、验收及近期满负荷监测记录，确认用料和风量是否与折算依据一致。"
+        return 1, "请车间和监测负责人核对排口沿革、验收及近期满负荷监测记录，确认用料和风量是否与折算依据一致。"
     comp = row.get("comparison", {})
     if row.get("screen") == "reported_limit" and row.get("priority") == 0:
-        return 0, "请先核对监测原表、折算条件和适用标准。单次读数与表列限值的比较不能直接定性。"
+        return 0, "请监测负责人调取采样原表、同日负荷、折算底表和近期满负荷监测记录，核实适用标准。不能仅凭表列值定性。"
     if comp.get("over") is True:
         if "验收" in comp.get("period_kind", "") or "实测" in comp.get("period_kind", ""):
             return 0, "请监测负责人核原始采样记录、同日负荷及折算条件，必要时现场核实排口。"
@@ -138,7 +138,8 @@ def assessment(row):
 
 
 def _specificity(row):
-    return (row.get("screen") != "basis_conflict", row.get("kind") == "ledger", not bool(row.get("formula")))
+    return (not row.get("period_comparisons"), row.get("screen") != "basis_conflict",
+            not row.get("outside_range"), row.get("kind") == "ledger", not bool(row.get("formula")))
 
 
 def emission_focus(question):

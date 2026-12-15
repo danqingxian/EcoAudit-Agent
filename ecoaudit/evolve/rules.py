@@ -143,6 +143,14 @@ def _template_hypotheses(notice_item: str, notice_meta: dict) -> list[Rule]:
     t = re.sub(r"\s+", "", notice_item)
     if ("活性炭" in t and re.search(r"遗漏|缺少|未给出|未明确|未说明", t)
             and re.search(r"装填量|填装量", t) and "更换周期" in t):
+        if notice_meta.get("derived_check") == "carbon_fill_scope":
+            return [Rule(
+                f"{notice_meta['id']}-CS", "活性炭装填量跨页记载不同且设备归属不清时，核对逐箱装填记录",
+                {"check": "carbon_fill_scope", "process_any": ["活性炭吸附"]},
+                ["设施编号", "装填口径", "更换台账"], ["process", "waste"],
+                dict(notice_meta, generator="template",
+                     chain="通报指出装填量和更换周期依据不足。园区衍生检查仅复核装填量的口径，不认定原通报同案复现。"),
+            )]
         return [Rule(f"{notice_meta['id']}-C1", "单套活性炭吸附设施已核算废炭量时，复核一次装填量和更换周期",
                      {"check": "carbon_basis", "process_any": ["活性炭吸附"]},
                      ["一次装填量", "更换周期"], ["process", "waste"],
@@ -183,7 +191,16 @@ def verify(rules: list[Rule], positive: AssetIndex, negatives: list[AssetIndex])
     for r in rules:
         pos = run_rule(r, positive)
         expected = compact(r.source.get("project_name") or r.source.get("project"))
-        if pos["status"] != "UNKNOWN" and (not expected or expected != pos["project_name"]):
+        if r.scope.get("check") == "carbon_fill_scope":
+            # The notice project and the park's independently reviewed positive
+            # control are different. Neither name can substitute for the other.
+            case = r.source.get("local_control", {})
+            if (not expected or r.source.get("derived_check") != "carbon_fill_scope"
+                    or not r.source.get("url") or not case.get("project")
+                    or case.get("sha256") != positive.source_sha256
+                    or compact(case["project"]) != pos["project_name"]):
+                pos.update(status="UNKNOWN", reason="园区衍生检查的正例原件或独立核验项目未匹配。")
+        elif pos["status"] != "UNKNOWN" and (not expected or expected != pos["project_name"]):
             pos.update(status="UNKNOWN", reason="正例项目名称与通报不一致或无法确认，需补被通报项目原件。")
         seen_ids, seen_names = {positive.project_code}, {pos["project_name"]}
         neg = []
@@ -250,6 +267,9 @@ def proposal_card(notice_meta: dict, rules: list[Rule], v: dict, affected: list[
     for r in rules:
         x = v["per_rule"][r.rule_id]
         verdict, why = accept(v, r.rule_id)
+        if r.scope.get("check") == "carbon_fill_scope":
+            L += ["- 园区内部复核提示。正例为独立档案，不是原通报的企业，不能认定违规。",
+                  "- 园区正例：" + r.source["local_control"]["project"], "- 通报链接：" + r.source["url"]]
         L += [f"### {r.rule_id}：{r.statement}", "",
               f"- 生成方式：{'大模型' if r.source.get('generator') == 'llm' else '离线模板'}；推理链：{r.source.get('chain', '')}",
               f"- 适用范围：{json.dumps(r.scope, ensure_ascii=False)}；需核对：{'/'.join(r.require_any)}",
@@ -383,6 +403,6 @@ def backscan(indexes: list[AssetIndex], rules: list[dict] | None = None) -> list
                 continue
             out.append({"report": idx.project_code, "rule_id": r["rule_id"], "statement": r["statement"],
                         "status": res["status"], "evidence": res["scope_hits"][:3], "reason": res["reason"],
-                        "capability": "守恒对账" if r["scope"].get("check") == "carbon_basis" else "特征污染物",
+                        "capability": "守恒对账" if r["scope"].get("check") in {"carbon_basis", "carbon_fill_scope"} else "特征污染物",
                         "source": f"{r['source']['title']} 附件第 {r['source']['item']} 条"})
     return out

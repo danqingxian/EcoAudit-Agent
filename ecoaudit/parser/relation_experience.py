@@ -87,7 +87,7 @@ def validate(profile, doc=None, *, expected=None):
         (set(record) - {"layouts"})
         != {"policy", "source", "company_hash", "reviewer_hash", "examples", "patterns", "status"}
         or record["policy"] != POLICY
-        or record["status"] != "trial"
+        or record["status"] not in ("trial", "approved")
         or not (record["patterns"] or record.get("layouts"))
         or digest(record) != profile.get("version")
         or (expected is not None and profile["version"] != expected)

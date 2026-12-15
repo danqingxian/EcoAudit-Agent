@@ -1,0 +1,70 @@
+{
+  "dimension": 2560,
+  "files": {
+    "db32_4439.txt": {
+      "sha256": "1e324b85e7e4a497e4e473c868223658ac8ca9b134b2366ad44475aab3d2cfb2",
+      "source": "kb_corpus/db32_4439.txt"
+    },
+    "db33_2146.txt": {
+      "sha256": "08e1e848a7e647ced03af8732853adbe6aa9c1c8b885afb6f0f8a819dd262ea0",
+      "source": "kb_corpus/db33_2146.txt"
+    },
+    "gb_16297.txt": {
+      "sha256": "7404ad61dcc2a5b8c4c0e55ba6befa05482ba1d499ce98085c7b6273428138ef",
+      "source": "kb_corpus/park/gb_16297.txt"
+    },
+    "gb_27632.txt": {
+      "sha256": "738cfb2d9c153fbcd8f9440e91dfd6518e7603d5d60e43f47270308489b664f7",
+      "source": "kb_corpus/park/gb_27632.txt"
+    },
+    "gb_31572.txt": {
+      "sha256": "874aa9354bc3494670fd39942c0696b48c4ae1b5d32d8040b74c2fee9a3f882e",
+      "source": "kb_corpus/park/gb_31572.txt"
+    },
+    "gb_37822.txt": {
+      "sha256": "634f5e459102f3053a3ca2820762a37b12dc706bf24e46a140a615ac9132cdf3",
+      "source": "kb_corpus/gb_37822.txt"
+    },
+    "gov_budget.txt": {
+      "sha256": "e43446f62671300c58117da6a5ac37e39bcd3ab9a5addf8285a3b736c2a8034b",
+      "source": "kb_corpus/gov_budget.txt"
+    },
+    "gov_contract.txt": {
+      "sha256": "5c70fa675a6e14d34ce04d66562b9bbfb10fb25f3d71ea4b0133d4737a3c998d",
+      "source": "kb_corpus/gov_contract.txt"
+    },
+    "hj_2026.txt": {
+      "sha256": "867461878905560c994d7c744e6d79673437bc4b34be792494fc57722f2e5276",
+      "source": "kb_corpus/hj_2026.txt"
+    },
+    "hw_2025.txt": {
+      "sha256": "ae9c93f82d00b7b66907cc692e4e966375b9aab10183a7c10f31aa8e052c063f",
+      "source": "kb_corpus/hw_2025.txt"
+    },
+    "mee_688.txt": {
+      "sha256": "c20e8eb70e74e55384e1bec57643265e9e30c52b1d1926d5e1bf0c66797c8c89",
+      "source": "kb_corpus/mee_688.txt"
+    },
+    "mee_quality.txt": {
+      "sha256": "bfa9f6b5a900e9fe6360fbc7969276eaf5b054f746eba84998c2454d9ef85116",
+      "source": "kb_corpus/park/mee_quality.txt"
+    },
+    "mfg_purchase.txt": {
+      "sha256": "645a3579460e0d79881713811aae22ddbe3d097853416ad7fad519932a13e45f",
+      "source": "kb_corpus/mfg_purchase.txt"
+    },
+    "wuhan_carbon.txt": {
+      "sha256": "2dba289ff974b6c55e2282777981b7af51acd61fb2af60fb522b0492ac40a581",
+      "source": "kb_corpus/park/wuhan_carbon.txt"
+    }
+  },
+  "model": "qwen3-vl-embedding",
+  "permission": "PRIVATE",
+  "role": "eco_review_standard",
+  "settings": {
+    "rerank": false,
+    "search_mode": "accurate",
+    "top_k": 3
+  },
+  "tool": "knowledge_base_search"
+}

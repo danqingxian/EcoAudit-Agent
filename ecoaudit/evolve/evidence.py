@@ -122,6 +122,33 @@ def _carbon(lines, result):
     return result(_PASS, "已识别一次装填量和更换周期，数值合理性另行核算。", pairs, fields)
 
 
+def _park_fill_scope(idx, doc, result):
+    """A positive documentary discrepancy, not an absence inferred by keyword."""
+    from ecoaudit.ontology.intake_graph import compile_review
+
+    if doc["stage"] != "eia" or doc["kind"] in ("环评批复", "验收意见"):
+        return result(_SKIP if doc["stage"] != "unknown" else _UNKNOWN, "仅核对项目环评正文。")
+    if not doc["project"] or not doc["company"] or not doc["identity_ids"] or not idx.source_sha256:
+        return result(_UNKNOWN, "请先核对环评项目与企业身份、原件指纹。")
+    if len({a.page for a in idx.assets if a.kind != "OCR_RAW" and a.text.strip()
+            and 1 <= a.page <= idx.n_pages}) != idx.n_pages:
+        return result(_UNKNOWN, "部分页面未读，请对照原件核实。")
+    if not any(f["field"] == "fill_kg" for f in doc["facts"]):
+        return result(_UNKNOWN, "未取得可核对的装填质量，请先确认处理工艺和排口。")
+
+    _, view = compile_review([doc], {doc["code"]: idx})
+    for row in view["diagnostics"]:
+        if row["kind"] == "scope_review":
+            pairs = [(idx.get(e["ids"][-1]), "装填量") for e in row["evidence"]]
+            if len({a.page for a, _ in pairs}) >= 2:
+                return result(_FLAG, row["text"], pairs)
+    for row in view["checks"]:
+        if row["status"] == "consistent" and row["kind"] in {"spent", "fresh"}:
+            return result(_PASS, row["text"] + " 仅核对该组装填和更换依据。",
+                          [(idx.get(e["ids"][-1]), e["field"]) for e in row["evidence"]])
+    return result(_UNKNOWN, "请先核实设施编号、单箱和整套装填口径及逐次更换台账。")
+
+
 def run_rule(rule, idx: AssetIndex) -> dict:
     """只有经过约束的模板可自动执行，模型给出的自由关键词只能作为人工复核线索。"""
     r = asdict(rule) if is_dataclass(rule) else rule
@@ -131,9 +158,19 @@ def run_rule(rule, idx: AssetIndex) -> dict:
         return {"rule_id": r["rule_id"], "report": idx.project_code, "project_name": name,
                 "status": status, "reason": why, "scope_hits": _hits(pairs), "required_found": sorted(found)}
 
+    source = r.get("source", {})
+    if r["scope"].get("check") == "carbon_fill_scope":
+        if (source.get("generator") != "template" or source.get("review_only")
+                or source.get("derived_check") != "carbon_fill_scope"):
+            return result(_UNKNOWN, "只接受有明确来源的园区衍生核查模板。")
+        # Use the identity resolver of the same graph that supplies the facts.
+        from ecoaudit.intake import analyse
+
+        doc = analyse(idx)
+        name = compact(doc["project"])
+        return _park_fill_scope(idx, doc, result)
     if reason:
         return result(_UNKNOWN, reason)
-    source = r.get("source", {})
     if source.get("generator") == "llm" or source.get("review_only"):
         return result(_UNKNOWN, "仅供人工核实的线索，尚未建立完整、可执行的证据条件。")
     lines = [(a, compact(a.text)) for a in idx.assets if a.kind != "CELL" and a.text.strip()]

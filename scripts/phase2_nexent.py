@@ -8,8 +8,13 @@ Keep the current document grant and publish the adaptive review routing:
     python scripts/phase2_nexent.py --upgrade
 Publish V8 without changing the current grant, model, or tool budget:
     python scripts/phase2_nexent.py --upgrade-v8
-Publish risk-first V9 or select the previous immutable release for replay:
+Publish the next release in sequence, then verify the private team:
     python scripts/phase2_nexent.py --upgrade-v9
+    python scripts/phase2_nexent.py --upgrade-v10 --park-knowledge-id <private-library-id>
+    python scripts/phase2_nexent.py --upgrade-v11 --park-knowledge-id <private-library-id>
+    python scripts/phase2_nexent.py --inspect
+Select a previous immutable release for replay:
+    python scripts/phase2_nexent.py --use-v9
     python scripts/phase2_nexent.py --use-v8
 Pin the interactive channel to the previous release without deleting history:
     python scripts/phase2_nexent.py --use-v7  # or --use-v6
@@ -100,9 +105,9 @@ def read_scope(path, revision):
     return approved(values, revision)
 
 
-def config(knowledge_id, scope, *, routing=6):
+def config(knowledge_id, scope, *, routing=6, park_knowledge_id=None):
     spec.check_spec()
-    if routing not in (6, 7, 8, 9):
+    if routing not in (6, 7, 8, 9, 10, 11):
         raise ValueError("Unsupported review release")
     cfg = dict(
         pair.manifest(3),
@@ -129,6 +134,12 @@ def config(knowledge_id, scope, *, routing=6):
         cfg["evidence_first"] = spec.evidence_first_prompts()
     if routing >= 9:
         cfg["risk_first"] = spec.risk_first_prompts()
+    if routing >= 10:
+        if type(park_knowledge_id) is not int or park_knowledge_id <= 0 or park_knowledge_id == knowledge_id:
+            raise ValueError("V10 requires a separate private park knowledge base")
+        cfg.update(park_knowledge_id=park_knowledge_id, decisions=spec.decision_prompts())
+    if routing >= 11:
+        cfg["verified"] = spec.verified_prompts()
     return cfg
 
 
@@ -137,6 +148,7 @@ def load_config():
     cfg = config(
         active["knowledge_id"],
         approved(active["sha256"], active["revision"]),
+        park_knowledge_id=active.get("park_knowledge_id"),
         routing=active["binding"].get("roles", {}).get(spec.CHIEF, {}).get("version", 6),
     )
     if (
@@ -230,8 +242,8 @@ def native_export(folder, export, state, cfg):
     return hashlib.sha256(bundle).hexdigest()
 
 
-def deploy(scope, knowledge_id, apply, *, routing=7):
-    cfg = config(knowledge_id, scope, routing=routing)
+def deploy(scope, knowledge_id, apply, *, routing=7, park_knowledge_id=None):
+    cfg = config(knowledge_id, scope, routing=routing, park_knowledge_id=park_knowledge_id)
     WORK.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(prefix="release-", dir=WORK))
     before = worker("snapshot", cfg)
@@ -250,6 +262,7 @@ def deploy(scope, knowledge_id, apply, *, routing=7):
     active = dict(
         scope,
         knowledge_id=knowledge_id,
+        park_knowledge_id=cfg.get("park_knowledge_id"),
         binding=state,
         binding_digest=sha(state),
         team_digest=sha(cfg),
@@ -378,11 +391,27 @@ def evidence(trace):
     ):
         checks.update(wrong_subject=True, release_blocked=True)
         confirmed.clear()
+    if __package__:
+        from .park_standards import native_links
+    else:
+        from park_standards import native_links
+
+    links = native_links(trace, [v for k, v in verified_items.items() if k in confirmed])
+    checks["native_references"] = len(links)
+    if trace.get("standard_ref") and "review_standards" in calls and not links:
+        # Never present local catalogue matches as native references on a failed or unrelated lookup.
+        checks["native_lookup_incomplete"] = True
+    if ("review_backscan" in calls and "review_learning" not in calls
+            and re.search(r"学会|读表|表格经验|看表|表格结构", q)
+            and not re.search("通报|回查|回扫", q)):
+        checks.update(wrong_subject=True, release_blocked=True)
+        confirmed.clear()
     # Keep the true stream only in the consented local experiment trace.
     # The interactive bridge must not relay unverified numbers or generate substitutes.
     return dict(
         checks=checks,
         answer=answers[-1] if answers and not checks["release_blocked"] else "",
+        native_references=links if not checks["release_blocked"] else [],
         tools=calls,
         verified_items=[item for key, item in verified_items.items() if key in confirmed],
         readbacks=readbacks if not checks["release_blocked"] else [],
@@ -473,6 +502,7 @@ def main():
     for name in ("apply", "rebind", "inspect", "snapshot"):
         mode.add_argument("--" + name, action="store_true")
     routes = {"upgrade": 7, "upgrade-v8": 8, "upgrade-v9": 9, "use-v6": 6, "use-v7": 7, "use-v8": 8}
+    routes.update({"upgrade-v10": 10, "upgrade-v11": 11, "use-v9": 9, "use-v10": 10})
     for name, target in routes.items():
         mode.add_argument(
             "--" + name, dest="route", action="store_const", const=(target, name.startswith("upgrade"))
@@ -480,6 +510,7 @@ def main():
     mode.add_argument("--run", choices=["all", *QUESTIONS])
     mode.add_argument("--report", action="store_true", help="Read saved public trace summaries offline")
     parser.add_argument("--knowledge-id", type=int, default=1)
+    parser.add_argument("--park-knowledge-id", type=int)
     parser.add_argument("--authorize", type=Path)
     parser.add_argument("--revision", type=int)
     args = parser.parse_args()
@@ -499,12 +530,14 @@ def main():
             cfg["knowledge_id"],
             publish,
             routing=target,
+            **({"park_knowledge_id": args.park_knowledge_id or cfg.get("park_knowledge_id")} if target >= 10 else {}),
         )
     elif args.apply or args.rebind:
         if not args.authorize or not args.revision:
             parser.error("authorization manifest and revision are required")
         routing = 7 if args.apply else load_config()[1]["roles"][spec.CHIEF]["version"]
-        deploy(read_scope(args.authorize, args.revision), args.knowledge_id, args.apply, routing=routing)
+        deploy(read_scope(args.authorize, args.revision), args.knowledge_id, args.apply, routing=routing,
+               park_knowledge_id=load_config()[0].get("park_knowledge_id") if routing >= 10 else None)
     else:
         cfg, binding = load_config()
         if worker("inspect", cfg) != binding:

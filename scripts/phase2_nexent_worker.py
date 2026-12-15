@@ -267,7 +267,14 @@ async def run_one(p, owner, tenant, state):
         elif kind == "tool":
             item.update(name=evt.get("tool_name"), args=evt.get("tool_arguments"))
         elif kind == "search_content":
-            item["hits"] = [h.get("filename") for h in json.loads(content)]
+            # Hash the actual passages delivered by the native runtime. Exclude storage paths.
+            hits = json.loads(content)
+            item["matches"] = [
+                dict(filename=h["filename"], sha256=hashlib.sha256(
+                    "".join(h["text"].split()).encode("utf8")).hexdigest())
+                for h in hits if h.get("filename") and h.get("text", "").strip()
+            ]
+            item["hits"] = [h["filename"] for h in item["matches"]]
         elif kind not in ("error", "warning"):
             return
         events.append(item)
@@ -384,6 +391,7 @@ async def run_one(p, owner, tenant, state):
             seconds=round(time.monotonic() - started, 2),
             usage=ledger,
             runtime_refs=sorted(configs),
+            standard_ref=ref(roles["eco_review_standard"]),
             scope_checks=grants,
             revision=p["revision"],
         )
@@ -395,7 +403,7 @@ async def run_one(p, owner, tenant, state):
         await runtime_thread_manager.shutdown(timeout=8)
 
 
-def revise(p, owner, tenant, roles, tools, kb, skills, apply, target=2):
+def revise(p, owner, tenant, roles, tools, kb, skills, apply, target=2, prior_kb=None):
     """Publish bounded routing on this private team only, retaining its original release."""
     from database.agent_db import (
         search_agent_info_by_agent_id,
@@ -412,7 +420,7 @@ def revise(p, owner, tenant, roles, tools, kb, skills, apply, target=2):
         spec = p["team"][name]
         revision = {
             2: "revised", 3: "park", 4: "bounded", 5: "review", 6: "scoped",
-            7: "adaptive", 8: "evidence_first", 9: "risk_first",
+            7: "adaptive", 8: "evidence_first", 9: "risk_first", 10: "decisions", 11: "verified",
         }
         prompt = p[revision[target]][name]
         pins = [(r["id"], target) for r in roles.values() if r is not role] if name == p["chief"] else []
@@ -451,14 +459,27 @@ def revise(p, owner, tenant, roles, tools, kb, skills, apply, target=2):
             prior_prompt = spec["prompt"] if target == 2 else p[revision[target - 1]][name]
             check(apply and draft["prompt"] == prior_prompt, "changed_private_draft")
             if target >= 4:
+                previous = dict(params)
+                if prior_kb and "knowledge_base_search" in spec["tools"]:
+                    previous[tools["knowledge_base_search"]] = prior_kb
                 team.verify_bindings(
                     query_tool_instances_by_agent_id(aid, tenant, version_no=0),
                     query_skill_instances_by_agent_id(aid, tenant, version_no=0),
                     query_sub_agent_relations(aid, tenant, version_no=0),
-                    params,
+                    previous,
                     sids,
                     [(k, target - 1) for k, _ in pins],
                 )
+                if previous != params:
+                    from consts.model import ToolInstanceInfoRequest
+                    from database.tool_db import create_or_update_tool_by_tool_info
+
+                    check(target == 10 and name == "eco_review_standard", "unexpected_kb_migration")
+                    create_or_update_tool_by_tool_info(
+                        ToolInstanceInfoRequest(tool_id=tools["knowledge_base_search"],
+                                                agent_id=aid, params=kb, enabled=True),
+                        tenant, owner, version_no=0,
+                    )
             if target == 3:
                 from consts.model import ToolInstanceInfoRequest
                 from database.tool_db import create_or_update_tool_by_tool_info
@@ -505,10 +526,14 @@ def revise(p, owner, tenant, roles, tools, kb, skills, apply, target=2):
                     7: "整包核查、专项复查与逐条终审",
                     8: "先核清单证据，再按疑点复查",
                     9: "先看排放风险和历年材料，再终审重点",
+                    10: "园区联合审核、原生检索、整改对比与正式回扫",
+                    11: "分开核对表格经验和通报版本，优先核实原件",
                 }[target],
                 release_note=(
                     "Bound tool retries and print intermediate observations"
                     if target == 2
+                    else "审核先检索原生条款。工程方案分清前提，通报仅回扫已审批规则。"
+                    if target >= 10
                     else "按项目材料查标准与跨期差异，汇总风险后逐条终审"
                     if target == 9
                     else "每次只委托一件事，主控按清单逐项核验，按需继续专项复核"
@@ -519,7 +544,7 @@ def revise(p, owner, tenant, roles, tools, kb, skills, apply, target=2):
                 ),
             )
         current = read(0)["current_version_no"]
-        check(target <= current <= 9, "unrecognized_release")
+        check(target <= current <= 11, "unrecognized_release")
         verify(target)
         if current == target:
             verify(0)
@@ -534,7 +559,11 @@ def execute(p):
     apply = p["mode"] == "install"
     if apply:
         check(snapshot(p, owner, tenant) == p["before"], "previous_team_drift")
-    tools, kb = catalog(p, owner, tenant, apply)
+    # A prompt/KB-only upgrade must not update the shared MCP catalogue or V1-9 bindings.
+    tools, kb = catalog(p, owner, tenant, apply and "decisions" not in p)
+    if "decisions" in p:
+        other_tools, park_kb = catalog(dict(p, knowledge_id=p["park_knowledge_id"]), owner, tenant, False)
+        check(tools == other_tools and kb != park_kb, "park_kb_not_separate")
     skills = team.bind_skills(p, owner, tenant, apply)
     original = dict(p, team=p["original"])
     roles = team.deploy(original, owner, tenant, settings, tools, kb, skills, apply)
@@ -552,6 +581,11 @@ def execute(p):
         revise(p, owner, tenant, roles, tools, kb, skills, apply, target=8)
     if "risk_first" in p:
         revise(p, owner, tenant, roles, tools, kb, skills, apply, target=9)
+    if "decisions" in p:
+        revise(p, owner, tenant, roles, tools, park_kb, skills, apply, target=10, prior_kb=kb)
+        kb = park_kb
+    if "verified" in p:
+        revise(p, owner, tenant, roles, tools, kb, skills, apply, target=11)
     state = dict(roles=roles, kb=kb)
     if p["mode"] == "run":
         check(hash_json(state) == hash_json(p["binding"]), "binding_drift")

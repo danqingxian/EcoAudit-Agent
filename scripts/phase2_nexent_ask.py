@@ -37,6 +37,7 @@ def main():
             recovered_from_skill_loop=data.get("recovered_from_skill_loop", False),
             tools=data["tools"],
             verified_items=data["verified_items"],
+            native_references=data.get("native_references", []),
             park_items=data.get("park_items", []),
             readbacks=data.get("readbacks", []),
         )

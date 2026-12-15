@@ -160,6 +160,7 @@ def presentation(state, result, binding=None, *, question=""):
         tools=result["tools"],
         revision=state["revision"],
         source="Nexent",
+        native_references=result.get("native_references", []),
         verified_items=items,
         park_items=park_items,
         requests=list(dict.fromkeys(requests))[:4],

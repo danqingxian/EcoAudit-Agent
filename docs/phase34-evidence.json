@@ -1,0 +1,738 @@
+{
+  "team": "Nexent 2.8.5 V11",
+  "runs": [
+    {
+      "case": "bai11",
+      "question": "帮我看看这包材料有什么隐患。",
+      "seconds": 40.88,
+      "revision": 1,
+      "tools": [
+        "review_projects",
+        "review_standards",
+        "review_history",
+        "review_checklist",
+        "review_verify",
+        "review_verify",
+        "review_verify"
+      ],
+      "delegated": [
+        "agent:15:v11",
+        "agent:12:v11",
+        "agent:12:v11"
+      ],
+      "postcheck": 0,
+      "verified": 3,
+      "five_applicable": 1,
+      "knowledge_hits": 3,
+      "references": [
+        {
+          "file": "gb_27632.txt",
+          "rank": 1,
+          "digest": "7ee1b3f206997246ef6dfd12eb6bd059697bddd341312562a0d16c4c04d784ac",
+          "matched_findings": [
+            "F8"
+          ]
+        }
+      ],
+      "draft_warning": true,
+      "sha256": {
+        "trace": "f77690c917e66a61e11fcb7497d3645a342b26af80096dc2946863a3304a3c43",
+        "result": "f8e95c6e2ab082748a88fd1aa887029036647c7a8c14b53cf480ae1e2af1e7c4",
+        "view": "756641d91581f2ae29e360ab7934c875b5be44badc6f8300c88d09b7dc518632"
+      },
+      "findings": [
+        {
+          "id": "F8",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          },
+          "pages": [
+            9,
+            14,
+            65,
+            98
+          ]
+        },
+        {
+          "id": "F2",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "pages": [
+            15,
+            50
+          ]
+        },
+        {
+          "id": "F7",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "pages": [
+            65
+          ]
+        }
+      ]
+    },
+    {
+      "case": "fresh11",
+      "question": "这家厂交的这份材料，废气排放有什么让我担心的地方吗？",
+      "seconds": 34.05,
+      "revision": 1,
+      "tools": [
+        "review_projects",
+        "review_standards",
+        "review_verify",
+        "review_verify",
+        "review_verify"
+      ],
+      "delegated": [
+        "agent:15:v11"
+      ],
+      "postcheck": 0,
+      "verified": 3,
+      "five_applicable": 0,
+      "knowledge_hits": 3,
+      "references": [
+        {
+          "file": "gb_27632.txt",
+          "rank": 1,
+          "digest": "7ee1b3f206997246ef6dfd12eb6bd059697bddd341312562a0d16c4c04d784ac",
+          "matched_findings": []
+        }
+      ],
+      "draft_warning": true,
+      "sha256": {
+        "trace": "bb08d54dcf7c0f97f93e4b6ee731e2e09cb047b1a6fbb53fa5e6b6fbee8434dd",
+        "result": "7be4ceef8aaeb8ea959699c7760bbdd8657c5efc54ef73fa53205b2732721a7f",
+        "view": "1ff876d9fc24e8a3785027c42308cdaa7308d335b912826e3c69025f737a0abe"
+      },
+      "findings": [
+        {
+          "id": "F1",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "pages": [
+            36
+          ]
+        },
+        {
+          "id": "F2",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "pages": [
+            36
+          ]
+        },
+        {
+          "id": "F3",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": true
+          },
+          "pages": [
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "case": "m1-final",
+      "question": "这家厂这份验收表有问题吗？里面写的限值能直接用吗？",
+      "seconds": 27.42,
+      "revision": 1,
+      "tools": [
+        "review_projects",
+        "review_standards",
+        "review_verify",
+        "review_verify",
+        "review_verify"
+      ],
+      "delegated": [
+        "agent:15:v11"
+      ],
+      "postcheck": 0,
+      "verified": 3,
+      "five_applicable": 0,
+      "knowledge_hits": 3,
+      "references": [
+        {
+          "file": "gb_16297.txt",
+          "rank": 1,
+          "digest": "06d9df3a0202ee0987a0ba74255c66fa149f1055a0ce0ae0d246625bbf67b0e4",
+          "matched_findings": []
+        }
+      ],
+      "draft_warning": true,
+      "sha256": {
+        "trace": "a73894f1986a142036917c509a5e7b7babcb8dc2601042f268286647fc341e03",
+        "result": "97f574905b54ffdac702b0223e3433fa6be7c86a478957243e49af7dd24736b4",
+        "view": "31f9f8d2633e03042bac68819fa7c1a246fad0cd2e385dca1a9792f85e7537eb"
+      },
+      "findings": [
+        {
+          "id": "F33",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "pages": [
+            30
+          ]
+        },
+        {
+          "id": "F50",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "pages": [
+            32
+          ]
+        },
+        {
+          "id": "F43",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "pages": [
+            31
+          ]
+        }
+      ]
+    },
+    {
+      "case": "resin11",
+      "question": "华禄这家做泡沫塑料的，废气按哪个标准核？现在这份报告够不够？",
+      "seconds": 85.05,
+      "revision": 4,
+      "tools": [
+        "review_projects",
+        "review_standards",
+        "review_verify",
+        "review_checklist"
+      ],
+      "delegated": [
+        "agent:15:v11",
+        "agent:12:v11"
+      ],
+      "postcheck": 0,
+      "verified": 1,
+      "five_applicable": 0,
+      "knowledge_hits": 3,
+      "references": [
+        {
+          "file": "gb_31572.txt",
+          "rank": 1,
+          "digest": "4b9b105c84e6d57689dcea47eeaa4b5ff9168dfc1b7a32ee9a90005618db2538",
+          "matched_findings": []
+        }
+      ],
+      "draft_warning": false,
+      "sha256": {
+        "trace": "bdaed1ed30441cf4d77203832019996a2cad170bff2637755ba17d08a1c5a780",
+        "result": "87e12de82af6973b6e4c6534c7f3485cd8e1e77401fd67e51e3d651ca90fd456",
+        "view": "7f41d76643d3e507dfa197e110a9a07d91d226ad7192727d5fd0a01cc5218306"
+      },
+      "findings": [
+        {
+          "id": "F2",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": true
+          },
+          "pages": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "case": "history11",
+      "question": "这家厂现在建的设备跟以前报的一样吗？有啥得找他们核实的？",
+      "seconds": 52.14,
+      "revision": 1,
+      "tools": [
+        "review_projects",
+        "review_standards",
+        "review_history",
+        "review_checklist",
+        "review_verify",
+        "review_verify"
+      ],
+      "delegated": [
+        "agent:15:v11",
+        "agent:12:v11",
+        "agent:12:v11"
+      ],
+      "postcheck": 0,
+      "verified": 2,
+      "five_applicable": 0,
+      "knowledge_hits": 3,
+      "references": [
+        {
+          "file": "gb_27632.txt",
+          "rank": 1,
+          "digest": "7ee1b3f206997246ef6dfd12eb6bd059697bddd341312562a0d16c4c04d784ac",
+          "matched_findings": []
+        }
+      ],
+      "draft_warning": true,
+      "sha256": {
+        "trace": "569e9b3eb47cc1c85f2b5ed2593c8d35689bbc39dda210ebc20f876abcba201c",
+        "result": "a07cacb2230d265637ede37273820cfcda25ac09888b9fc2ee67b59caceb4fa9",
+        "view": "848501bc1e4b4dbea584e71a10514705b1eb238d4428931c64c43c3da244137b"
+      },
+      "findings": [
+        {
+          "id": "F1",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "pages": [
+            1,
+            2,
+            10,
+            36
+          ]
+        },
+        {
+          "id": "F4",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": true
+          },
+          "pages": [
+            52
+          ]
+        }
+      ]
+    },
+    {
+      "case": "priority11",
+      "question": "园里这几家厂，哪些问题要先盯？应该找谁调什么台账？",
+      "seconds": 78.7,
+      "revision": 4,
+      "tools": [
+        "review_projects",
+        "review_priorities",
+        "review_verify",
+        "review_verify",
+        "review_verify",
+        "review_verify",
+        "review_verify",
+        "review_verify"
+      ],
+      "delegated": [
+        "agent:12:v11"
+      ],
+      "postcheck": 0,
+      "verified": 6,
+      "five_applicable": 1,
+      "knowledge_hits": 0,
+      "references": [],
+      "draft_warning": true,
+      "sha256": {
+        "trace": "52300e1b5bb492535e954fb296825eab6168e66ce8adffb35e366618329c07ad",
+        "result": "4b6c12e3b14251227b19091e2766bdb6b2ca4e32c3fc9682a41d2831a53a9827",
+        "view": "d92f3598f0bbb51a667a0d0dc46e552d1d4e182554c34280ac292f2861a86652"
+      },
+      "findings": [
+        {
+          "id": "F1",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "pages": [
+            36
+          ]
+        },
+        {
+          "id": "F8",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": true
+          },
+          "pages": [
+            9,
+            14,
+            65,
+            98
+          ]
+        },
+        {
+          "id": "F1",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "pages": [
+            1,
+            2,
+            10,
+            36
+          ]
+        },
+        {
+          "id": "F63",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "pages": [
+            33
+          ]
+        },
+        {
+          "id": "F3",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": null
+          },
+          "pages": [
+            42,
+            49
+          ]
+        },
+        {
+          "id": "F4",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": null,
+            "standard": null
+          },
+          "pages": [
+            21,
+            32,
+            46
+          ]
+        }
+      ],
+      "levels": {
+        "优先核实排放记录": 1,
+        "核实治理能力": 1,
+        "核对原始记录": 3,
+        "书面确认": 1,
+        "暂无可排序事项": 2
+      }
+    },
+    {
+      "case": "repair11",
+      "question": "百花这家厂的活性炭要是换得不够勤，该怎么改？有没有两种方案能比一比？",
+      "seconds": 63.48,
+      "revision": 1,
+      "tools": [
+        "review_projects",
+        "review_repair",
+        "review_verify"
+      ],
+      "delegated": [
+        "agent:13:v11"
+      ],
+      "postcheck": 0,
+      "verified": 1,
+      "five_applicable": 0,
+      "knowledge_hits": 0,
+      "references": [],
+      "draft_warning": true,
+      "sha256": {
+        "trace": "51d85e5af90dff7ec69b68e52afe53871b6db271bdaf278a65441ea5acbe1a1e",
+        "result": "99ebc5255611e18c70b63284e1f7481d3cfb8585970a402b3ea49f5f71661ea3",
+        "view": "d82dd0446bf2f2677e0e59083b302876a0d0aab00040ab71c5d2ba33a2b24e0d"
+      },
+      "findings": [
+        {
+          "id": "F20",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "pages": [
+            105
+          ]
+        }
+      ],
+      "simulation": {
+        "evaluated": 6,
+        "verified": true,
+        "old": 1320.0,
+        "shortage": 1608.0,
+        "target": 2928.0,
+        "fill": 2200.0,
+        "required": 9,
+        "assumed": 4,
+        "min_fill": 4880,
+        "annual": 19800.0,
+        "capacity": 2970.0,
+        "waste": 22728.0
+      }
+    },
+    {
+      "case": "learning11",
+      "question": "我们上次学会看的那种表，在这家厂用上了吗？现在用的是哪一版？",
+      "seconds": 26.61,
+      "revision": 1,
+      "tools": [
+        "review_projects",
+        "review_learning"
+      ],
+      "delegated": [
+        "agent:14:v11"
+      ],
+      "postcheck": 0,
+      "verified": 0,
+      "five_applicable": 0,
+      "knowledge_hits": 0,
+      "references": [],
+      "draft_warning": false,
+      "sha256": {
+        "trace": "87722ccad37ea0f5a5cfe92fb29a377e20c5a303a815fb283019fbccb0d45c2e",
+        "result": "6a80f9a76e92d227928118cc27a1c8b8b6317d0100bac97ab2502bff18e27f91",
+        "view": "e4e5717ca945862bbc3e1fd169621374ab4c5f915c3a925e127beca122e151b9"
+      },
+      "findings": [],
+      "layout": {
+        "version": "75f14b70da467e94e389a33b034e3f93dbfc56127e7c8679ea4e430aeb7d2dd2",
+        "groups": 66
+      }
+    },
+    {
+      "case": "scan11",
+      "question": "武汉那份通报里的问题，我们园里以前交的材料有没有类似的？按已经批准的规则把全园都查一遍，告诉我找谁核实。",
+      "seconds": 44.33,
+      "revision": 4,
+      "tools": [
+        "review_projects",
+        "review_backscan"
+      ],
+      "delegated": [
+        "agent:14:v11"
+      ],
+      "postcheck": 0,
+      "verified": 0,
+      "five_applicable": 0,
+      "knowledge_hits": 0,
+      "references": [],
+      "draft_warning": true,
+      "sha256": {
+        "trace": "e8830c818c5495e1db58517fb576f4554908a29fc634a8672bcece21b99e6eda",
+        "result": "38a1ba3ef3f06fd9fbfff0f0d5778563ea75d6dd5ac82064421027554ea98867",
+        "view": "9dc36011375cda59722d7d5694382893247c7721c41463b1ffada4c7f9f2cdb9"
+      },
+      "findings": [],
+      "scan": {
+        "version": "KG_v0.2",
+        "coverage": {
+          "authorized_documents": 13,
+          "authorized_projects": 8,
+          "authorized_companies": 8,
+          "scanned_documents": 13,
+          "unread_documents": 0,
+          "partial_documents": 4,
+          "unassigned_documents": 0,
+          "not_scanned": 0,
+          "conditions": 1,
+          "scanned_companies": 8,
+          "scanned_projects": 8,
+          "companies_with_leads": 1,
+          "documents_with_leads": 1
+        },
+        "counts": {
+          "recheck": 1,
+          "need_evidence": 4,
+          "condition_found": 1,
+          "excluded": 7
+        },
+        "pages": [
+          [
+            42,
+            49
+          ]
+        ]
+      }
+    },
+    {
+      "case": "live-repair11",
+      "question": "百花这家厂的活性炭要是换得不够勤，该怎么改？有没有两种方案能比一比？",
+      "seconds": 20.29,
+      "revision": 4,
+      "tools": [
+        "review_projects",
+        "review_repair",
+        "review_verify"
+      ],
+      "delegated": [
+        "agent:13:v11"
+      ],
+      "postcheck": 0,
+      "verified": 1,
+      "five_applicable": 0,
+      "knowledge_hits": 0,
+      "references": [],
+      "draft_warning": false,
+      "sha256": {
+        "trace": "4783f8c6928723b947df93a3870ace1e8af774f181ab8af24fd2194023b2723f",
+        "result": "6ef2f455362a3baba60b534da0c7144be240cc8e7c8af7421ac33eb9e0c346e6",
+        "view": "8e5297d2b78609a110191ce46056b07b37bf0f69f5fe8063db03f5d8c4bb00d8"
+      },
+      "findings": [
+        {
+          "id": "F20",
+          "checks": {
+            "version": true,
+            "quote": true,
+            "scope": true,
+            "calculation": true,
+            "standard": null
+          },
+          "pages": [
+            105
+          ]
+        }
+      ],
+      "simulation": {
+        "evaluated": 6,
+        "verified": true,
+        "old": 1320.0,
+        "shortage": 1608.0,
+        "target": 2928.0,
+        "fill": 2200.0,
+        "required": 9,
+        "assumed": 4,
+        "min_fill": 4880,
+        "annual": 19800.0,
+        "capacity": 2970.0,
+        "waste": 22728.0
+      }
+    },
+    {
+      "case": "live-scan11",
+      "question": "武汉那份通报里的问题，我们园里以前交的材料有没有类似的？按已经批准的规则把全园都查一遍，告诉我找谁核实。",
+      "seconds": 38.2,
+      "revision": 4,
+      "tools": [
+        "review_projects",
+        "review_backscan"
+      ],
+      "delegated": [
+        "agent:14:v11"
+      ],
+      "postcheck": 0,
+      "verified": 0,
+      "five_applicable": 0,
+      "knowledge_hits": 0,
+      "references": [],
+      "draft_warning": true,
+      "sha256": {
+        "trace": "eca4cbdff9354c55b27863c4e1752240c769e567d2a45c8dec349278a223ffa7",
+        "result": "5104be5eb2a4784c73f520a5361e9a421164adb2730a5334622a63f2b1fb5d81",
+        "view": "d38f136728798bab482c170e944f0c25b547dc4cf89620a4523e15a4171b9196"
+      },
+      "findings": [],
+      "scan": {
+        "version": "KG_v0.2",
+        "coverage": {
+          "authorized_documents": 13,
+          "authorized_projects": 8,
+          "authorized_companies": 8,
+          "scanned_documents": 13,
+          "unread_documents": 0,
+          "partial_documents": 4,
+          "unassigned_documents": 0,
+          "not_scanned": 0,
+          "conditions": 1,
+          "scanned_companies": 8,
+          "scanned_projects": 8,
+          "companies_with_leads": 1,
+          "documents_with_leads": 1
+        },
+        "counts": {
+          "recheck": 1,
+          "need_evidence": 4,
+          "condition_found": 1,
+          "excluded": 7
+        },
+        "pages": [
+          [
+            42,
+            49
+          ]
+        ]
+      }
+    }
+  ],
+  "http": {
+    "sha256": "983ef9312a7418d94abecb9f023f73bf3475fa03f85ffeb0647f748bacba64a6",
+    "upload_seconds": 29.03,
+    "ask_seconds": 43.69,
+    "references": [
+      "gb_27632.txt"
+    ]
+  }
+}

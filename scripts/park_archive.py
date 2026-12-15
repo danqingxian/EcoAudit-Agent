@@ -49,7 +49,7 @@ def _check_source(path, sha, docs):
         tuple(_files(path.parent, doc))
 
 
-def _batch(path, dest, n, registered, by_sha, inventory):
+def _batch(path, dest, n, registered, by_sha, inventory, *, experience=None):
     sha = fingerprint(path)
     s = json.loads(path.read_text("utf8"))
     if (
@@ -100,6 +100,10 @@ def _batch(path, dest, n, registered, by_sha, inventory):
         # Rebuild identity and facts from immutable anchors, not earlier
         # cross-document joins, free-text answers or manually supplied names.
         doc = analyse(idx)
+        if experience:
+            # Re-read this enterprise's own cells. Never import the source enterprise's numbers.
+            from ecoaudit.parser.relation_reader import discover
+            discover(idx, doc, experience=experience)
         doc.update(added=n, batches=[n], suffix=d["suffix"], index_sha256=d["index_sha256"])
         doc["warnings"] = list(dict.fromkeys(doc["warnings"] + d.get("warnings", [])))
         if d.get("sheets"):
@@ -127,8 +131,14 @@ def _batch(path, dest, n, registered, by_sha, inventory):
     return batch, docs
 
 
-def archive(out, snapshots):
+def archive(out, snapshots, *, published_layouts=False):
     """Build cumulative revisions without changing source tasks or granting access."""
+    experience = None
+    if published_layouts:
+        from ecoaudit.evolve.experience import active
+        experience = active(Path(__file__).resolve().parents[1] / "out")
+        if not experience:
+            raise ValueError("暂无正式生效的读表经验")
     sources = [_source(x) for x in snapshots]
     if not sources:
         raise ValueError("请按顺序提供至少一个档案版本")
@@ -142,7 +152,7 @@ def archive(out, snapshots):
         work = Path(tmp) / "archive"
         work.mkdir()
         for n, source in enumerate(sources, 1):
-            batch, original_docs = _batch(source, work, n, registered, by_sha, inventory)
+            batch, original_docs = _batch(source, work, n, registered, by_sha, inventory, experience=experience)
             batches.append(batch)
             inputs.append((source, batch["snapshot_sha256"], original_docs))
             docs = list(by_sha.values())
@@ -183,7 +193,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("snapshots", type=Path, nargs="+")
+    parser.add_argument("--published-layouts", action="store_true", help="将本轮已审批的读表经验用于所选档案")
     options = parser.parse_args()
-    final = archive(options.out, options.snapshots)
+    final = archive(options.out, options.snapshots, published_layouts=options.published_layouts)
     state = json.loads(final.read_text("utf8"))
     print(final.name, len(state["documents"]), "份独立原件", len(state["projects"]), "个项目，未授权外发")

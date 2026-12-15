@@ -650,10 +650,26 @@ def discover(idx, doc, client=None, *, experience=None, budget=4):
     items = candidates(idx)
     decisions = {}
     pending = []
+    doc.pop("experience_release", None)
+    profiles = []
+    eligible = set()
     if experience is not None:
         from .relation_experience import validate, matches
 
-        eligible = matches(experience, items, idx) if validate(experience, doc) else set()
+        if "profiles" in experience:
+            batch = experience["profiles"]
+            if digest(batch) != experience["version"] or not batch or any(
+                p["status"] != "approved" for p in batch
+            ):
+                raise ValueError("正式快照与批准记录不一致")
+            doc["experience_release"] = experience["snapshot"]
+        else:
+            if experience.get("status") != "trial":
+                raise ValueError("正式经验须从已批准快照加载")
+            batch = [experience]
+        profiles = [p for p in batch if validate(p, doc)]
+        for p in profiles:
+            eligible.update(matches(p, items, idx))
     for item in items:
         if item["mode"] == "direct":
             decisions[item["key"]] = "rule"
@@ -675,7 +691,15 @@ def discover(idx, doc, client=None, *, experience=None, budget=4):
     from .header_inference import approved_layouts
 
     blocks = regions(idx)
-    shared = approved_layouts(blocks, experience, doc)
+    shared = {}
+    conflicts = set()
+    for p in profiles:
+        for key, plan in approved_layouts(blocks, p, doc).items():
+            if key in shared and shared[key] != plan:
+                conflicts.add(key)
+            shared[key] = plan
+    for key in conflicts:
+        shared.pop(key)
     plans = dict(shared)
     waiting = {k: v for k, v in blocks.items() if k not in shared}
     if waiting and client and calls < budget:
@@ -703,6 +727,11 @@ def discover(idx, doc, client=None, *, experience=None, budget=4):
         unresolved=len(items) + len(extra) - len(decisions),
         experience=experience["version"] if experience else None,
     )
+    if extra:
+        doc["relations"]["layout_examples"] = [
+            dict(key=r["key"], page=idx.get(r["ids"][-1]).page, label=r["label"])
+            for r in extra if decisions[r["key"]] == "model"
+        ]
     return doc["relations"]
 
 
